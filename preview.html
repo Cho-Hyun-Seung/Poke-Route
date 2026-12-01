@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>포켓몬 모션 미리보기</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: system-ui, sans-serif;
+            color: #213226;
+            background: #f8f9f4;
+            accent-color: #315b39;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { margin: 0; }
+
+        main {
+            width: min(100% - 2rem, 52rem);
+            margin: 3rem auto;
+        }
+
+        h1 {
+            margin: 0 0 1.5rem;
+            font-size: 1.8rem;
+            letter-spacing: -.025em;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .85rem 1.25rem;
+            align-items: end;
+            margin-bottom: .9rem;
+        }
+
+        label, legend {
+            color: #3c5141;
+            font-size: .84rem;
+            font-weight: 650;
+        }
+
+        label {
+            display: grid;
+            gap: .35rem;
+        }
+
+        .shiny-option {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            min-height: 2.75rem;
+            cursor: pointer;
+        }
+
+        .shiny-option input { width: 1.1rem; height: 1.1rem; margin: 0; }
+
+        fieldset {
+            display: flex;
+            gap: .4rem;
+            min-inline-size: 0;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        legend {
+            margin-bottom: .35rem;
+            padding: 0;
+        }
+
+        select, button {
+            min-height: 2.75rem;
+            padding: .5rem .75rem;
+            border: 1px solid #9eae9c;
+            border-radius: .4rem;
+            color: #213226;
+            background: #fff;
+            font: 500 .95rem system-ui, sans-serif;
+        }
+
+        select { min-width: 5rem; }
+
+        button { cursor: pointer; }
+
+        button:not(:disabled):hover { background: #e9efe3; }
+
+        button[aria-pressed="true"],
+        button[aria-pressed="true"]:not(:disabled):hover {
+            border-color: #315b39;
+            color: #fff;
+            background: #315b39;
+        }
+
+        :focus-visible {
+            outline: 2px solid #315b39;
+            outline-offset: 2px;
+        }
+
+        :disabled {
+            cursor: default;
+            opacity: .65;
+        }
+
+        .stage {
+            overflow: hidden;
+            border: 1px solid #b5c2ad;
+            border-radius: .75rem;
+            background-color: #e9efe1;
+            background-image:
+                linear-gradient(to right, #cedbc94d 1px, transparent 1px),
+                linear-gradient(to bottom, #cedbc94d 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        #steering, #status, #color-error {
+            margin: .65rem 0 0;
+            color: #3c5141;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 32rem) {
+            main { margin-top: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+            .controls { gap: .75rem; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>포켓몬 모션 미리보기</h1>
+        <div class="controls">
+            <label>도감 번호
+                <select id="pokemon" disabled></select>
+            </label>
+            <label>바라보는 방향
+                <select id="facing" disabled>
+                    <option value="left">← 왼쪽</option>
+                    <option value="up-left">↖ 왼쪽 위</option>
+                    <option value="up">↑ 위쪽</option>
+                    <option value="up-right">↗ 오른쪽 위</option>
+                    <option value="right">→ 오른쪽</option>
+                    <option value="down-right">↘ 오른쪽 아래</option>
+                    <option value="down">↓ 아래쪽</option>
+                    <option value="down-left">↙ 왼쪽 아래</option>
+                </select>
+            </label>
+            <label class="shiny-option"><input id="shiny" type="checkbox" disabled>이로치 색상</label>
+            <fieldset id="actions" disabled>
+                <legend>모션</legend>
+                <button type="button" data-clip="idle" aria-pressed="true">대기</button>
+                <button type="button" data-clip="move" aria-pressed="false">이동</button>
+                <button type="button" data-clip="attack" aria-pressed="false">공격</button>
+            </fieldset>
+        </div>
+        <div class="stage">
+            <canvas width="544" height="336" tabindex="0" role="img" aria-label="선택한 포켓몬의 모션" aria-describedby="steering"></canvas>
+        </div>
+        <p id="steering">이동 중에는 방향키 또는 WASD로 방향을 바꿀 수 있습니다.</p>
+        <p id="status" role="status">스프라이트를 불러오는 중입니다.</p>
+        <p id="color-error" role="status" hidden>선택한 색상 이미지를 불러오지 못했습니다. 다시 선택해 주세요.</p>
+    </main>
+    <script type="module">
+        const manifestUrl = new URL("./assets/pokemon/gen-1-animations/animations.json", location.href);
+        const pokemon = document.querySelector("#pokemon");
+        const facing = document.querySelector("#facing");
+        const shiny = document.querySelector("#shiny");
+        const actions = document.querySelector("#actions");
+        const status = document.querySelector("#status");
+        const colorError = document.querySelector("#color-error");
+        const canvas = document.querySelector("canvas");
+        const ctx = canvas.getContext("2d");
+        const scale = 2;
+        const bearings = {
+            left: [-1, 0], "up-left": [-1, -1], up: [0, -1], "up-right": [1, -1],
+            right: [1, 0], "down-right": [1, 1], down: [0, 1], "down-left": [-1, 1],
+        };
+        const movementKeys = {
+            ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
+            ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
+        };
+        const pressedKeys = new Set();
+
+        let manifest;
+        let actor;
+        let loadNumber = 0;
+        let positionX = canvas.width / 2;
+        let positionY = canvas.height / 2;
+        let bearing = "left";
+        let horizontalFacing = "left";
+        let clipName = "idle";
+        let clipStart = 0;
+        let moveElapsed = 0;
+        let moveUpdatedAt = 0;
+        let trailDistance = 0;
+        let animateIdle = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        function setBearing(name) {
+            bearing = name;
+            facing.value = name;
+            const [x] = bearings[name];
+            if (x) horizontalFacing = x < 0 ? "left" : "right";
+        }
+
+        function bearingFromVector(x, y) {
+            const vertical = y < 0 ? "up" : y > 0 ? "down" : "";
+            const horizontal = x < 0 ? "left" : x > 0 ? "right" : "";
+            return [vertical, horizontal].filter(Boolean).join("-");
+        }
+
+        function clipOffset(name, elapsed) {
+            if (name === "idle" && !animateIdle) return 0;
+            const clip = manifest.clips[name];
+            const step = Math.floor(Math.max(0, elapsed) * clip.frameCount / actor.entry[name].durationMs + 1e-9);
+            return clip.loop ? step % clip.frameCount : Math.min(step, clip.frameCount - 1);
+        }
+
+        function worldAnchor() {
+            return { x: positionX / scale, y: positionY / scale };
+        }
+
+        function play(name, now, previous = clipName) {
+            if (previous === "move") {
+                advanceMovement(now);
+                if (actor.trail && trailDistance && actor.serpent.advanceSerpentTrail) {
+                    const row = manifest.moveAtlas.directions.indexOf(bearing);
+                    actor.serpent.advanceSerpentTrail(actor.trail, worldAnchor(), row, trailDistance);
+                }
+            }
+            setBearing(facing.value);
+            // Start on the closest drawn pose for this precise heading, including
+            // the phase of a wingbeat when switching between flight and hovering.
+            let startMs = 0;
+            const frames = actor.entry.idle.transitions;
+            actor.attackStart = null;
+            if (name === "attack" && (previous === "idle" || previous === "move")) {
+                const atlas = previous === "idle" ? manifest.idleAtlas : manifest.moveAtlas;
+                const sheet = previous === "idle" ? actor.idleSheet : actor.moveSheet;
+                const offset = clipOffset(previous, previous === "move" ? moveElapsed : now - clipStart);
+                if (atlas && sheet) actor.attackStart = { atlas, motion: previous, offset };
+            }
+            if (frames && ((previous === "move" && name === "idle") || (previous === "idle" && name === "move"))) {
+                const row = manifest.idleAtlas.directions.indexOf(bearing);
+                const match = manifest.poseTransitions[frames[row]];
+                const from = clipOffset(previous, previous === "move" ? moveElapsed : now - clipStart);
+                const startFrame = (name === "idle" ? match.toIdle : match.toMove)[from];
+                startMs = startFrame * actor.entry[name].durationMs / manifest.clips[name].frameCount;
+            }
+            clipName = name;
+            pressedKeys.clear();
+            clipStart = now - (name === "idle" ? startMs : 0);
+            moveElapsed = name === "move" ? startMs : 0;
+            moveUpdatedAt = now;
+            trailDistance = 0;
+            if (actor.serpent && (name === "move" || (name === "idle" && actor.idleSheet && actor.serpent.drawIdleSerpent)
+                || (name === "attack" && actor.attackSheet && actor.serpent.renderSerpentAttack))) {
+                actor.trail ??= actor.serpent.createSerpentTrail(actor.id, actor.isShiny);
+            } else {
+                actor.trail = null;
+            }
+            facing.disabled = name === "attack";
+            for (const button of actions.querySelectorAll("button")) {
+                button.setAttribute("aria-pressed", String(button.dataset.clip === name));
+            }
+            status.textContent = name === "attack" ? actor.entry.attack.nameKo : "";
+        }
+
+        async function loadImage(path) {
+            const image = new Image();
+            image.src = new URL(path, manifestUrl);
+            await image.decode();
+            return image;
+        }
+
+        function loadBody(entry, isShiny, cache) {
+            if (!cache.has(isShiny)) {
+                const paths = isShiny ? entry.shiny : {
+                    image: entry.image, idle: entry.idle.image, move: entry.move.image, attack: entry.attack.image,
+                };
+                const combined = paths.idle && paths.move && paths.attack ? undefined : paths.image;
+                const promise = Promise.all([combined, paths.idle, paths.move, paths.attack]
+                    .map(path => path && loadImage(path)))
+                    .then(([sheet, idleSheet, moveSheet, attackSheet]) => ({sheet, idleSheet, moveSheet, attackSheet}))
+                    .catch(error => { cache.delete(isShiny); throw error; });
+                cache.set(isShiny, promise);
+            }
+            return cache.get(isShiny);
+        }
+
+        function updateLink(motion = clipName) {
+            const url = new URL(location.href);
+            url.searchParams.set("pokemon", pokemon.value);
+            url.searchParams.set("direction", bearing);
+            url.searchParams.set("motion", motion);
+            if (shiny.checked) url.searchParams.set("shiny", "1");
+            else url.searchParams.delete("shiny");
+            history.replaceState(null, "", url);
+        }
+
+        async function changeColor() {
+            const current = actor, wanted = shiny.checked;
+            if (!current?.entry.shiny) return;
+            colorError.hidden = true;
+            updateLink();
+            try {
+                const body = await loadBody(current.entry, wanted, current.bodyCache);
+                if (actor !== current || shiny.checked !== wanted) return;
+                Object.assign(current, body);
+                current.isShiny = wanted;
+                if (current.trail) current.trail.shiny = wanted;
+            } catch {
+                if (actor !== current || shiny.checked !== wanted) return;
+                shiny.checked = current.isShiny;
+                updateLink();
+                colorError.hidden = false;
+            }
+        }
+
+        async function loadPokemon(id, initialMotion = "idle") {
+            const request = ++loadNumber;
+            actor = undefined;
+            colorError.hidden = true;
+            actions.disabled = facing.disabled = shiny.disabled = true;
+            status.textContent = "스프라이트를 불러오는 중입니다.";
+
+            try {
+                const entry = manifest.pokemon[id];
+                const bodyCache = new Map();
+                const requestedShiny = shiny.checked && !!entry.shiny;
+                let isShiny = requestedShiny;
+                const [body, effect, serpent] = await Promise.all([
+                    loadBody(entry, isShiny, bodyCache).catch(error => {
+                        if (!requestedShiny) throw error;
+                        isShiny = false;
+                        return loadBody(entry, false, bodyCache);
+                    }),
+                    entry.attack.effect ? loadImage(entry.attack.effect.directionalImage ?? entry.attack.effect.image) : undefined,
+                    entry.move.renderer === "serpent" ? import(new URL(manifest.moveAtlas.renderers.serpent, manifestUrl)) : undefined,
+                ]);
+                if (request !== loadNumber) return;
+
+                const bounds = movementBounds(entry);
+                actor = { id: Number(id), entry, ...body, bodyCache, isShiny, effect, bounds, serpent };
+                actions.querySelector('[data-clip="attack"]').textContent = entry.attack.nameKo || "공격";
+                positionX = (bounds.left + bounds.right) / 2;
+                positionY = (bounds.top + bounds.bottom) / 2;
+                actions.disabled = facing.disabled = false;
+                shiny.checked = isShiny;
+                shiny.disabled = !entry.shiny;
+                play(initialMotion, performance.now(), null);
+                if (requestedShiny && !isShiny) {
+                    colorError.hidden = false;
+                    updateLink(initialMotion);
+                }
+            } catch {
+                if (request !== loadNumber) return;
+                status.textContent = "스프라이트를 불러오지 못했습니다. 다른 번호를 선택하거나 페이지를 새로고침하세요.";
+            }
+        }
+
+        // Extents include every heading. Keep both the moving and resting silhouettes
+        // inside the field when a player stops or immediately reverses direction.
+        function movementBounds(entry) {
+            const clips = [[entry.idle, manifest.idleAtlas ?? manifest], [entry.move, manifest.moveAtlas ?? manifest]];
+            if (!entry.idle.image && entry.attack.stanceExtent) clips.push([{ extent: entry.attack.stanceExtent }, manifest]);
+            let halfWidth = 10, above = 0, below = 3;
+            for (const [clip, atlas] of clips) {
+                const { origin, frameWidth, frameHeight } = atlas;
+                const [left, top, right, bottom] = clip.extent ?? [0, 0, frameWidth, frameHeight];
+                halfWidth = Math.max(halfWidth, origin.x - left, right - origin.x);
+                above = Math.max(above, origin.y - top);
+                below = Math.max(below, bottom - origin.y);
+            }
+            const margin = 8;
+            return {
+                left: margin + scale * halfWidth,
+                right: canvas.width - margin - scale * halfWidth,
+                top: margin + scale * above,
+                bottom: canvas.height - margin - scale * below,
+            };
+        }
+
+        // Fold the full traveled distance into the field even across several walls
+        // in a single slow frame. Only the component that struck a wall reverses.
+        function reflect(value, sign, distance, min, max) {
+            if (!sign || distance === 0) return [value, sign];
+            const span = max - min;
+            const phase = sign > 0 ? value - min : 2 * span - (value - min);
+            const next = (phase + distance) % (2 * span);
+            return next < span ? [min + next, 1] : [min + 2 * span - next, -1];
+        }
+
+        function advanceMovement(now) {
+            const dt = Math.max(0, now - moveUpdatedAt);
+            moveUpdatedAt += dt;
+            const { durationMs, distancePx } = actor.entry.move;
+            moveElapsed = (moveElapsed + dt) % durationMs;
+            const [dx, dy] = bearings[bearing];
+            const speed = Number.isFinite(distancePx) ? distancePx * scale / durationMs : .1;
+            if (actor.trail) trailDistance += speed * dt / scale;
+            const distance = speed * dt / Math.hypot(dx, dy);
+            const { left, right, top, bottom } = actor.bounds;
+            const [x, nextX] = reflect(positionX, dx, distance, left, right);
+            const [y, nextY] = reflect(positionY, dy, distance, top, bottom);
+            positionX = x;
+            positionY = y;
+            if (nextX !== dx || nextY !== dy) setBearing(bearingFromVector(nextX, nextY));
+        }
+
+        function steer(name) {
+            if (clipName === "move" && actor) advanceMovement(performance.now());
+            if (name !== bearing && clipName === "idle" && actor?.trail) {
+                actor.trail = actor.serpent.createSerpentTrail(actor.id, actor.isShiny);
+            }
+            setBearing(name);
+        }
+
+        function drawEffect(offset, row, anchor, directional) {
+            const fx = directional ? manifest.directionalEffectAtlas : manifest.effectAtlas;
+            const origin = directional ? fx.origins[row] : fx.origin;
+            const fxRow = directional ? row : Math.floor(offset / fx.columns);
+            ctx.drawImage(actor.effect, offset % fx.columns * fx.frameWidth, fxRow * fx.frameHeight,
+                fx.frameWidth, fx.frameHeight, anchor[0] - origin.x, anchor[1] - origin.y, fx.frameWidth, fx.frameHeight);
+        }
+
+        function draw(now) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (actor) {
+                if (clipName === "attack" && now - clipStart >= actor.entry.attack.durationMs) {
+                    play("idle", now);
+                }
+                const clip = manifest.clips[clipName];
+                const timing = actor.entry[clipName];
+                const elapsed = Math.max(0, now - clipStart);
+                if (clipName === "move") advanceMovement(now);
+                const animationTime = clipName === "move" ? moveElapsed : elapsed;
+                const offset = clipOffset(clipName, animationTime);
+                const directionalSheet = actor[clipName + "Sheet"];
+                const atlas = directionalSheet ? manifest[clipName + "Atlas"] : manifest;
+                const { frameWidth, frameHeight, columns, origin } = atlas;
+                const row = directionalSheet ? atlas.directions.indexOf(bearing) : 0;
+                const frame = directionalSheet ? row * columns + offset : clip.startFrame + offset;
+                const direction = directionalSheet || horizontalFacing === manifest.nativeFacing ? 1 : -1;
+                let stageX = positionX, stageY = positionY;
+                const attackFacing = clipName === "attack" ? timing.facings?.[row] : undefined;
+                // Frame the full one-shot attack near either edge of the field.
+                if (clipName === "attack" && timing.extent) {
+                    const [left,top,right,bottom] = attackFacing?.extent ?? timing.extent;
+                    const near = direction === 1 ? left - origin.x : origin.x - right;
+                    const far = direction === 1 ? right - origin.x : origin.x - left;
+                    const inset = 4;
+                    const fit = (value,min,max) => Math.max(min, Math.min(max, value));
+                    const mix = Math.min(1, animationTime / timing.durationMs * 5,
+                        (1 - animationTime / timing.durationMs) * 12);
+                    stageX += mix * (fit(positionX, inset - scale * near,
+                        canvas.width - inset - scale * far) - positionX);
+                    stageY += mix * (fit(positionY, inset - scale * (top - origin.y),
+                        canvas.height - inset - scale * (bottom - origin.y)) - positionY);
+                }
+                if (timing.event && offset >= timing.event.frameOffset && status.textContent === timing.nameKo) {
+                    status.textContent = timing.nameKo + (timing.event.type === "hit" ? " · 타격" : " · 발동");
+                }
+
+                if (!actor.trail) {
+                    ctx.fillStyle = "#54764b29";
+                    ctx.beginPath();
+                    ctx.ellipse(Math.round(stageX), Math.round(stageY), 19, 4, 0, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+
+                ctx.save();
+                ctx.translate(Math.round(stageX), Math.round(stageY));
+                ctx.scale(direction * scale, scale);
+                ctx.imageSmoothingEnabled = false;
+                const serpentAttack = clipName === "attack" && actor.trail && actor.serpent.renderSerpentAttack
+                    ? actor.serpent.renderSerpentAttack(actor.trail, worldAnchor(), row, offset) : undefined;
+                const effectAnchors = [];
+                if (clipName === "attack" && actor.effect) {
+                    const [x,y] = serpentAttack?.anchor ?? (attackFacing?.anchors ?? timing.effect.anchors)[offset];
+                    const base = serpentAttack?.origin ?? origin;
+                    effectAnchors.push([x - base.x, y - base.y]);
+                    const second = attackFacing?.secondaryAnchors?.[offset];
+                    if (second && (second[0] !== x || second[1] !== y)) {
+                        effectAnchors.push([second[0] - base.x, second[1] - base.y]);
+                    }
+                    if (attackFacing?.effectBehind) for (const anchor of effectAnchors) drawEffect(offset, row, anchor, true);
+                }
+                if (directionalSheet && actor.trail) {
+                    if (serpentAttack) {
+                        ctx.drawImage(serpentAttack.canvas, -serpentAttack.origin.x, -serpentAttack.origin.y);
+                    } else if (clipName === "idle") {
+                        actor.serpent.drawIdleSerpent(ctx, actor.trail, worldAnchor(), row, animateIdle ? elapsed : 0);
+                    } else {
+                        actor.serpent.drawSerpentTravel(ctx, actor.trail, worldAnchor(), row, trailDistance);
+                        trailDistance = 0;
+                    }
+                } else if (clipName === "attack" && offset === 0 && actor.attackStart && attackFacing) {
+                    const start = actor.attackStart, a = start.atlas;
+                    ctx.drawImage(actor[start.motion + "Sheet"], start.offset * a.frameWidth, row * a.frameHeight, a.frameWidth, a.frameHeight,
+                        -a.origin.x, -a.origin.y, a.frameWidth, a.frameHeight);
+                } else {
+                    const sheet = directionalSheet || actor.sheet;
+                    ctx.drawImage(sheet, frame % columns * frameWidth, Math.floor(frame / columns) * frameHeight,
+                        frameWidth, frameHeight, -origin.x, -origin.y, frameWidth, frameHeight);
+                }
+                if (!attackFacing?.effectBehind) for (const anchor of effectAnchors) drawEffect(offset, row, anchor, !!attackFacing);
+                ctx.restore();
+            }
+            requestAnimationFrame(draw);
+        }
+
+        pokemon.addEventListener("change", () => {
+            const motion = clipName === "move" ? "move" : "idle";
+            updateLink(motion);
+            loadPokemon(pokemon.value, motion);
+        });
+        facing.addEventListener("change", () => { steer(facing.value); updateLink(); });
+        shiny.addEventListener("change", changeColor);
+
+        function steerWithKeys() {
+            let x = 0, y = 0;
+            for (const name of new Set(Array.from(pressedKeys, key => movementKeys[key]))) {
+                x += bearings[name][0];
+                y += bearings[name][1];
+            }
+            if (x || y) steer(bearingFromVector(x, y));
+        }
+
+        window.addEventListener("keydown", event => {
+            if (clipName !== "move" || !actor || !movementKeys[event.code] ||
+                event.target.closest?.("select, input:not([type=checkbox]), textarea") || event.altKey || event.ctrlKey || event.metaKey) return;
+            event.preventDefault();
+            if (!pressedKeys.has(event.code)) {
+                pressedKeys.add(event.code);
+                steerWithKeys();
+            }
+        });
+        window.addEventListener("keyup", event => {
+            if (pressedKeys.delete(event.code)) steerWithKeys();
+        });
+        window.addEventListener("blur", () => pressedKeys.clear());
+        actions.addEventListener("click", (event) => {
+            const button = event.target.closest("button[data-clip]");
+            if (!button || actions.disabled) return;
+            if (button.dataset.clip === "idle") animateIdle = true;
+            if (button.dataset.clip === "attack" || button.dataset.clip !== clipName) play(button.dataset.clip, performance.now());
+            updateLink();
+            if (button.dataset.clip === "move") canvas.focus({ preventScroll: true });
+        });
+
+        async function start() {
+            if (location.protocol === "file:") {
+                status.textContent = "프로젝트 폴더에서 python3 -m http.server 8000을 실행한 뒤 http://127.0.0.1:8000/preview.html을 여세요.";
+                return;
+            }
+            try {
+                const response = await fetch(manifestUrl);
+                if (!response.ok) throw new Error("Animation manifest unavailable");
+                manifest = await response.json();
+                for (const id of Object.keys(manifest.pokemon)) {
+                    pokemon.add(new Option("#" + id.padStart(3, "0") + " " + manifest.pokemon[id].nameKo, id));
+                }
+                const link = new URLSearchParams(location.search);
+                const linkedPokemon = link.get("pokemon")?.replace(/^0+(?=\d)/, "");
+                const linkedMotion = link.get("motion");
+                const linkedDirection = link.get("direction");
+                shiny.checked = link.get("shiny") === "1";
+                if (Object.hasOwn(bearings, linkedDirection)) setBearing(linkedDirection);
+                pokemon.value = Object.hasOwn(manifest.pokemon, linkedPokemon) ? linkedPokemon : "25";
+                const initialMotion = Object.hasOwn(manifest.clips, linkedMotion) ? linkedMotion : "idle";
+                pokemon.disabled = false;
+                requestAnimationFrame(draw);
+                await loadPokemon(pokemon.value, initialMotion);
+            } catch {
+                status.textContent = "애니메이션 설정을 불러오지 못했습니다. 프로젝트 폴더에서 서버를 실행했는지 확인하세요.";
+            }
+        }
+
+        start();
+    </script>
+</body>
+</html>

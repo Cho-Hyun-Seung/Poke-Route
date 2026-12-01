@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1b1b1f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="preload" as="image" href="/title/route-landscape.png">
+  <title>Poke Route</title>
+</head>
+<body class="layout-mobile">
+  <main id="boot" class="title-screen" aria-labelledby="game-title">
+    <img class="title-art" src="/title/route-landscape.png" alt="" fetchpriority="high">
+    <h1 id="game-title"><span>Poke</span> Route</h1>
+    <div class="title-menu">
+      <button id="title-start" class="title-start" type="button" disabled>
+        <span id="title-action">불러오는 중…</span><i aria-hidden="true"></i>
+      </button>
+      <div id="boot-progress" hidden aria-hidden="true"><i></i></div>
+      <p id="boot-msg" role="status" aria-live="polite">저장 기록을 확인하고 있어요.</p>
+    </div>
+  </main>
+
+  <div id="stage" hidden inert>
+    <div id="app">
+      <aside class="side" id="side" aria-label="방치 현황"></aside>
+      <header class="hud" id="hud"></header>
+      <div class="prog" id="prog"></div>
+      <div class="field" id="field">
+        <div id="phaser"></div>
+        <div class="boss-hud" id="bossHud" hidden></div>
+        <div class="hint" id="hint" hidden>야생을 탭하면 아군이 집중 공격해요</div>
+      </div>
+      <div class="party" id="party"></div>
+      <section class="panel" id="panel"></section>
+      <div class="foot" id="foot"></div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+      <div id="modalRoot"></div>
+    </div>
+  </div>
+  <div class="rotate">세로로 돌려 주세요</div>
+  <script type="module" src="/src/start.ts"></script>
+</body>
+</html>

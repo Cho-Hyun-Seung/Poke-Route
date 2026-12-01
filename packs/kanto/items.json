@@ -1,0 +1,55 @@
+[
+ {
+  "id": "hp_regen",
+  "name": "회복의 방울",
+  "desc": "매초 최대 HP의 2%를 회복해요",
+  "effect": {
+   "kind": "hpRegen",
+   "pctPerSec": 0.02
+  }
+ },
+ {
+  "id": "pp_regen",
+  "name": "기술의 구슬",
+  "desc": "기술 PP 회복 시간이 30% 줄어요",
+  "effect": {
+   "kind": "ppRegen",
+   "mult": 0.7
+  }
+ },
+ {
+  "id": "recatch",
+  "name": "두 번째 볼",
+  "desc": "마지막 타격 포획이 실패하면 한 번 더 굴려요",
+  "effect": {
+   "kind": "recatch"
+  }
+ },
+ {
+  "id": "power_band",
+  "name": "힘의 띠",
+  "desc": "기본기 피해 ×1.2",
+  "effect": {
+   "kind": "basicDamage",
+   "mult": 1.2
+  }
+ },
+ {
+  "id": "quick_feather",
+  "name": "빠른 깃털",
+  "desc": "공격·이동 속도 ×1.2",
+  "effect": {
+   "kind": "speed",
+   "mult": 1.2
+  }
+ },
+ {
+  "id": "lucky_coin",
+  "name": "행운 동전",
+  "desc": "마지막 타격 포획 코인 ×1.5",
+  "effect": {
+   "kind": "coinOnCatch",
+   "mult": 1.5
+  }
+ }
+]

@@ -1,0 +1,64 @@
+.hud .map-label {
+  flex: none;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  color: #f5d482;
+}
+
+.dex-grid .dex-cell {
+  justify-content: center;
+  min-height: 78px;
+  line-height: 1.4;
+  font-size: 12px;
+}
+
+.dex-grid .dex-cell:where(button):hover {
+  background: var(--surface-2);
+}
+
+.dex-grid .dex-cell.unk {
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  color: var(--text-2);
+}
+
+.dex-unknown-mark {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 6px 0;
+  border: 2px solid var(--text-3);
+  border-radius: 50%;
+}
+
+.dex-unknown-mark::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1px);
+  width: 100%;
+  border-top: 2px solid var(--text-3);
+}
+
+.dex-unknown-mark::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  z-index: 1;
+  border: 2px solid var(--text-3);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.dex-grid .dex-observed {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.dex-info .dex-status {
+  margin-top: 0;
+  color: var(--text-2);
+}

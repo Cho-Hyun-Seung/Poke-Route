@@ -1,0 +1,2580 @@
+{
+  "directions": [
+    "s",
+    "se",
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw"
+  ],
+  "source": "https://github.com/PMDCollab/SpriteCollab",
+  "credit": "CHUNSOFT",
+  "pokemon": {
+    "1": {
+      "width": 29,
+      "height": 29,
+      "origin": [
+        15,
+        24
+      ],
+      "durations": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "2": {
+      "width": 25,
+      "height": 24,
+      "origin": [
+        13,
+        18
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "3": {
+      "width": 31,
+      "height": 27,
+      "origin": [
+        15,
+        20
+      ],
+      "durations": [
+        8,
+        16,
+        8,
+        16
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "4": {
+      "width": 25,
+      "height": 25,
+      "origin": [
+        13,
+        20
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "5": {
+      "width": 24,
+      "height": 24,
+      "origin": [
+        12,
+        20
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "6": {
+      "width": 34,
+      "height": 31,
+      "origin": [
+        17,
+        26
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "7": {
+      "width": 27,
+      "height": 21,
+      "origin": [
+        14,
+        17
+      ],
+      "durations": [
+        12,
+        8,
+        12,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "8": {
+      "width": 24,
+      "height": 26,
+      "origin": [
+        11,
+        21
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "9": {
+      "width": 32,
+      "height": 31,
+      "origin": [
+        16,
+        24
+      ],
+      "durations": [
+        8,
+        14,
+        8,
+        14
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "10": {
+      "width": 27,
+      "height": 25,
+      "origin": [
+        14,
+        17
+      ],
+      "durations": [
+        10,
+        10,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "11": {
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        26
+      ],
+      "durations": [
+        4,
+        2,
+        2,
+        2,
+        2,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "12": {
+      "width": 30,
+      "height": 28,
+      "origin": [
+        15,
+        29
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "13": {
+      "width": 27,
+      "height": 23,
+      "origin": [
+        14,
+        21
+      ],
+      "durations": [
+        8,
+        10,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "14": {
+      "width": 18,
+      "height": 25,
+      "origin": [
+        9,
+        24
+      ],
+      "durations": [
+        8,
+        4,
+        4,
+        4,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "15": {
+      "width": 31,
+      "height": 29,
+      "origin": [
+        16,
+        27
+      ],
+      "durations": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "16": {
+      "width": 26,
+      "height": 25,
+      "origin": [
+        13,
+        20
+      ],
+      "durations": [
+        6,
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "17": {
+      "width": 29,
+      "height": 30,
+      "origin": [
+        15,
+        28
+      ],
+      "durations": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Attack"
+    },
+    "18": {
+      "width": 31,
+      "height": 33,
+      "origin": [
+        16,
+        30
+      ],
+      "durations": [
+        8,
+        6,
+        8,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Attack"
+    },
+    "19": {
+      "width": 34,
+      "height": 31,
+      "origin": [
+        17,
+        22
+      ],
+      "durations": [
+        6,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "20": {
+      "width": 32,
+      "height": 29,
+      "origin": [
+        16,
+        26
+      ],
+      "durations": [
+        4,
+        6,
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "21": {
+      "width": 27,
+      "height": 25,
+      "origin": [
+        14,
+        21
+      ],
+      "durations": [
+        6,
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "22": {
+      "width": 37,
+      "height": 35,
+      "origin": [
+        18,
+        34
+      ],
+      "durations": [
+        4,
+        5,
+        6,
+        4,
+        5,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "23": {
+      "width": 32,
+      "height": 33,
+      "origin": [
+        15,
+        26
+      ],
+      "durations": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "24": {
+      "width": 33,
+      "height": 36,
+      "origin": [
+        17,
+        30
+      ],
+      "durations": [
+        6,
+        6,
+        8,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "25": {
+      "width": 28,
+      "height": 28,
+      "origin": [
+        14,
+        24
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "26": {
+      "width": 34,
+      "height": 33,
+      "origin": [
+        17,
+        26
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "27": {
+      "width": 25,
+      "height": 24,
+      "origin": [
+        13,
+        20
+      ],
+      "durations": [
+        6,
+        10,
+        6,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "28": {
+      "width": 27,
+      "height": 29,
+      "origin": [
+        14,
+        22
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "61fb49ad8f511e514b12479cf0c2a282a56f3259",
+      "clip": "Walk"
+    },
+    "29": {
+      "width": 25,
+      "height": 30,
+      "origin": [
+        13,
+        23
+      ],
+      "durations": [
+        6,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "30": {
+      "width": 23,
+      "height": 24,
+      "origin": [
+        12,
+        18
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "31": {
+      "width": 27,
+      "height": 27,
+      "origin": [
+        14,
+        23
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "32": {
+      "width": 28,
+      "height": 31,
+      "origin": [
+        14,
+        24
+      ],
+      "durations": [
+        6,
+        6,
+        5,
+        6,
+        6,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "33": {
+      "width": 35,
+      "height": 30,
+      "origin": [
+        18,
+        23
+      ],
+      "durations": [
+        6,
+        12,
+        6,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "34": {
+      "width": 34,
+      "height": 32,
+      "origin": [
+        17,
+        27
+      ],
+      "durations": [
+        8,
+        14,
+        8,
+        14
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "35": {
+      "width": 24,
+      "height": 28,
+      "origin": [
+        12,
+        24
+      ],
+      "durations": [
+        8,
+        4,
+        8,
+        4,
+        8,
+        4,
+        8,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "36": {
+      "width": 30,
+      "height": 29,
+      "origin": [
+        15,
+        25
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        6,
+        8,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "37": {
+      "width": 23,
+      "height": 31,
+      "origin": [
+        12,
+        24
+      ],
+      "durations": [
+        6,
+        4,
+        4,
+        4,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "38": {
+      "width": 34,
+      "height": 27,
+      "origin": [
+        17,
+        21
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "61fb49ad8f511e514b12479cf0c2a282a56f3259",
+      "clip": "Walk"
+    },
+    "39": {
+      "width": 21,
+      "height": 30,
+      "origin": [
+        10,
+        26
+      ],
+      "durations": [
+        6,
+        4,
+        4,
+        4,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "40": {
+      "width": 26,
+      "height": 28,
+      "origin": [
+        13,
+        24
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "41": {
+      "width": 25,
+      "height": 28,
+      "origin": [
+        12,
+        30
+      ],
+      "durations": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "42": {
+      "width": 32,
+      "height": 32,
+      "origin": [
+        15,
+        34
+      ],
+      "durations": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "43": {
+      "width": 22,
+      "height": 24,
+      "origin": [
+        11,
+        21
+      ],
+      "durations": [
+        8,
+        4,
+        8,
+        6,
+        8,
+        4,
+        8,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "44": {
+      "width": 26,
+      "height": 23,
+      "origin": [
+        13,
+        20
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "45": {
+      "width": 27,
+      "height": 23,
+      "origin": [
+        14,
+        20
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "46": {
+      "width": 26,
+      "height": 20,
+      "origin": [
+        13,
+        14
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "47": {
+      "width": 28,
+      "height": 25,
+      "origin": [
+        14,
+        18
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "48": {
+      "width": 21,
+      "height": 31,
+      "origin": [
+        11,
+        28
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "49": {
+      "width": 31,
+      "height": 30,
+      "origin": [
+        16,
+        28
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "50": {
+      "width": 36,
+      "height": 30,
+      "origin": [
+        18,
+        17
+      ],
+      "durations": [
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "51": {
+      "width": 53,
+      "height": 44,
+      "origin": [
+        28,
+        26
+      ],
+      "durations": [
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "52": {
+      "width": 22,
+      "height": 23,
+      "origin": [
+        11,
+        20
+      ],
+      "durations": [
+        6,
+        10,
+        6,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "53": {
+      "width": 32,
+      "height": 27,
+      "origin": [
+        16,
+        21
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "54": {
+      "width": 23,
+      "height": 26,
+      "origin": [
+        12,
+        22
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "55": {
+      "width": 31,
+      "height": 29,
+      "origin": [
+        16,
+        24
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "56": {
+      "width": 27,
+      "height": 34,
+      "origin": [
+        14,
+        30
+      ],
+      "durations": [
+        8,
+        4,
+        4,
+        4,
+        8,
+        4,
+        4,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "57": {
+      "width": 30,
+      "height": 28,
+      "origin": [
+        15,
+        23
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "58": {
+      "width": 28,
+      "height": 28,
+      "origin": [
+        14,
+        22
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "59": {
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        25
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "60": {
+      "width": 34,
+      "height": 29,
+      "origin": [
+        17,
+        23
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "61": {
+      "width": 31,
+      "height": 26,
+      "origin": [
+        15,
+        21
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "62": {
+      "width": 36,
+      "height": 28,
+      "origin": [
+        18,
+        23
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "63": {
+      "width": 26,
+      "height": 28,
+      "origin": [
+        13,
+        26
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10,
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "64": {
+      "width": 31,
+      "height": 30,
+      "origin": [
+        14,
+        23
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "65": {
+      "width": 28,
+      "height": 28,
+      "origin": [
+        14,
+        23
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "66": {
+      "width": 21,
+      "height": 23,
+      "origin": [
+        11,
+        19
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "67": {
+      "width": 27,
+      "height": 31,
+      "origin": [
+        14,
+        25
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "68": {
+      "width": 31,
+      "height": 33,
+      "origin": [
+        16,
+        28
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "69": {
+      "width": 20,
+      "height": 22,
+      "origin": [
+        10,
+        19
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "70": {
+      "width": 25,
+      "height": 25,
+      "origin": [
+        13,
+        19
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "71": {
+      "width": 31,
+      "height": 30,
+      "origin": [
+        15,
+        31
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "72": {
+      "width": 19,
+      "height": 26,
+      "origin": [
+        9,
+        24
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "73": {
+      "width": 29,
+      "height": 25,
+      "origin": [
+        14,
+        23
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "74": {
+      "width": 28,
+      "height": 24,
+      "origin": [
+        14,
+        20
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "75": {
+      "width": 29,
+      "height": 31,
+      "origin": [
+        15,
+        26
+      ],
+      "durations": [
+        6,
+        10,
+        6,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "76": {
+      "width": 30,
+      "height": 25,
+      "origin": [
+        15,
+        21
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "77": {
+      "width": 26,
+      "height": 28,
+      "origin": [
+        13,
+        22
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "78": {
+      "width": 35,
+      "height": 35,
+      "origin": [
+        17,
+        29
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "79": {
+      "width": 24,
+      "height": 24,
+      "origin": [
+        12,
+        18
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "80": {
+      "width": 32,
+      "height": 28,
+      "origin": [
+        16,
+        23
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "81": {
+      "width": 21,
+      "height": 20,
+      "origin": [
+        11,
+        19
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        8,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "82": {
+      "width": 25,
+      "height": 31,
+      "origin": [
+        12,
+        27
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "83": {
+      "width": 22,
+      "height": 23,
+      "origin": [
+        11,
+        19
+      ],
+      "durations": [
+        6,
+        12,
+        6,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "84": {
+      "width": 31,
+      "height": 29,
+      "origin": [
+        16,
+        22
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "85": {
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        27
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "86": {
+      "width": 28,
+      "height": 26,
+      "origin": [
+        14,
+        20
+      ],
+      "durations": [
+        8,
+        6,
+        8,
+        10,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "87": {
+      "width": 40,
+      "height": 30,
+      "origin": [
+        20,
+        24
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        6,
+        10,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "88": {
+      "width": 24,
+      "height": 24,
+      "origin": [
+        12,
+        18
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "89": {
+      "width": 35,
+      "height": 26,
+      "origin": [
+        18,
+        21
+      ],
+      "durations": [
+        10,
+        8,
+        6,
+        10,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "90": {
+      "width": 23,
+      "height": 23,
+      "origin": [
+        12,
+        19
+      ],
+      "durations": [
+        10,
+        6,
+        10,
+        10,
+        6,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "91": {
+      "width": 29,
+      "height": 30,
+      "origin": [
+        15,
+        26
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        10,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "92": {
+      "width": 44,
+      "height": 44,
+      "origin": [
+        22,
+        34
+      ],
+      "durations": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "93": {
+      "width": 30,
+      "height": 37,
+      "origin": [
+        15,
+        30
+      ],
+      "durations": [
+        6,
+        6,
+        6,
+        10,
+        6,
+        6,
+        6,
+        6,
+        10,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "94": {
+      "width": 29,
+      "height": 26,
+      "origin": [
+        15,
+        22
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "95": {
+      "width": 82,
+      "height": 61,
+      "origin": [
+        41,
+        58
+      ],
+      "durations": [
+        10,
+        14,
+        10,
+        14
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "96": {
+      "width": 25,
+      "height": 25,
+      "origin": [
+        13,
+        21
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "97": {
+      "width": 31,
+      "height": 27,
+      "origin": [
+        17,
+        23
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "98": {
+      "width": 26,
+      "height": 25,
+      "origin": [
+        13,
+        16
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "99": {
+      "width": 32,
+      "height": 31,
+      "origin": [
+        16,
+        20
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "100": {
+      "width": 16,
+      "height": 20,
+      "origin": [
+        8,
+        19
+      ],
+      "durations": [
+        6,
+        6,
+        10,
+        4,
+        4,
+        4,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "101": {
+      "width": 19,
+      "height": 19,
+      "origin": [
+        9,
+        17
+      ],
+      "durations": [
+        4,
+        4,
+        6,
+        8,
+        6,
+        4,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "102": {
+      "width": 29,
+      "height": 29,
+      "origin": [
+        15,
+        20
+      ],
+      "durations": [
+        6,
+        8,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "103": {
+      "width": 33,
+      "height": 31,
+      "origin": [
+        17,
+        28
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "104": {
+      "width": 27,
+      "height": 24,
+      "origin": [
+        14,
+        19
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "105": {
+      "width": 26,
+      "height": 30,
+      "origin": [
+        13,
+        24
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "106": {
+      "width": 37,
+      "height": 32,
+      "origin": [
+        18,
+        26
+      ],
+      "durations": [
+        10,
+        12,
+        10,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "107": {
+      "width": 27,
+      "height": 29,
+      "origin": [
+        14,
+        24
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "108": {
+      "width": 28,
+      "height": 28,
+      "origin": [
+        14,
+        23
+      ],
+      "durations": [
+        10,
+        14,
+        10,
+        14
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "109": {
+      "width": 31,
+      "height": 34,
+      "origin": [
+        15,
+        32
+      ],
+      "durations": [
+        6,
+        6,
+        6,
+        6,
+        8,
+        6,
+        6,
+        6,
+        6,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "110": {
+      "width": 32,
+      "height": 34,
+      "origin": [
+        16,
+        31
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "111": {
+      "width": 32,
+      "height": 27,
+      "origin": [
+        16,
+        19
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "112": {
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        28
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "113": {
+      "width": 24,
+      "height": 23,
+      "origin": [
+        12,
+        19
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "114": {
+      "width": 25,
+      "height": 32,
+      "origin": [
+        13,
+        28
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "115": {
+      "width": 34,
+      "height": 34,
+      "origin": [
+        17,
+        29
+      ],
+      "durations": [
+        16,
+        10,
+        16,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "116": {
+      "width": 21,
+      "height": 23,
+      "origin": [
+        10,
+        26
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "117": {
+      "width": 30,
+      "height": 29,
+      "origin": [
+        15,
+        30
+      ],
+      "durations": [
+        8,
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "118": {
+      "width": 27,
+      "height": 25,
+      "origin": [
+        13,
+        22
+      ],
+      "durations": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "119": {
+      "width": 29,
+      "height": 30,
+      "origin": [
+        14,
+        26
+      ],
+      "durations": [
+        10,
+        8,
+        10,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "120": {
+      "width": 21,
+      "height": 24,
+      "origin": [
+        10,
+        18
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "121": {
+      "width": 23,
+      "height": 25,
+      "origin": [
+        11,
+        21
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "122": {
+      "width": 28,
+      "height": 29,
+      "origin": [
+        14,
+        25
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "123": {
+      "width": 33,
+      "height": 31,
+      "origin": [
+        16,
+        26
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "124": {
+      "width": 28,
+      "height": 27,
+      "origin": [
+        15,
+        22
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "125": {
+      "width": 34,
+      "height": 33,
+      "origin": [
+        17,
+        29
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "126": {
+      "width": 31,
+      "height": 31,
+      "origin": [
+        16,
+        25
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "127": {
+      "width": 27,
+      "height": 30,
+      "origin": [
+        14,
+        25
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "128": {
+      "width": 37,
+      "height": 35,
+      "origin": [
+        19,
+        28
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "129": {
+      "width": 28,
+      "height": 33,
+      "origin": [
+        13,
+        24
+      ],
+      "durations": [
+        6,
+        2,
+        4,
+        6,
+        4,
+        2,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "130": {
+      "width": 88,
+      "height": 72,
+      "origin": [
+        44,
+        65
+      ],
+      "durations": [
+        10,
+        14,
+        10,
+        14
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "131": {
+      "width": 43,
+      "height": 42,
+      "origin": [
+        22,
+        31
+      ],
+      "durations": [
+        10,
+        12,
+        10,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "132": {
+      "width": 23,
+      "height": 23,
+      "origin": [
+        12,
+        17
+      ],
+      "durations": [
+        10,
+        8,
+        10,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "133": {
+      "width": 32,
+      "height": 32,
+      "origin": [
+        16,
+        25
+      ],
+      "durations": [
+        4,
+        4,
+        4,
+        4,
+        6,
+        2,
+        2
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "134": {
+      "width": 32,
+      "height": 33,
+      "origin": [
+        16,
+        27
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "135": {
+      "width": 28,
+      "height": 29,
+      "origin": [
+        14,
+        23
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "61fb49ad8f511e514b12479cf0c2a282a56f3259",
+      "clip": "Walk"
+    },
+    "136": {
+      "width": 28,
+      "height": 27,
+      "origin": [
+        14,
+        22
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "137": {
+      "width": 28,
+      "height": 23,
+      "origin": [
+        14,
+        21
+      ],
+      "durations": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "138": {
+      "width": 28,
+      "height": 24,
+      "origin": [
+        14,
+        18
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "139": {
+      "width": 33,
+      "height": 26,
+      "origin": [
+        16,
+        22
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "140": {
+      "width": 24,
+      "height": 21,
+      "origin": [
+        12,
+        15
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "141": {
+      "width": 32,
+      "height": 29,
+      "origin": [
+        16,
+        24
+      ],
+      "durations": [
+        6,
+        4,
+        8,
+        4,
+        6,
+        4,
+        8,
+        4
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "142": {
+      "width": 34,
+      "height": 36,
+      "origin": [
+        17,
+        33
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "143": {
+      "width": 28,
+      "height": 33,
+      "origin": [
+        14,
+        28
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "144": {
+      "width": 81,
+      "height": 60,
+      "origin": [
+        40,
+        47
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "145": {
+      "width": 49,
+      "height": 49,
+      "origin": [
+        24,
+        49
+      ],
+      "durations": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "146": {
+      "width": 79,
+      "height": 63,
+      "origin": [
+        40,
+        51
+      ],
+      "durations": [
+        8,
+        10,
+        8,
+        10
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "147": {
+      "width": 31,
+      "height": 32,
+      "origin": [
+        16,
+        22
+      ],
+      "durations": [
+        10,
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "148": {
+      "width": 44,
+      "height": 39,
+      "origin": [
+        20,
+        30
+      ],
+      "durations": [
+        8,
+        6,
+        6,
+        8,
+        6,
+        6,
+        6
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "149": {
+      "width": 36,
+      "height": 36,
+      "origin": [
+        18,
+        32
+      ],
+      "durations": [
+        8,
+        12,
+        8,
+        12
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    },
+    "150": {
+      "width": 42,
+      "height": 33,
+      "origin": [
+        21,
+        29
+      ],
+      "durations": [
+        12,
+        6,
+        6,
+        12,
+        6,
+        6
+      ],
+      "revision": "61fb49ad8f511e514b12479cf0c2a282a56f3259",
+      "clip": "Walk"
+    },
+    "151": {
+      "width": 39,
+      "height": 41,
+      "origin": [
+        19,
+        34
+      ],
+      "durations": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+      "clip": "Walk"
+    }
+  }
+}

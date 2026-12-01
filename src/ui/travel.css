@@ -1,0 +1,75 @@
+.modal:has(.travel-map) {
+  --sb: #25262a;
+  max-width: 632px;
+  padding: 0;
+  overflow-x: hidden;
+  border-color: #62625a;
+}
+.travel-map { color: var(--text); }
+.map-header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.modal .map-header h2 { flex: 1; font-size: 20px; line-height: 1.4; }
+.map-header h2:focus { outline: none; }
+.map-range { display: flex; border: 1px solid #67665f; border-radius: 5px; overflow: hidden; }
+.map-range button, .map-close, .guide-button, .map-guide button { background: #242529; color: #e8e5da; border: 0; }
+.map-range button { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.map-range button[aria-pressed="true"] { color: #25241e; background: #efddb0; }
+.map-range button:focus-visible { outline-offset: -3px; }
+.map-close { width: 32px; height: 34px; display: grid; place-content: center; position: relative; border-radius: 4px; }
+.map-close::before, .map-close::after { content: ''; width: 14px; height: 2px; background: currentColor; transform: rotate(45deg); }
+.map-close::after { position: absolute; top: calc(50% - 1px); left: calc(50% - 7px); transform: rotate(-45deg); }
+.map-close:hover { background: #434348; }
+.journey-map { position: relative; isolation: isolate; width: 100%; aspect-ratio: 192 / 136; overflow: hidden; background: #7daded; }
+.journey-art, .journey-lines, .journey-targets { position: absolute; display: block; inset: 0; width: 100%; height: 100%; }
+.journey-art { max-width: none; image-rendering: pixelated; pointer-events: none; }
+.journey-lines, .journey-targets { pointer-events: none; }
+.map-anchor { position: absolute; pointer-events: auto; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; z-index: 2; }
+.map-pin { position: absolute; pointer-events: auto; margin: 0; touch-action: manipulation; }
+.map-open, .map-next, .map-locked, .map-detail {
+  max-width: min(160px, 34%); min-height: 30px; display: flex; align-items: center; gap: 5px;
+  background: #fff9df; color: #26332b; border: 1px solid #303e31; border-radius: 4px;
+  padding: 4px 7px; text-align: left; line-height: 1.45; font-size: 12px;
+  word-break: keep-all; box-shadow: 0 2px 3px #18221e50; z-index: 3;
+}
+.map-next { background: #ffe29a; border-color: #493616; font-weight: 700; }
+.map-locked { color: #e6e4d8; background: #3e4445; border-color: #d0cfbb; }
+.map-pin:is(.map-open,.map-next,.map-locked,.map-detail):is(:hover,:focus-visible) { outline: 2px solid #172d46; outline-offset: 2px; z-index: 5; }
+.pin-symbol { display: block; position: relative; flex: none; }
+.map-open .pin-symbol, .map-next .pin-symbol { width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); margin-right: 2px; }
+.map-locked .pin-symbol { width: 9px; height: 7px; background: currentColor; border-radius: 1px; margin-top: 3px; }
+.map-locked .pin-symbol::before { content: ''; position: absolute; bottom: 5px; left: 1px; width: 7px; height: 6px; border: 1.5px solid currentColor; border-radius: 4px 4px 0 0; box-sizing: border-box; }
+.map-current, .map-town, .map-site { display: grid; place-items: center; padding: 0; background: transparent; border: 0; transform: translate(-50%, -50%); }
+.map-current { width: 28px; height: 28px; z-index: 2; }
+.map-current .pin-symbol, .key-here::before { width: 15px; height: 15px; background: #1877ba; border: 3px solid #fff; border-radius: 50%; outline: 2px solid #173758; }
+.map-town, .map-site { width: 16px; height: 16px; z-index: 1; }
+.map-site .pin-symbol { width: 4px; height: 4px; background: #fff2b9; outline: 1px solid #5b5b37; }
+.map-site:hover .pin-symbol { outline: 2px solid #193e40; }
+.map-detail { background: #e1f4f1; color: #183f49; border-color: #264a42; }
+.map-detail[aria-pressed="true"] { background: #c5e9e9; border-color: #102f33; }
+.map-detail .pin-symbol { width: 6px; height: 6px; border: 1px solid currentColor; transform: rotate(45deg); }
+.map-town .pin-symbol { width: 8px; height: 8px; background: #fa6041; border: 2px solid #fff0b4; outline: 1px solid #593c34; }
+.map-town:is(:hover,:focus-visible) .pin-symbol { outline: 2px solid #202f46; }
+.map-pin:is(.map-site,.map-town):is(:hover,:focus-visible)::after { content: attr(data-name); position: absolute; bottom: 21px; white-space: nowrap; background: #27282c; color: #fff; border-radius: 3px; padding: 4px 6px; font-size: 12px; }
+.map-key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding: 9px 16px; background: #1c1f21; font-size: 12px; color: #e8e5dc; }
+.map-key span { display: inline-flex; align-items: center; gap: 6px; }
+.map-key span::before { content: ''; display: block; width: 8px; height: 8px; }
+.map-key .key-here::before { border-width: 2px; outline-width: 1px; }
+.key-open::before { background: #fff9df; border-radius: 1px; }
+.key-next::before { background: #ffcf60; transform: rotate(45deg); }
+.key-lock::before { background: #7a8180; border: 1px solid #d0cfbb; border-radius: 1px; }
+.map-info { padding: 13px 16px; }
+.place-summary, .map-encounters, .map-guide { display: flex; align-items: baseline; gap: 10px; }
+.place-summary > span, .map-encounters > span:first-child, .map-guide > span { color: #ccc9bf; font-size: 12px; flex: none; }
+.place-summary h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.map-encounters { margin-top: 5px; line-height: 1.6; }
+.map-species { font-size: 13px; color: #f8f2e0; overflow-wrap: anywhere; }
+.map-guide { border-top: 1px solid #484741; padding: 8px 16px 10px; align-items: center; }
+.map-guide strong { font-size: 13px; color: #f4d58e; }
+.map-guide button, .guide-button { margin-left: auto; padding: 5px 8px; border: 1px solid #747168; border-radius: 4px; font-size: 12px; flex: none; }
+.map-message { margin: 12px 16px 0; font-size: 13px; line-height: 1.6; color: #ffdc9f; }
+@media (max-width: 600px) {
+  .map-header { padding: 8px 10px; gap: 6px; }
+  .modal .map-header h2 { font-size: 18px; }
+  .map-key { padding: 8px 12px; gap: 6px 12px; }
+  .map-info { padding: 11px 12px; }
+  .map-guide { padding: 8px 12px; }
+}

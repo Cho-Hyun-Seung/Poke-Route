@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/ui-mockup.html"
+        ],
+        "createdAt": "2026-11-30T14:41:12.888Z",
+        "reason": "QA 검토: 기기 화면은 HUD와 캔버스가 가장자리까지 닿는 프레임이다. 18px 포획 게이지의 14px 라벨은 수직 중앙, 수평 패딩 6px이며 모바일과 웹에서 잘리지 않는다."
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "docs/ui-mockup.html"
+        ],
+        "createdAt": "2026-11-30T14:41:16.684Z",
+        "reason": "QA 검토: 빗금은 환경 범례에서 비를, 보상 막대에서 24시간을 초과한 구간을 색 이외의 수단으로 구별한다."
+      }
+    ]
+  }
+}

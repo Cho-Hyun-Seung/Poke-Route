@@ -1,0 +1,2961 @@
+{
+  "source": "https://github.com/PMDCollab/SpriteCollab",
+  "revision": "45a8856335c0ce5332a24ef02e98376b60d3c51c",
+  "archivedAttackRevision": "61fb49ad8f511e514b12479cf0c2a282a56f3259",
+  "pokemon": {
+    "1": {
+      "colors": {
+        "000000": "000000",
+        "278700": "3d703a",
+        "5fb727": "488b48",
+        "9f0000": "9f0000",
+        "9fcf6f": "7fa95c",
+        "d7efa7": "b7d69d",
+        "ff875f": "ff7072",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ],
+      "images": {
+        "travel": "shiny/travel/1.png",
+        "idle": "shiny/idle/1.png",
+        "attack": "shiny/attack/1.png"
+      }
+    },
+    "2": {
+      "colors": {
+        "000000": "000000",
+        "278700": "27873f",
+        "577787": "278700",
+        "5fb727": "5faf27",
+        "6f9fc7": "5fb727",
+        "9f0000": "cf8f00",
+        "9fcf6f": "7fdf57",
+        "a76f00": "a76f00",
+        "afcfef": "9fdf47",
+        "d73f00": "ffd700",
+        "d7efa7": "afff3f",
+        "dfb700": "b76f2f",
+        "ff875f": "fff797",
+        "fff700": "971f37",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "3": {
+      "colors": {
+        "000000": "000000",
+        "278700": "27873f",
+        "3f576f": "278700",
+        "5fb727": "5faf27",
+        "67879f": "5fb727",
+        "87afcf": "9fdf47",
+        "9f0000": "cf8f00",
+        "9fcf6f": "7fdf57",
+        "a76f00": "b76f2f",
+        "d73f00": "ffd700",
+        "d7efa7": "afff3f",
+        "dfb700": "cfd727",
+        "ff875f": "fff797",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "4": {
+      "colors": {
+        "000000": "000000",
+        "4f5f97": "4f5f97",
+        "6787af": "6787af",
+        "9f0000": "cd6f05",
+        "a76f00": "c3c25a",
+        "bfcff7": "bfcff7",
+        "d73f00": "e99d47",
+        "dfb700": "ebeaa8",
+        "ff875f": "f5cf82",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ],
+      "images": {
+        "travel": "shiny/travel/4.png",
+        "idle": "shiny/idle/4.png",
+        "attack": "shiny/attack/4.png"
+      }
+    },
+    "5": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "0067b7",
+        "9f0000": "cb832e",
+        "a76f00": "a76f00",
+        "bf7727": "ecd478",
+        "d73f00": "f7cf7b",
+        "dfaf67": "f5f9cd",
+        "ff875f": "ff875f",
+        "ffe79f": "f5f9cd",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin",
+        "ShyStarryRain"
+      ],
+      "images": {
+        "travel": "shiny/travel/5.png",
+        "idle": "shiny/idle/5.png",
+        "attack": "shiny/attack/5.png"
+      }
+    },
+    "6": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "971f37",
+        "9f0000": "47474f",
+        "a76f00": "9b946c",
+        "bfcff7": "c7c7c7",
+        "d73f00": "5f5f67",
+        "dfb700": "d1bc9a",
+        "ff875f": "7f7787",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin",
+        "SilverDeoxys563"
+      ],
+      "images": {
+        "travel": "shiny/travel/6.png",
+        "idle": "shiny/idle/6.png",
+        "attack": "shiny/attack/6.png"
+      }
+    },
+    "7": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "28718b",
+        "1f9fe7": "69a7bd",
+        "7fcfff": "b5dae7",
+        "9f0000": "346d34",
+        "afb7bf": "afb7bf",
+        "bf7727": "66a966",
+        "d73f00": "d73f00",
+        "d7dfdf": "fafbfb",
+        "dfaf67": "b3d5b3",
+        "ff875f": "ff875f",
+        "ffe79f": "feffbc",
+        "ffffff": "fafbfb"
+      },
+      "artists": [
+        "ShyStarryRain",
+        "SilverDeoxys563"
+      ],
+      "images": {
+        "travel": "shiny/travel/7.png",
+        "idle": "shiny/idle/7.png",
+        "attack": "shiny/attack/7.png"
+      }
+    },
+    "8": {
+      "colors": {
+        "000000": "000000",
+        "5767b7": "7b69b5",
+        "773f00": "294e1f",
+        "879fff": "b6a6f8",
+        "af671f": "95510d",
+        "b7bfc7": "b7bfc7",
+        "b7cfff": "d6ecdf",
+        "df771f": "598346",
+        "dfaf67": "c07a50",
+        "ff9747": "87ad70",
+        "ffe79f": "ecab6d",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/8.png",
+        "idle": "shiny/idle/8.png",
+        "attack": "shiny/attack/8.png"
+      }
+    },
+    "9": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "6f4f8f",
+        "4f5f97": "9f7fb7",
+        "6787af": "cfa7f7",
+        "773f00": "2f6717",
+        "af671f": "5f973f",
+        "b7bfc7": "c7c7cf",
+        "b7cfff": "b7cfff",
+        "dfaf67": "df9f27",
+        "ffe79f": "ffcf77",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ],
+      "images": {
+        "travel": "shiny/travel/9.png",
+        "idle": "shiny/idle/9.png",
+        "attack": "shiny/attack/9.png"
+      }
+    },
+    "10": {
+      "colors": {
+        "000000": "000000",
+        "278700": "af7f17",
+        "5fb727": "df9f27",
+        "9f0000": "df170f",
+        "9fcf6f": "ffe737",
+        "a76f00": "af8737",
+        "d7efa7": "ffff4f",
+        "dfb700": "e7cf7f",
+        "ff875f": "ff972f",
+        "fff700": "efef67",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "11": {
+      "colors": {
+        "000000": "000000",
+        "278700": "7f3f17",
+        "5fb727": "cf5f0f",
+        "9fcf6f": "ff7737",
+        "d7efa7": "f7a77f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "12": {
+      "colors": {
+        "000000": "000000",
+        "1f9fe7": "ff565c",
+        "47676f": "47676f",
+        "7f8f97": "7f8f97",
+        "7fcfff": "ff8978",
+        "9f0000": "228a22",
+        "afb7bf": "dca2a9",
+        "d73f00": "00a100",
+        "d7dfdf": "f5cdd2",
+        "ff875f": "00e100",
+        "ffffff": "ffeff1"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/12.png",
+        "idle": "shiny/idle/12.png",
+        "attack": "shiny/attack/12.png"
+      }
+    },
+    "13": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "7d700e",
+        "a75f1f": "8f8326",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "df771f": "baae4b",
+        "dfb700": "dfb700",
+        "e73f67": "dc67ab",
+        "ff8faf": "f5a8d5",
+        "ff9747": "f0e37f",
+        "fff700": "fff700",
+        "fff79f": "ffffff",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ],
+      "images": {
+        "travel": "shiny/travel/13.png",
+        "idle": "shiny/idle/13.png",
+        "attack": "shiny/attack/13.png"
+      }
+    },
+    "14": {
+      "colors": {
+        "000000": "000000",
+        "a76f00": "2f6717",
+        "bf7727": "4f8700",
+        "dfb700": "8fb727",
+        "fff700": "afff3f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "15": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "3f4767",
+        "4f5f97": "4f5f77",
+        "6787af": "87878f",
+        "a76f00": "4f9f00",
+        "b797df": "a74fef",
+        "bfcff7": "b7b7bf",
+        "d73f00": "2757b7",
+        "dfb700": "8fb727",
+        "ff875f": "6f87ff",
+        "fff700": "afef5f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "16": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "504802",
+        "a75f1f": "877822",
+        "b78727": "baa919",
+        "d7bf67": "e6d75c",
+        "df771f": "a89d50",
+        "e73f67": "b76f00",
+        "ff8faf": "e7c727",
+        "ffc7d7": "ffe76f",
+        "fff79f": "e8f0af",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563",
+        "Some_Shinx"
+      ]
+    },
+    "17": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "4f4747",
+        "a75f1f": "5f5e00",
+        "a76f00": "a76f00",
+        "b78727": "c5ae0a",
+        "d7bf67": "dfcf77",
+        "df771f": "8e8c44",
+        "e73f67": "b79600",
+        "ff8faf": "dfbc00",
+        "ff9747": "96ad6b",
+        "ffc7d7": "ffd300",
+        "fff79f": "f7ef9f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Moo",
+        "bwappi"
+      ],
+      "images": {
+        "travel": "shiny/travel/17.png",
+        "attack": "shiny/attack/17.png"
+      }
+    },
+    "18": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "6f3f00",
+        "a75f1f": "af7f17",
+        "a76f00": "a76f00",
+        "b78727": "b78727",
+        "d7bf67": "ffcf57",
+        "df771f": "c78f3f",
+        "dfb700": "dfb700",
+        "e73f67": "bc6d25",
+        "ff8faf": "e7a700",
+        "ff9747": "ffc75f",
+        "fff700": "fff700",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "19": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "7c8f40",
+        "6787af": "c0a45a",
+        "8f67bf": "b6c48c",
+        "9f0000": "4140ba",
+        "b797df": "e0ebbe",
+        "bfcff7": "e2cf9c",
+        "d73f00": "6f6ee0",
+        "dfb700": "c0a45a",
+        "ff875f": "a1a1f0",
+        "fff700": "e2cf9c",
+        "ffffff": "f9edd7"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ],
+      "images": {
+        "travel": "shiny/travel/19.png",
+        "idle": "shiny/idle/19.png",
+        "attack": "shiny/attack/19.png"
+      }
+    },
+    "20": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "772f00",
+        "a75f1f": "af5f37",
+        "b78727": "828139",
+        "d7bf67": "c9c865",
+        "df771f": "de5b23",
+        "e73f67": "874f0f",
+        "ff8faf": "c78747",
+        "ff9747": "ff8229",
+        "ffc7d7": "efc787",
+        "fff79f": "cfe797",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "3Monika4",
+        "SilverDeoxys563"
+      ]
+    },
+    "21": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "7f671f",
+        "a75f1f": "9f8707",
+        "b78727": "5f5747",
+        "d7bf67": "8f7f57",
+        "df771f": "bfa707",
+        "dfb700": "dfb700",
+        "e73f67": "e7a700",
+        "ff8faf": "efcf00",
+        "ff9747": "e7cf4f",
+        "ffc7d7": "ffefbf",
+        "fff79f": "c7af9f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "22": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "977737",
+        "a75f1f": "bfa707",
+        "b78727": "c7a777",
+        "d7bf67": "e7dfaf",
+        "df771f": "d7cf4f",
+        "e73f67": "cf7f00",
+        "ff8faf": "e7a700",
+        "ff9747": "ffe787",
+        "ffc7d7": "ffe737",
+        "fff79f": "f7f7f7",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "23": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "376840",
+        "8f67bf": "7ea26a",
+        "a76f00": "9b7322",
+        "b797df": "b9cc8e",
+        "dfb700": "deb941",
+        "fff700": "ffec6f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ]
+    },
+    "24": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "635431",
+        "8f67bf": "a58c52",
+        "9f0000": "002787",
+        "b797df": "d8b86c",
+        "d73f00": "2757b7",
+        "dfb700": "e7c727",
+        "ff875f": "4f9ff7",
+        "fff700": "ffff00",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Morei"
+      ]
+    },
+    "25": {
+      "colors": {
+        "000000": "000000",
+        "a76f00": "b72f00",
+        "bf7727": "6f1f00",
+        "d73f00": "b72f0f",
+        "dfaf67": "e7a700",
+        "dfb700": "ef7f00",
+        "ff875f": "e76747",
+        "fff700": "efbf37",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563"
+      ]
+    },
+    "26": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "874f17",
+        "a75f1f": "a7774f",
+        "a76f00": "a76f00",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "df871f": "df6f1f",
+        "dfb700": "dfb700",
+        "ffaf47": "ff9747",
+        "fff700": "fff700",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "G〜"
+      ],
+      "images": {
+        "travel": "shiny/travel/26.png",
+        "idle": "shiny/idle/26.png",
+        "attack": "shiny/attack/26.png"
+      }
+    },
+    "27": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "0067b7",
+        "1f9fe7": "1f9fe7",
+        "8fdfff": "8fdfff",
+        "a76f00": "447c1e",
+        "bf7727": "2b5d18",
+        "dfaf67": "bfb7b7",
+        "dfb700": "76a953",
+        "ffe79f": "dcdcd6",
+        "fff700": "a6d884",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ]
+    },
+    "28": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "4f2f0f",
+        "a75f1f": "b71717",
+        "a76f00": "a76f00",
+        "d7bf67": "d7bf67",
+        "df771f": "cf2737",
+        "dfb700": "cfb777",
+        "ff8faf": "ff8faf",
+        "ff9747": "ff6767",
+        "ffc7d7": "ffc7d7",
+        "fff700": "ffe787",
+        "fff79f": "d7cfaf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "SilverDeoxys563",
+        "XModxGodX"
+      ],
+      "images": {
+        "travel": "shiny/travel/28.png",
+        "idle": "shiny/idle/28.png",
+        "attack": "shiny/attack/28.png"
+      }
+    },
+    "29": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "431f43",
+        "4f77af": "8f49a0",
+        "873f87": "431f43",
+        "97a7d7": "bd94c5",
+        "cfcfff": "e6bdee",
+        "d73f00": "bd314a",
+        "d797df": "e6bdee",
+        "d7dfdf": "d7dfdf",
+        "dfaf67": "ff5241",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "lokatts"
+      ],
+      "images": {
+        "travel": "shiny/travel/29.png",
+        "idle": "shiny/idle/29.png",
+        "attack": "shiny/attack/29.png"
+      }
+    },
+    "30": {
+      "colors": {
+        "000000": "000000",
+        "47776f": "806294",
+        "873f87": "963c2f",
+        "87b7bf": "d090c8",
+        "979fa7": "c2a6c2",
+        "b7dfd7": "eab2de",
+        "bf7727": "bf7727",
+        "d73f00": "d74e3d",
+        "d7dfdf": "fcdbfc",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Audino",
+        "baronessfaron"
+      ],
+      "images": {
+        "travel": "shiny/travel/30.png",
+        "idle": "shiny/idle/30.png",
+        "attack": "shiny/attack/30.png"
+      }
+    },
+    "31": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "608a45",
+        "1f9fe7": "a1b87c",
+        "7fcfff": "c5d881",
+        "9f0000": "9f0000",
+        "afb7bf": "afb7bf",
+        "bf7727": "98555d",
+        "d73f00": "d73f00",
+        "d7dfdf": "f1f1f1",
+        "dfaf67": "df8995",
+        "ffe79f": "f8bac9",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/31.png",
+        "idle": "shiny/idle/31.png",
+        "attack": "shiny/attack/31.png"
+      }
+    },
+    "32": {
+      "colors": {
+        "000000": "000000",
+        "278700": "703800",
+        "5fc737": "a86018",
+        "d7dfdf": "d7dfdf",
+        "e73f67": "4870a8",
+        "ff8faf": "90a0d0",
+        "ffc7d7": "c8c8f8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "33": {
+      "colors": {
+        "000000": "000000",
+        "006f47": "5e2a46",
+        "1f9f67": "89536e",
+        "9f0000": "3f3b77",
+        "c7d7d7": "c7d7d7",
+        "e73f67": "716bb2",
+        "ff8faf": "aaaaef",
+        "ffc7d7": "c8c8f8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous"
+      ],
+      "images": {
+        "attack": "shiny/attack/33.png"
+      }
+    },
+    "34": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "5767b7": "703800",
+        "873f87": "0060b0",
+        "879fff": "b87020",
+        "979fa7": "979fa7",
+        "af6fb7": "1998e0",
+        "b7cfff": "d8a860",
+        "bf7727": "bf7727",
+        "d73f00": "d73f00",
+        "d797df": "78c8f8",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "35": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "339900",
+        "9f0000": "9f0000",
+        "a75f1f": "66cc00",
+        "c7d7d7": "c7d7d7",
+        "d73f00": "d73f00",
+        "e73f67": "e058a0",
+        "ff875f": "ff875f",
+        "ff8faf": "f8a0c8",
+        "ffc7d7": "f8d8e8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ],
+      "images": {
+        "travel": "shiny/travel/35.png",
+        "idle": "shiny/idle/35.png",
+        "attack": "shiny/attack/35.png"
+      }
+    },
+    "36": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "208038",
+        "9f0000": "980000",
+        "a75f1f": "33cc66",
+        "af5f37": "c860a0",
+        "c7d7d7": "c7d7d7",
+        "d73f00": "e03860",
+        "df771f": "33cc66",
+        "ef979f": "f8a0c8",
+        "ff875f": "f888a8",
+        "ffc7cf": "f8d8e8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ],
+      "images": {
+        "travel": "shiny/travel/36.png",
+        "idle": "shiny/idle/36.png",
+        "attack": "shiny/attack/36.png"
+      }
+    },
+    "37": {
+      "colors": {
+        "000000": "000000",
+        "6f1f00": "823400",
+        "773f00": "6b6927",
+        "a7270f": "c4632f",
+        "a75f1f": "a5811f",
+        "b78727": "b78727",
+        "cf5f0f": "f78040",
+        "d7bf67": "d7bf67",
+        "df771f": "e0b550",
+        "e73f67": "e73f67",
+        "ff6f0f": "ffb955",
+        "ff9747": "ffe474",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Lovi"
+      ]
+    },
+    "38": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "695f6b",
+        "a77f57": "908498",
+        "dfa777": "c4b8cb",
+        "e73f67": "e73f67",
+        "efe797": "d3d3e7",
+        "ff8faf": "ff8faf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ]
+    },
+    "39": {
+      "colors": {
+        "000000": "000000",
+        "2f6f67": "256b3f",
+        "37a777": "3ca737",
+        "9f0000": "7a0e68",
+        "c7d7d7": "c7d7d7",
+        "d73f00": "9a3d8a",
+        "e73f67": "c26bbb",
+        "ff8faf": "e6a8da",
+        "ffc7d7": "f3d3ec",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "attack": "shiny/attack/39.png"
+      }
+    },
+    "40": {
+      "colors": {
+        "000000": "000000",
+        "2f6757": "358d1b",
+        "379f6f": "8bd562",
+        "7fe7a7": "b4ff8b",
+        "9f0000": "883088",
+        "9f7fa7": "9f7fa7",
+        "af97bf": "999999",
+        "d73f00": "cb64ba",
+        "dfbfd7": "bfbfbf",
+        "e73f67": "cb64ba",
+        "efd7ef": "e5e5e5",
+        "ff8faf": "e8a0e0",
+        "ffc7d7": "fed8fd",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Morei"
+      ],
+      "images": {
+        "attack": "shiny/attack/40.png"
+      }
+    },
+    "41": {
+      "colors": {
+        "000000": "000000",
+        "5767b7": "208000",
+        "873f87": "b87020",
+        "879fff": "58b020",
+        "979fa7": "979fa7",
+        "af6fb7": "d8a860",
+        "b7cfff": "74da4e",
+        "d797df": "f8e098",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "42": {
+      "colors": {
+        "000000": "000000",
+        "5767b7": "208000",
+        "873f87": "e03860",
+        "879fff": "58b020",
+        "979fa7": "979fa7",
+        "af6fb7": "f888a8",
+        "b7cfff": "74da4e",
+        "d797df": "f8c0d0",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "43": {
+      "colors": {
+        "000000": "000000",
+        "278700": "58b020",
+        "5767b7": "339900",
+        "5fb727": "9add46",
+        "879fff": "66cc00",
+        "d73f00": "d73f00",
+        "d7efa7": "d0e8a0"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "44": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "508000",
+        "773f00": "804800",
+        "7f8f97": "88b020",
+        "9f0000": "b85000",
+        "a75f1f": "b08020",
+        "afb7bf": "b0d060",
+        "d73f00": "f89000",
+        "d7dfdf": "d7dfdf",
+        "df771f": "d0b860",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "45": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "1e641e",
+        "4f5f97": "2a944f",
+        "6787af": "62b26f",
+        "9f0000": "983c0b",
+        "a76f00": "a76f00",
+        "bfcff7": "bfcff7",
+        "d73f00": "cf6027",
+        "dfb700": "dfb700",
+        "ff875f": "f79b4c",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ]
+    },
+    "46": {
+      "colors": {
+        "000000": "000000",
+        "1f9fe7": "1f9fe7",
+        "8fdfff": "8fdfff",
+        "9f0000": "900000",
+        "a76f00": "a76f00",
+        "d73f00": "c02020",
+        "dfb700": "dfb700",
+        "ff875f": "e06060",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "47": {
+      "colors": {
+        "000000": "000000",
+        "1f9fe7": "1f9fe7",
+        "8fdfff": "8fdfff",
+        "9f0000": "b16235",
+        "a76f00": "a68b03",
+        "d73f00": "e79f77",
+        "dfb700": "dcbe21",
+        "ff875f": "f6ecb3",
+        "fff700": "f9da3a",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ],
+      "images": {
+        "travel": "shiny/travel/47.png",
+        "idle": "shiny/idle/47.png",
+        "attack": "shiny/attack/47.png"
+      }
+    },
+    "48": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "502898",
+        "6787af": "6787af",
+        "8f67bf": "845eb2",
+        "9f0000": "0060b0",
+        "a76f00": "a76f00",
+        "bfcff7": "bfcff7",
+        "d73f00": "1898e0",
+        "dfb700": "dfb700",
+        "ff875f": "88d8f8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin",
+        "Tacocoa"
+      ]
+    },
+    "49": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "5767b7": "5068af",
+        "873f87": "597dbf",
+        "879fff": "80a4f7",
+        "979fa7": "979fa7",
+        "af6fb7": "7fb1e2",
+        "d797df": "b4deff",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous"
+      ]
+    },
+    "50": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "8e5261",
+        "a75f1f": "af6a4d",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "df771f": "c99364",
+        "e73f67": "5a6acd",
+        "ff9747": "f2b179",
+        "ffc7d7": "8394f6",
+        "fff79f": "fff79f"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/50.png",
+        "idle": "shiny/idle/50.png",
+        "attack": "shiny/attack/50.png"
+      }
+    },
+    "51": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "8e5261",
+        "a75f1f": "af6a4d",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "df771f": "c99364",
+        "e73f67": "5a6acd",
+        "ff9747": "f2b179",
+        "ffc7d7": "8394f6",
+        "fff79f": "fff79f"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/51.png",
+        "idle": "shiny/idle/51.png",
+        "attack": "shiny/attack/51.png"
+      }
+    },
+    "52": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "984000",
+        "a75f1f": "a75f1f",
+        "b78727": "b27d2e",
+        "d7bf67": "d69f4d",
+        "df771f": "d05068",
+        "dfb700": "dfb700",
+        "e73f67": "a82838",
+        "ff8faf": "f87050",
+        "ff9747": "f07888",
+        "fff700": "fff700",
+        "fff79f": "f7d199",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "53": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "8b6a08",
+        "a75f1f": "896e23",
+        "b78727": "bd9c31",
+        "d7bf67": "eecd83",
+        "df771f": "df771f",
+        "dfb700": "dfb700",
+        "e73f67": "f65241",
+        "ff8faf": "ffbd9c",
+        "fff700": "fff700",
+        "fff79f": "fff8bf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "54": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "026e79",
+        "974f1f": "1f8f9a",
+        "b78727": "498886",
+        "bf8737": "61b4bc",
+        "cfb777": "7ebab8",
+        "e73f67": "e73f67",
+        "f7dfc7": "d1f4f3",
+        "ffc75f": "98e5ec",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "<@!195280695009083392>",
+        "ShyStarryRain"
+      ]
+    },
+    "55": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "315aa4",
+        "1f9fe7": "627bd5",
+        "8fdfff": "6ab4ff",
+        "bf7727": "e65252",
+        "dfaf67": "f69494",
+        "ff875f": "ff875f",
+        "ffe79f": "ffc5c5",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "56": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "773f00",
+        "a75f1f": "b4834a",
+        "b78727": "5a7b29",
+        "d7bf67": "a4b473",
+        "df771f": "cdb473",
+        "e73f67": "e73f67",
+        "ff9747": "f2d48a",
+        "ffc7d7": "ffc7d7",
+        "fff79f": "c5ee9c",
+        "ffffff": "ebffd8"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/56.png",
+        "idle": "shiny/idle/56.png",
+        "attack": "shiny/attack/56.png"
+      }
+    },
+    "57": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "773f00": "375f00",
+        "9f0000": "9f0000",
+        "a75f1f": "597b2e",
+        "bf7727": "8f673f",
+        "d73f00": "d73f00",
+        "df771f": "8f9f47",
+        "dfaf67": "c78f3f",
+        "ff875f": "ff875f",
+        "ffe79f": "e7c76f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "G〜"
+      ],
+      "images": {
+        "travel": "shiny/travel/57.png",
+        "idle": "shiny/idle/57.png",
+        "attack": "shiny/attack/57.png"
+      }
+    },
+    "58": {
+      "colors": {
+        "000000": "000000",
+        "9f0000": "b88800",
+        "a76f00": "a76f00",
+        "bf7727": "b7a72f",
+        "d73f00": "ffcc00",
+        "dfaf67": "efdd77",
+        "ff875f": "f8f878",
+        "ffe79f": "ffffc6",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Audino"
+      ]
+    },
+    "59": {
+      "colors": {
+        "000000": "000000",
+        "9f0000": "b49c00",
+        "a76f00": "75755c",
+        "bf7727": "a0a06f",
+        "d73f00": "e6d529",
+        "dfaf67": "dad485",
+        "ff87bf": "dc90b4",
+        "ffe79f": "f4fcc8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa",
+        "baronessfaron"
+      ]
+    },
+    "60": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "204aa4",
+        "4f5f97": "5273d5",
+        "6787af": "73acff",
+        "9f0000": "9f0000",
+        "bfcff7": "bfcff7",
+        "d73f00": "d73f00",
+        "ff875f": "ff875f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "61": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "0085d9",
+        "4f5f97": "52bbff",
+        "6787af": "9ae6f5",
+        "bfcff7": "bfcff7",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "3Monika4",
+        "El_Pangoro_Parse"
+      ]
+    },
+    "62": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "315218",
+        "4f5f97": "5e7a42",
+        "6787af": "78a363",
+        "bfcff7": "bfcff7",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "63": {
+      "colors": {
+        "000000": "000000",
+        "a75f1f": "964b50",
+        "a76f00": "a76f00",
+        "d7bf67": "d7bf67",
+        "df771f": "bf7881",
+        "dfb700": "ffcc00",
+        "ff9747": "d6909e",
+        "fff700": "f8f878",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "3Monika4",
+        "Tacocoa"
+      ]
+    },
+    "64": {
+      "colors": {
+        "000000": "000000",
+        "a75f1f": "83525a",
+        "a76f00": "a76f00",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "df771f": "b47b83",
+        "dfb700": "ffcc00",
+        "e73f67": "e73f67",
+        "fff700": "f8f878",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "65": {
+      "colors": {
+        "000000": "000000",
+        "a75f1f": "b2376d",
+        "a76f00": "9a5009",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "df771f": "d862a0",
+        "dfb700": "c79325",
+        "fff700": "fdd949",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin",
+        "Morei"
+      ]
+    },
+    "66": {
+      "colors": {
+        "000000": "000000",
+        "47876f": "5e5a41",
+        "773f00": "9f3f4f",
+        "8fafb7": "a09b6e",
+        "9f0000": "9f0000",
+        "a75f1f": "6d6d68",
+        "d7a700": "ada496",
+        "d7e7df": "d4d294",
+        "ff570f": "df5f67",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Morei"
+      ]
+    },
+    "67": {
+      "colors": {
+        "000000": "000000",
+        "5f4777": "206000",
+        "7f6f97": "508000",
+        "9f0000": "9f0000",
+        "a76f00": "a76f00",
+        "a797c7": "88b020",
+        "d73f00": "1898e0",
+        "d7c7ef": "b0d060",
+        "dfb700": "dfb700",
+        "ff875f": "78c8f8",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ],
+      "images": {
+        "travel": "shiny/travel/67.png",
+        "idle": "shiny/idle/67.png",
+        "attack": "shiny/attack/67.png"
+      }
+    },
+    "68": {
+      "colors": {
+        "000000": "000000",
+        "47876f": "508000",
+        "8fafb7": "88b020",
+        "9f0000": "9f0000",
+        "a75f1f": "a75f1f",
+        "d7a700": "d7a700",
+        "d7e7df": "b0d060",
+        "ff570f": "ff570f",
+        "ffe79f": "f8e098",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "69": {
+      "colors": {
+        "000000": "000000",
+        "278700": "b8a000",
+        "5fb727": "e0d000",
+        "9f0000": "803880",
+        "9fcf6f": "f7ec71",
+        "a76f00": "a06800",
+        "d73f00": "a868b0",
+        "d7efa7": "f9f4b6",
+        "dfb700": "ffcc00",
+        "ff875f": "d090d8",
+        "fff700": "f8f888"
+      },
+      "artists": [
+        "Audino"
+      ]
+    },
+    "70": {
+      "colors": {
+        "000000": "000000",
+        "278700": "649111",
+        "5fb727": "93b705",
+        "9f0000": "914868",
+        "9fcf6f": "d1e562",
+        "a76f00": "7d8913",
+        "d73f00": "c17c9b",
+        "d7efa7": "d7efa7",
+        "dfb700": "bec61b",
+        "ff875f": "e8c9d1",
+        "fff700": "ddff56",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous"
+      ],
+      "images": {
+        "travel": "shiny/travel/70.png",
+        "idle": "shiny/idle/70.png",
+        "attack": "shiny/attack/70.png"
+      }
+    },
+    "71": {
+      "colors": {
+        "000000": "000000",
+        "278700": "937954",
+        "5767b7": "848ec0",
+        "5fb727": "c7ad7d",
+        "879fff": "879fff",
+        "9f0000": "374d9d",
+        "9fcf6f": "e5d4b2",
+        "a76f00": "5fa156",
+        "b7cfff": "b7cfff",
+        "d73f00": "879fff",
+        "d7efa7": "e5d4b2",
+        "dfb700": "a1d974",
+        "ff875f": "b7cfff",
+        "fff700": "d2f88a",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/71.png",
+        "idle": "shiny/idle/71.png",
+        "attack": "shiny/attack/71.png"
+      }
+    },
+    "72": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "6f256e",
+        "1f9fe7": "9c54a5",
+        "6f5737": "6f5737",
+        "8fdfff": "c8a0f0",
+        "977f4f": "977f4f",
+        "9f0000": "006645",
+        "bf9f5f": "bf9f5f",
+        "c7d7d7": "c7d7d7",
+        "d73f00": "009966",
+        "ff875f": "33cc99",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "73": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "303888",
+        "1f9fe7": "5565b3",
+        "574f17": "a87820",
+        "7f671f": "d8a860",
+        "8fdfff": "9999ff",
+        "9f0000": "006645",
+        "9f7f27": "f8e098",
+        "c7d7d7": "c7d7d7",
+        "d73f00": "009966",
+        "ff875f": "33cc99",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "74": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "ba7f00",
+        "979fa7": "f6c508",
+        "d73f00": "d73f00",
+        "d7dfdf": "fff375",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "75": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "71431c",
+        "7f8f97": "8e6220",
+        "afb7bf": "a98544",
+        "d7dfdf": "c3ad84",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ]
+    },
+    "76": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "65471c",
+        "773f00": "774505",
+        "7f8f97": "a18254",
+        "9f0000": "9f0000",
+        "a75f1f": "a0692d",
+        "afb7bf": "ddbe9b",
+        "bf7727": "bf9052",
+        "d7dfdf": "d7dfdf",
+        "dfaf67": "e3c48d",
+        "ffe79f": "fdf3ce",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse",
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/76.png",
+        "idle": "shiny/idle/76.png",
+        "attack": "shiny/attack/76.png"
+      }
+    },
+    "77": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "0067b7",
+        "1f9fe7": "1f9fe7",
+        "9f0000": "0038a8",
+        "a76f00": "a76f00",
+        "bf7727": "bf7727",
+        "d73f00": "0066cc",
+        "dfaf67": "dfaf67",
+        "dfb700": "43c8dc",
+        "ff875f": "17a6d1",
+        "ffe79f": "ffe79f",
+        "fff700": "a0e8f8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin",
+        "Tacocoa"
+      ],
+      "images": {
+        "travel": "shiny/travel/77.png",
+        "idle": "shiny/idle/77.png",
+        "attack": "shiny/attack/77.png"
+      }
+    },
+    "78": {
+      "colors": {
+        "000000": "000000",
+        "4f4f4f": "4d4d4d",
+        "878787": "848484",
+        "9f0000": "3f619f",
+        "a76f00": "9f6935",
+        "bf7727": "9c7061",
+        "d73f00": "425280",
+        "dfaf67": "e0b484",
+        "dfb700": "7384cf",
+        "ff875f": "6164b0",
+        "ffe79f": "ffe3b1",
+        "fff700": "a3a9cf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse",
+        "Noo"
+      ],
+      "images": {
+        "travel": "shiny/travel/78.png",
+        "idle": "shiny/idle/78.png",
+        "attack": "shiny/attack/78.png"
+      }
+    },
+    "79": {
+      "colors": {
+        "000000": "000000",
+        "7f8f97": "7f8f97",
+        "9f0000": "a05cb1",
+        "afb7bf": "afb7bf",
+        "bf7727": "93754b",
+        "d73f00": "bf79cf",
+        "d7dfdf": "d7dfdf",
+        "dfaf67": "cdb28c",
+        "ff875f": "ffbbdd",
+        "ffe79f": "f8dfbc",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ],
+      "images": {
+        "travel": "shiny/travel/79.png",
+        "idle": "shiny/idle/79.png",
+        "attack": "shiny/attack/79.png"
+      }
+    },
+    "80": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "803800",
+        "7f8f97": "986820",
+        "9f0000": "502898",
+        "afb7bf": "b09848",
+        "bf7727": "bf7727",
+        "d73f00": "8860b8",
+        "d7dfdf": "d8c870",
+        "dfaf67": "dfaf67",
+        "ff875f": "b090d8",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ],
+      "images": {
+        "travel": "shiny/travel/80.png",
+        "idle": "shiny/idle/80.png",
+        "attack": "shiny/attack/80.png"
+      }
+    },
+    "81": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "252525",
+        "47676f": "948b52",
+        "7f8f97": "c5b494",
+        "afb7bf": "e6deac",
+        "d73f00": "252525",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/81.png",
+        "idle": "shiny/idle/81.png",
+        "attack": "shiny/attack/81.png"
+      }
+    },
+    "82": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "202020",
+        "1f9fe7": "202020",
+        "47676f": "948b52",
+        "7f8f97": "c5b494",
+        "9f0000": "202020",
+        "afb7bf": "e6deac",
+        "d73f00": "202020",
+        "d7dfdf": "ffffcd",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/82.png",
+        "idle": "shiny/idle/82.png",
+        "attack": "shiny/attack/82.png"
+      }
+    },
+    "83": {
+      "colors": {
+        "000000": "000000",
+        "278700": "278700",
+        "5fb727": "78b229",
+        "773f00": "81452a",
+        "7fdf57": "a8d957",
+        "8fff67": "b9f45b",
+        "a75f1f": "c56747",
+        "bf7727": "d57d47",
+        "df771f": "dd9e8e",
+        "dfaf67": "bcb370",
+        "ffe79f": "ffdb90",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Lovi"
+      ],
+      "images": {
+        "travel": "shiny/travel/83.png",
+        "idle": "shiny/idle/83.png",
+        "attack": "shiny/attack/83.png"
+      }
+    },
+    "84": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "5a7300",
+        "a75f1f": "71823f",
+        "b78727": "a59d57",
+        "d7bf67": "ced686",
+        "df771f": "99ad2b",
+        "ff9747": "b2d155",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous"
+      ]
+    },
+    "85": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "456004",
+        "a75f1f": "697c0b",
+        "b78727": "b28342",
+        "d7bf67": "ddb571",
+        "df771f": "91a52b",
+        "e73f67": "e73f67",
+        "ff9747": "b5c946",
+        "ffc7d7": "ffc7d7",
+        "fff79f": "ffe899",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous"
+      ],
+      "images": {
+        "travel": "shiny/travel/85.png",
+        "idle": "shiny/idle/85.png",
+        "attack": "shiny/attack/85.png"
+      }
+    },
+    "86": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "703800",
+        "7f8f97": "b87020",
+        "9f0000": "9f0000",
+        "afb7bf": "d8a860",
+        "bf7727": "bf7727",
+        "d73f00": "d73f00",
+        "d7dfdf": "f8e098",
+        "dfaf67": "dfaf67",
+        "ff875f": "ff875f",
+        "ffffff": "f8f8f8"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "87": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "703800",
+        "7f8f97": "b87020",
+        "9f0000": "9f0000",
+        "afb7bf": "d8a860",
+        "bf7727": "bf7727",
+        "d73f00": "d73f00",
+        "d7dfdf": "f8e098",
+        "ff875f": "ff875f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "88": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "59694c",
+        "8f67bf": "758d71",
+        "b797df": "9fcf9f",
+        "bfcff7": "bfcff7",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/88.png",
+        "idle": "shiny/idle/88.png",
+        "attack": "shiny/attack/88.png"
+      }
+    },
+    "89": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "59694c",
+        "8f67bf": "758d71",
+        "b797df": "9fcf9f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "G〜"
+      ],
+      "images": {
+        "travel": "shiny/travel/89.png",
+        "idle": "shiny/idle/89.png",
+        "attack": "shiny/attack/89.png"
+      }
+    },
+    "90": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "9e441a",
+        "8f67bf": "ea8219",
+        "9f0000": "9f0000",
+        "b797df": "f2b61f",
+        "bfcff7": "bfcff7",
+        "d73f00": "d73f00",
+        "ff875f": "ff875f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "91": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "674f9f": "2b3f64",
+        "979fa7": "979fa7",
+        "a77fcf": "4b71aa",
+        "cfa7f7": "6897be",
+        "d73f00": "d73f00",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse",
+        "Emmuffin"
+      ]
+    },
+    "92": {
+      "colors": {
+        "000000": "440e44",
+        "572f9f": "35439f",
+        "8f67bf": "7bc5ee",
+        "9f0000": "9f0000",
+        "b797df": "a4e6ff",
+        "bfcff7": "bfcff7",
+        "d73f00": "d73f00",
+        "ff875f": "ff875f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse",
+        "ShyStarryRain"
+      ]
+    },
+    "93": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "572f9f",
+        "8f67bf": "8f67bf",
+        "9f0000": "0060b0",
+        "b797df": "b797df",
+        "bfcff7": "bfcff7",
+        "d73f00": "1898e0",
+        "ff875f": "78c8f8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "94": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "373f8f",
+        "572f9f": "384060",
+        "6787af": "6787af",
+        "8f67bf": "686880",
+        "9f0000": "9f0000",
+        "b797df": "9090a8",
+        "bfcff7": "bfcff7",
+        "d73f00": "d73f00",
+        "ff875f": "ff875f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "95": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "839439",
+        "7f8f97": "acb452",
+        "afb7bf": "cdd562",
+        "d7dfdf": "eef683",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "96": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "94294a",
+        "a75f1f": "b45262",
+        "a76f00": "8b626a",
+        "b78727": "734a52",
+        "dfb700": "bd949c",
+        "fff700": "e6b4c5",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/96.png",
+        "idle": "shiny/idle/96.png",
+        "attack": "shiny/attack/96.png"
+      }
+    },
+    "97": {
+      "colors": {
+        "000000": "000000",
+        "4f5f97": "7a502e",
+        "6787af": "a57a4e",
+        "a76f00": "954a6c",
+        "bfcff7": "e0d0aa",
+        "dfb700": "e373b8",
+        "ff8faf": "ff8faf",
+        "ffc7d7": "ffc7d7",
+        "fff700": "ffabca",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Lovi"
+      ]
+    },
+    "98": {
+      "colors": {
+        "000000": "000000",
+        "9f0000": "bfa707",
+        "bf7727": "bf7727",
+        "d73f00": "efef67",
+        "dfaf67": "dfaf67",
+        "ff875f": "ffff9f",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "G〜",
+        "Tacocoa"
+      ]
+    },
+    "99": {
+      "colors": {
+        "000000": "000000",
+        "9f0000": "4b5e12",
+        "a76f00": "6f660b",
+        "bf7727": "9c912c",
+        "d73f00": "6b7f19",
+        "dfaf67": "c2cb57",
+        "ff875f": "a4af46",
+        "ffe79f": "e6f7c5",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "100": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "7f8f97": "7f8f97",
+        "9f0000": "1937a4",
+        "afb7bf": "afb7bf",
+        "d73f00": "3469c6",
+        "d7dfdf": "d7dfdf",
+        "ff875f": "5784ec",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ]
+    },
+    "101": {
+      "colors": {
+        "000000": "000000",
+        "7f8f97": "778a92",
+        "9f0000": "4060c0",
+        "afb7bf": "c2c2cf",
+        "d73f00": "5070e1",
+        "d7dfdf": "d7dfdf",
+        "ff875f": "659eff",
+        "ffffff": "fafaff"
+      },
+      "artists": [
+        "Noo",
+        "Tacocoa"
+      ]
+    },
+    "102": {
+      "colors": {
+        "000000": "000000",
+        "afb7bf": "afb7bf",
+        "d7dfdf": "d7dfdf",
+        "dfb700": "dfb600",
+        "e73f67": "9f6400",
+        "ff8faf": "c39120",
+        "ffc7d7": "ffc130",
+        "fff700": "fff700",
+        "ffffff": "ffe890"
+      },
+      "artists": [
+        "Noo",
+        "Prismatic"
+      ]
+    },
+    "103": {
+      "colors": {
+        "000000": "000000",
+        "278700": "a64e4f",
+        "5fb727": "ff7968",
+        "773f00": "817040",
+        "7fdf57": "ffad7a",
+        "9f0000": "9b0040",
+        "a75f1f": "c6a23f",
+        "bf7727": "828240",
+        "d73f00": "d23c61",
+        "df771f": "d2d260",
+        "dfaf67": "c2c260",
+        "ffe79f": "ffff9f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Audino",
+        "Noo"
+      ]
+    },
+    "104": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "773f00": "2c4b1f",
+        "7f8f97": "7f8f97",
+        "a75f1f": "52703d",
+        "afb7bf": "afb7bf",
+        "bf7727": "bf7727",
+        "d7dfdf": "d7dfdf",
+        "df771f": "7fa24d",
+        "dfaf67": "dfaf67",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "attack": "shiny/attack/104.png"
+      }
+    },
+    "105": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "773f00": "508000",
+        "7f8f97": "7f8f97",
+        "a75f1f": "88b020",
+        "afb7bf": "afb7bf",
+        "bf7727": "bf7727",
+        "d7dfdf": "d7dfdf",
+        "df771f": "b0d060",
+        "dfaf67": "dfaf67",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/105.png",
+        "idle": "shiny/idle/105.png",
+        "attack": "shiny/attack/105.png"
+      }
+    },
+    "106": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "773f00": "206800",
+        "7f8f97": "7f8f97",
+        "a75f1f": "508000",
+        "afb7bf": "afb7bf",
+        "bf7727": "bf7727",
+        "d7dfdf": "d7dfdf",
+        "df771f": "88b020",
+        "dfaf67": "b0d060",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "107": {
+      "colors": {
+        "000000": "000000",
+        "6f477f": "6f477f",
+        "773f00": "206800",
+        "9f0000": "0060b0",
+        "9f7fb7": "9f7fb7",
+        "a75f1f": "508000",
+        "bf7727": "88b020",
+        "c7a7d7": "c7a7d7",
+        "d73f00": "1898e0",
+        "dfaf67": "b0d060",
+        "e7cff7": "e7cff7",
+        "ff875f": "78c8f8",
+        "ffe79f": "c4f686",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "108": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "784828",
+        "a75f1f": "9f5719",
+        "a76f00": "a88848",
+        "d7bf67": "d7bf67",
+        "dfb700": "d6ac71",
+        "e73f67": "d18a2e",
+        "ff8faf": "eac160",
+        "ffc7d7": "f2ed8e",
+        "fff700": "f7e9c0",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Audino"
+      ],
+      "images": {
+        "travel": "shiny/travel/108.png",
+        "idle": "shiny/idle/108.png",
+        "attack": "shiny/attack/108.png"
+      }
+    },
+    "109": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "3f5f67",
+        "8f67bf": "5f8787",
+        "9f0000": "9f0000",
+        "a76f00": "6f47af",
+        "b797df": "80b0b8",
+        "d73f00": "d73f00",
+        "dfb700": "b797df",
+        "ff875f": "ff875f",
+        "fff700": "e7cfef",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ],
+      "images": {
+        "travel": "shiny/travel/109.png",
+        "idle": "shiny/idle/109.png",
+        "attack": "shiny/attack/109.png"
+      }
+    },
+    "110": {
+      "colors": {
+        "000000": "000000",
+        "873f87": "316a6a",
+        "979fa7": "979fa7",
+        "af6fb7": "528b83",
+        "bf7727": "a868b0",
+        "d73f00": "d73f00",
+        "d797df": "7bb4ac",
+        "d7dfdf": "d7dfdf",
+        "dfaf67": "d090d8",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/110.png",
+        "idle": "shiny/idle/110.png",
+        "attack": "shiny/attack/110.png"
+      }
+    },
+    "111": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "882800",
+        "7f8f97": "975737",
+        "afb7bf": "c08860",
+        "d7dfdf": "d7dfdf",
+        "ff875f": "ff875f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "112": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "7b7351",
+        "7f8f97": "aea583",
+        "9f0000": "9f0000",
+        "a75f1f": "a05819",
+        "afb7bf": "ded6b5",
+        "bf7727": "b87020",
+        "d73f00": "d73f00",
+        "d7dfdf": "d7dfdf",
+        "dfaf67": "d8a860",
+        "ff875f": "ff875f",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "113": {
+      "colors": {
+        "000000": "000000",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "e73f67": "88b020",
+        "ff8faf": "b0d060",
+        "ffc7d7": "f8e098",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "114": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "317f13",
+        "4f5f97": "46ce46",
+        "6787af": "96f975",
+        "b70000": "b52424",
+        "e73f67": "e55e7f",
+        "ff8faf": "ffa3be",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous"
+      ]
+    },
+    "115": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "4b6823",
+        "773f00": "655a59",
+        "7f8f97": "748046",
+        "9f0000": "9f0000",
+        "a75f1f": "9c948e",
+        "afb7bf": "bab3a9",
+        "bf7727": "bf7727",
+        "d73f00": "d73f00",
+        "d7dfdf": "d7dfdf",
+        "df771f": "bab3a9",
+        "dfaf67": "dfaf67",
+        "ff875f": "ff875f",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/115.png",
+        "idle": "shiny/idle/115.png",
+        "attack": "shiny/attack/115.png"
+      }
+    },
+    "116": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "006655",
+        "1f9fe7": "118e8e",
+        "8fdfff": "2ec9b7",
+        "9f0000": "aa1919",
+        "bf7727": "c6625b",
+        "dfb700": "f78c8c",
+        "ff875f": "ff7a7a",
+        "ffe79f": "ffd1d1",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Reppamon"
+      ]
+    },
+    "117": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "303888",
+        "1f9fe7": "5060b0",
+        "8fdfff": "8098f8",
+        "a76f00": "a76f00",
+        "bf7727": "e03860",
+        "dfb700": "f888a8",
+        "ffe79f": "f8c0d0",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "118": {
+      "colors": {
+        "000000": "000000",
+        "1f9fe7": "1f9fe7",
+        "8fdfff": "8fdfff",
+        "9f0000": "ae3c00",
+        "d73f00": "ff8000",
+        "ff875f": "ffc31f",
+        "ff87bf": "f7ef1c",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "119": {
+      "colors": {
+        "000000": "000000",
+        "1f9fe7": "7acc51",
+        "8fdfff": "99ff66",
+        "9f0000": "ae3c00",
+        "d73f00": "ff8000",
+        "ff87bf": "ffc31f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "120": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "585e4f",
+        "a75f1f": "868d7b",
+        "b78727": "b78727",
+        "d7bf67": "d7bf67",
+        "df771f": "b2baa1",
+        "e73f67": "1883c5",
+        "ff8faf": "94e6ff",
+        "ff9747": "d5ddc5",
+        "ffc7d7": "d1f4ff",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Adrian"
+      ]
+    },
+    "121": {
+      "colors": {
+        "000000": "000000",
+        "4f5f97": "4f5f97",
+        "572f9f": "4260b1",
+        "8f67bf": "7490e0",
+        "9f0000": "0c34ff",
+        "a76f00": "a44761",
+        "b797df": "c2d1ff",
+        "d73f00": "3074ff",
+        "dfb700": "ff618a",
+        "ff875f": "adcfff",
+        "fff700": "ffa2ae",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous",
+        "Noo"
+      ]
+    },
+    "122": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "0f425c",
+        "4f5f97": "2f6b8a",
+        "6787af": "6294bd",
+        "7f8f97": "7f9797",
+        "afb7bf": "afbcbf",
+        "b70000": "65a605",
+        "d7dfdf": "d7dfdc",
+        "e73f67": "83d531",
+        "ff8faf": "eba296",
+        "ffc7d7": "ffd5c7",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Lovi"
+      ],
+      "images": {
+        "travel": "shiny/travel/122.png",
+        "idle": "shiny/idle/122.png",
+        "attack": "shiny/attack/122.png"
+      }
+    },
+    "123": {
+      "colors": {
+        "000000": "000000",
+        "278700": "006600",
+        "5fb727": "339900",
+        "7fdf57": "66cc00",
+        "9f0000": "9f0000",
+        "bf7727": "e03860",
+        "d73f00": "d73f00",
+        "dfaf67": "d8a860",
+        "ff875f": "ff875f",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "124": {
+      "colors": {
+        "000000": "000000",
+        "572f9f": "825088",
+        "6787af": "6080a8",
+        "8f67bf": "bb78c3",
+        "9f0000": "b84c7b",
+        "a76f00": "a49176",
+        "b797df": "b090d8",
+        "bfcff7": "bfcff7",
+        "d73f00": "f96aa8",
+        "dfb700": "c7b69b",
+        "ff875f": "fb9fb6",
+        "fff700": "eeddc4",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Audino",
+        "ShyStarryRain"
+      ]
+    },
+    "125": {
+      "colors": {
+        "000000": "000000",
+        "3f1700": "3f1700",
+        "773f00": "784819",
+        "a75f1f": "a75f1f",
+        "a76f00": "965b21",
+        "dfb700": "d38335",
+        "fff700": "fba24c",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Scizivire"
+      ]
+    },
+    "126": {
+      "colors": {
+        "000000": "000000",
+        "4f5f97": "4f5f97",
+        "6787af": "6787af",
+        "9f0000": "91262d",
+        "a76f00": "be5259",
+        "bfcff7": "bfcff7",
+        "d73f00": "de4152",
+        "dfb700": "f9a3b4",
+        "ff875f": "ff7890",
+        "fff700": "ffd8f1",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Lovi"
+      ]
+    },
+    "127": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "bd9c5a",
+        "773f00": "4a3983",
+        "7f8f97": "8b7318",
+        "a75f1f": "5a52ac",
+        "afb7bf": "eed58b",
+        "d7dfdf": "f6eeb4",
+        "df771f": "948bcd",
+        "dfaf67": "a593d8",
+        "ffe79f": "b6a1ed",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/127.png",
+        "idle": "shiny/idle/127.png",
+        "attack": "shiny/attack/127.png"
+      }
+    },
+    "128": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "773f00": "339900",
+        "7f8f97": "7f8f97",
+        "a75f1f": "66cc00",
+        "afb7bf": "afb7bf",
+        "bf7727": "c1b226",
+        "d7dfdf": "d7dfdf",
+        "df771f": "99ff00",
+        "dfaf67": "e0e549",
+        "ffe79f": "fff8b2",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/128.png",
+        "idle": "shiny/idle/128.png",
+        "attack": "shiny/attack/128.png"
+      }
+    },
+    "129": {
+      "colors": {
+        "000000": "000000",
+        "1f9fe7": "979ada",
+        "8fdfff": "d6d9ff",
+        "9f0000": "b18100",
+        "a76f00": "81401f",
+        "d73f00": "f0d130",
+        "dfb700": "dfaa00",
+        "ff87bf": "ffff80",
+        "fff700": "fff7bf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Noo",
+        "Scizivire"
+      ]
+    },
+    "130": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "bd3440",
+        "1f9fe7": "ff5260",
+        "375f4f": "60132d",
+        "678777": "ac0030",
+        "7fcfff": "ff8980",
+        "9f0000": "ac0030",
+        "9fafa7": "e12230",
+        "a77f27": "aa9231",
+        "cfd7d7": "cfd7d7",
+        "d73f00": "d73f00",
+        "dfb767": "ddc87d",
+        "f7e79f": "f5f1b9",
+        "ff875f": "ff8980",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin",
+        "Noo"
+      ],
+      "images": {
+        "travel": "shiny/travel/130.png",
+        "idle": "shiny/idle/130.png",
+        "attack": "shiny/attack/130.png"
+      }
+    },
+    "131": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "6a319c",
+        "1f9fe7": "8b5ac5",
+        "47676f": "47676f",
+        "7f8f97": "7f8f97",
+        "7fcfff": "ac83f6",
+        "9f0000": "9f0000",
+        "afb7bf": "afb7bf",
+        "bf7727": "bf7727",
+        "d73f00": "d73f00",
+        "d7dfdf": "d7dfdf",
+        "dfaf67": "df9867",
+        "ff875f": "ff875f",
+        "ffe79f": "ffd5bd",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "RaoKurai"
+      ]
+    },
+    "132": {
+      "colors": {
+        "000000": "000000",
+        "873f87": "21729e",
+        "af77af": "579bc1",
+        "cf9fc7": "7fb8d8",
+        "dfafd7": "afcddf"
+      },
+      "artists": [
+        "ShyStarryRain"
+      ]
+    },
+    "133": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "63625d",
+        "a75f1f": "adab9d",
+        "a76f00": "8e828d",
+        "b78727": "c1c2cb",
+        "d7bf67": "d4e1f0",
+        "df771f": "dbd9c4",
+        "fff79f": "effbfe",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "baronessfaron"
+      ],
+      "images": {
+        "travel": "shiny/travel/133.png",
+        "idle": "shiny/idle/133.png",
+        "attack": "shiny/attack/133.png"
+      }
+    },
+    "134": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "7b4683",
+        "1f9fe7": "b15fc3",
+        "8fdfff": "d89bdc",
+        "a76f00": "a76f00",
+        "d73f00": "7b4683",
+        "dfb700": "dfb700",
+        "ff875f": "ff875f",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/134.png",
+        "idle": "shiny/idle/134.png",
+        "attack": "shiny/attack/134.png"
+      }
+    },
+    "135": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "373f8f",
+        "4f5f97": "4f5f97",
+        "6787af": "6787af",
+        "a76f00": "318644",
+        "bfcff7": "bfcff7",
+        "d73f00": "d73f00",
+        "dfb700": "9dba46",
+        "ff875f": "ff875f",
+        "fff700": "dcff75",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Lovi"
+      ]
+    },
+    "136": {
+      "colors": {
+        "000000": "000000",
+        "9f0000": "8f5c06",
+        "a76f00": "b4ac3e",
+        "d73f00": "b88021",
+        "dfb700": "d4ce74",
+        "ff875f": "dda13b",
+        "fff700": "f3ed9f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "ShyStarryRain",
+        "Tacocoa"
+      ]
+    },
+    "137": {
+      "colors": {
+        "000000": "000000",
+        "007787": "803880",
+        "009fb7": "b868c8",
+        "7fbfe7": "e8b8e8",
+        "9f0000": "303888",
+        "c7d7d7": "c7d7d7",
+        "d73f00": "0060b0",
+        "ff875f": "1898e0",
+        "ff8faf": "40c0f8",
+        "ffc7d7": "88d8f8",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "138": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "803880",
+        "1f9fe7": "a868b0",
+        "8fdfff": "e8b8e8",
+        "a76f00": "703800",
+        "bf7727": "cc6600",
+        "dfaf67": "f89040",
+        "ffe79f": "ffcc66",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "139": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "803880",
+        "1f9fe7": "a868b0",
+        "8fdfff": "d090d8",
+        "a76f00": "b07000",
+        "bf7727": "bf7727",
+        "dfaf67": "ffcc00",
+        "dfb700": "dfb700",
+        "ffe79f": "ffff99",
+        "fff700": "fff700",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "140": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "15613c",
+        "a75f1f": "2d9935",
+        "a76f00": "a76f00",
+        "df771f": "47bb5c",
+        "dfb700": "dfb700",
+        "e73f67": "e73f67",
+        "ff8faf": "ff8faf",
+        "ff9747": "7fdc75",
+        "fff700": "fff700",
+        "fff79f": "d7ff9f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ]
+    },
+    "141": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "773f00": "339900",
+        "7f8f97": "7f8f97",
+        "a75f1f": "66cc00",
+        "afb7bf": "afb7bf",
+        "d7dfdf": "d7dfdf",
+        "df771f": "99ff00",
+        "dfaf67": "ffff66",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Tacocoa"
+      ]
+    },
+    "142": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "73396a",
+        "4f5f97": "b473b4",
+        "572f9f": "1020bd",
+        "6787af": "cd9cc5",
+        "8f67bf": "4162ff",
+        "9f0000": "9f0000",
+        "bfcff7": "ffc5f6",
+        "d73f00": "d73f00",
+        "ff875f": "ff875f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "travel": "shiny/travel/142.png",
+        "idle": "shiny/idle/142.png",
+        "attack": "shiny/attack/142.png"
+      }
+    },
+    "143": {
+      "colors": {
+        "000000": "000000",
+        "3f5747": "204aa4",
+        "5f8787": "317bc5",
+        "773f00": "624a18",
+        "9f0000": "9f0000",
+        "9faf9f": "9faf9f",
+        "bf7727": "a47b4a",
+        "d7dfdf": "d7dfdf",
+        "df771f": "df771f",
+        "dfaf67": "e6cd9c",
+        "ffe79f": "fff6b4",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ],
+      "images": {
+        "attack": "shiny/attack/143.png"
+      }
+    },
+    "144": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "6ea2ea",
+        "1f9fe7": "acd5ff",
+        "47676f": "6f5b47",
+        "7f8f97": "97877f",
+        "7fcfff": "d8f5ff",
+        "9f0000": "9f0000",
+        "afb7bf": "bfb7af",
+        "d73f00": "d73f00",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse",
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/144.png",
+        "idle": "shiny/idle/144.png",
+        "attack": "shiny/attack/144.png"
+      }
+    },
+    "145": {
+      "colors": {
+        "000000": "000000",
+        "773f00": "6d2d10",
+        "a75f1f": "954a29",
+        "a76f00": "ac6e0a",
+        "b78727": "aa7a2e",
+        "d7bf67": "d7bf67",
+        "df771f": "d1734c",
+        "dfb700": "e6b40d",
+        "fff700": "f2db24",
+        "fff79f": "fff79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ],
+      "images": {
+        "travel": "shiny/travel/145.png",
+        "idle": "shiny/idle/145.png",
+        "attack": "shiny/attack/145.png"
+      }
+    },
+    "146": {
+      "colors": {
+        "000000": "000000",
+        "9f0000": "970000",
+        "a76f00": "b2255b",
+        "bf7727": "c54263",
+        "d73f00": "d4001a",
+        "dfb700": "d45474",
+        "ff875f": "f36333",
+        "ff87bf": "ffb335",
+        "ffe79f": "ffe79f",
+        "fff700": "f685a0",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Emmuffin"
+      ]
+    },
+    "147": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "b43983",
+        "1f9fe7": "d55abd",
+        "47676f": "47676f",
+        "7f8f97": "7f8f97",
+        "7fcfff": "ffa4ee",
+        "afb7bf": "afb7bf",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Pencil"
+      ]
+    },
+    "148": {
+      "colors": {
+        "000000": "000000",
+        "373f8f": "832d66",
+        "4f5f97": "e7b415",
+        "5767b7": "c059b9",
+        "6787af": "de83c5",
+        "773f00": "773f00",
+        "879fff": "f2aeec",
+        "b7bfc7": "b7bfc7",
+        "df771f": "df771f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Lovi"
+      ],
+      "images": {
+        "travel": "shiny/travel/148.png",
+        "attack": "shiny/attack/148.png"
+      }
+    },
+    "149": {
+      "colors": {
+        "000000": "000000",
+        "278700": "4c2b66",
+        "5fb727": "69357e",
+        "773f00": "31654d",
+        "7fdf57": "9943a0",
+        "a75f1f": "448c5e",
+        "bf7727": "5aaf6c",
+        "df771f": "7fc185",
+        "dfaf67": "dfaf67",
+        "ffe79f": "ffe79f",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Deeshura"
+      ],
+      "images": {
+        "travel": "shiny/travel/149.png",
+        "idle": "shiny/idle/149.png",
+        "attack": "shiny/attack/149.png"
+      }
+    },
+    "150": {
+      "colors": {
+        "000000": "000000",
+        "47676f": "47676f",
+        "873f87": "589020",
+        "879fff": "879fff",
+        "979fa7": "979fa7",
+        "af6fb7": "90c840",
+        "b7cfff": "b7cfff",
+        "d797df": "b8e858",
+        "d7dfdf": "d7dfdf",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "El_Pangoro_Parse"
+      ]
+    },
+    "151": {
+      "colors": {
+        "000000": "000000",
+        "0067b7": "0067b7",
+        "1f9fe7": "1f9fe7",
+        "8fdfff": "8fdfff",
+        "a75f1f": "353ca5",
+        "e73f67": "507ab2",
+        "ff8faf": "85bae2",
+        "ffc7d7": "a8e6ff",
+        "ffffff": "ffffff"
+      },
+      "artists": [
+        "Anonymous",
+        "Emboarger"
+      ]
+    }
+  }
+}

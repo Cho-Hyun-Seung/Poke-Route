@@ -1,0 +1,25 @@
+// 개발 명세서 8.2. 코어는 180×320 논리 px, 렌더는 RENDER_SCALE배(UI/UX 설계서 2.3).
+export interface Rect { x: number; y: number; w: number; h: number }
+
+export const LOGICAL = { w: 180, h: 320 } as const;
+export const RENDER_SCALE = 2;
+
+export const LAYOUT = {
+  HUD: { x: 0, y: 0, w: 180, h: 24 },
+  PROGRESS: { x: 0, y: 24, w: 180, h: 16 },
+  FIELD: { x: 0, y: 40, w: 180, h: 184 },
+  GRASS: [
+    { x: 12, y: 54, w: 60, h: 34 },
+    { x: 104, y: 64, w: 64, h: 40 },
+    { x: 30, y: 152, w: 76, h: 44 },
+  ],
+  TRAINER: { x: 20, y: 208 },
+  ALLY_IDLE: [
+    { x: 36, y: 212 },
+    { x: 48, y: 204 },
+    { x: 60, y: 212 },
+  ],
+  BOSS_SPAWN: { x: 90, y: 120 },
+  PARTY_BAR: { x: 0, y: 224, w: 180, h: 40 },
+  PANEL: { x: 0, y: 264, w: 180, h: 56 },
+} as const;

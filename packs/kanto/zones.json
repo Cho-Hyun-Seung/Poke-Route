@@ -1,0 +1,462 @@
+[
+ {
+  "id": "zone1",
+  "name": "1번도로 · 상록숲",
+  "stages": [
+   1,
+   10
+  ],
+  "bossId": "b1",
+  "bossSpeciesId": "k025",
+  "bossLevel": 5,
+  "bossItemId": "hp_regen",
+  "areas": [
+   {
+    "id": "route1",
+    "name": "1번도로",
+    "exposure": "outdoor",
+    "stages": [
+     1,
+     4
+    ],
+    "slots": [
+     {
+      "speciesId": "k016",
+      "level": 2,
+      "weight": 10
+     },
+     {
+      "speciesId": "k016",
+      "level": 3,
+      "weight": 35
+     },
+     {
+      "speciesId": "k016",
+      "level": 4,
+      "weight": 4
+     },
+     {
+      "speciesId": "k016",
+      "level": 5,
+      "weight": 1
+     },
+     {
+      "speciesId": "k019",
+      "level": 2,
+      "weight": 10
+     },
+     {
+      "speciesId": "k019",
+      "level": 3,
+      "weight": 35
+     },
+     {
+      "speciesId": "k019",
+      "level": 4,
+      "weight": 5
+     }
+    ]
+   },
+   {
+    "id": "viridian_forest",
+    "name": "상록숲",
+    "exposure": "outdoor",
+    "stages": [
+     5,
+     10
+    ],
+    "slots": [
+     {
+      "speciesId": "k010",
+      "level": 3,
+      "weight": 10
+     },
+     {
+      "speciesId": "k010",
+      "level": 4,
+      "weight": 20
+     },
+     {
+      "speciesId": "k010",
+      "level": 5,
+      "weight": 10
+     },
+     {
+      "speciesId": "k013",
+      "level": 3,
+      "weight": 10
+     },
+     {
+      "speciesId": "k013",
+      "level": 4,
+      "weight": 20
+     },
+     {
+      "speciesId": "k013",
+      "level": 5,
+      "weight": 10
+     },
+     {
+      "speciesId": "k025",
+      "level": 3,
+      "weight": 4
+     },
+     {
+      "speciesId": "k025",
+      "level": 5,
+      "weight": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zone2",
+  "name": "달맞이산",
+  "stages": [
+   11,
+   20
+  ],
+  "bossId": "b2",
+  "bossSpeciesId": "k035",
+  "bossLevel": 12,
+  "bossItemId": "pp_regen",
+  "areas": [
+   {
+    "id": "mt_moon_1f",
+    "name": "달맞이산 1F",
+    "exposure": "cave",
+    "stages": [
+     11,
+     14
+    ],
+    "slots": [
+     {
+      "speciesId": "k041",
+      "level": 7,
+      "weight": 29
+     },
+     {
+      "speciesId": "k041",
+      "level": 8,
+      "weight": 20
+     },
+     {
+      "speciesId": "k041",
+      "level": 9,
+      "weight": 10
+     },
+     {
+      "speciesId": "k041",
+      "level": 10,
+      "weight": 10
+     },
+     {
+      "speciesId": "k074",
+      "level": 7,
+      "weight": 10
+     },
+     {
+      "speciesId": "k074",
+      "level": 8,
+      "weight": 10
+     },
+     {
+      "speciesId": "k074",
+      "level": 9,
+      "weight": 5
+     },
+     {
+      "speciesId": "k046",
+      "level": 8,
+      "weight": 5
+     },
+     {
+      "speciesId": "k035",
+      "level": 8,
+      "weight": 1
+     }
+    ]
+   },
+   {
+    "id": "mt_moon_b1f",
+    "name": "달맞이산 B1F",
+    "exposure": "cave",
+    "stages": [
+     15,
+     17
+    ],
+    "slots": [
+     {
+      "speciesId": "k046",
+      "level": 5,
+      "weight": 14
+     },
+     {
+      "speciesId": "k046",
+      "level": 6,
+      "weight": 14
+     },
+     {
+      "speciesId": "k046",
+      "level": 7,
+      "weight": 25
+     },
+     {
+      "speciesId": "k046",
+      "level": 8,
+      "weight": 25
+     },
+     {
+      "speciesId": "k046",
+      "level": 9,
+      "weight": 11
+     },
+     {
+      "speciesId": "k046",
+      "level": 10,
+      "weight": 11
+     }
+    ]
+   },
+   {
+    "id": "mt_moon_b2f",
+    "name": "달맞이산 B2F",
+    "exposure": "cave",
+    "stages": [
+     18,
+     20
+    ],
+    "slots": [
+     {
+      "speciesId": "k041",
+      "level": 8,
+      "weight": 20
+     },
+     {
+      "speciesId": "k041",
+      "level": 9,
+      "weight": 10
+     },
+     {
+      "speciesId": "k041",
+      "level": 10,
+      "weight": 10
+     },
+     {
+      "speciesId": "k041",
+      "level": 11,
+      "weight": 9
+     },
+     {
+      "speciesId": "k074",
+      "level": 9,
+      "weight": 20
+     },
+     {
+      "speciesId": "k074",
+      "level": 10,
+      "weight": 10
+     },
+     {
+      "speciesId": "k046",
+      "level": 10,
+      "weight": 10
+     },
+     {
+      "speciesId": "k046",
+      "level": 12,
+      "weight": 5
+     },
+     {
+      "speciesId": "k035",
+      "level": 10,
+      "weight": 5
+     },
+     {
+      "speciesId": "k035",
+      "level": 12,
+      "weight": 1
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "zone3",
+  "name": "디그다의 굴 · 돌산터널",
+  "stages": [
+   21,
+   30
+  ],
+  "bossId": "b3",
+  "bossSpeciesId": "k095",
+  "bossLevel": 17,
+  "bossItemId": "recatch",
+  "areas": [
+   {
+    "id": "digletts_cave_b1f",
+    "name": "디그다의 굴 B1F",
+    "exposure": "cave",
+    "stages": [
+     21,
+     24
+    ],
+    "slots": [
+     {
+      "speciesId": "k050",
+      "level": 15,
+      "weight": 10
+     },
+     {
+      "speciesId": "k050",
+      "level": 16,
+      "weight": 10
+     },
+     {
+      "speciesId": "k050",
+      "level": 17,
+      "weight": 15
+     },
+     {
+      "speciesId": "k050",
+      "level": 18,
+      "weight": 20
+     },
+     {
+      "speciesId": "k050",
+      "level": 19,
+      "weight": 20
+     },
+     {
+      "speciesId": "k050",
+      "level": 20,
+      "weight": 10
+     },
+     {
+      "speciesId": "k050",
+      "level": 21,
+      "weight": 5
+     },
+     {
+      "speciesId": "k050",
+      "level": 22,
+      "weight": 5
+     }
+    ]
+   },
+   {
+    "id": "rock_tunnel_1f",
+    "name": "돌산터널 1F",
+    "exposure": "cave",
+    "stages": [
+     25,
+     27
+    ],
+    "slots": [
+     {
+      "speciesId": "k041",
+      "level": 15,
+      "weight": 20
+     },
+     {
+      "speciesId": "k041",
+      "level": 16,
+      "weight": 10
+     },
+     {
+      "speciesId": "k074",
+      "level": 15,
+      "weight": 5
+     },
+     {
+      "speciesId": "k074",
+      "level": 16,
+      "weight": 20
+     },
+     {
+      "speciesId": "k074",
+      "level": 17,
+      "weight": 10
+     },
+     {
+      "speciesId": "k066",
+      "level": 16,
+      "weight": 10
+     },
+     {
+      "speciesId": "k066",
+      "level": 17,
+      "weight": 5
+     },
+     {
+      "speciesId": "k095",
+      "level": 13,
+      "weight": 4
+     },
+     {
+      "speciesId": "k095",
+      "level": 15,
+      "weight": 1
+     }
+    ]
+   },
+   {
+    "id": "rock_tunnel_b1f",
+    "name": "돌산터널 B1F",
+    "exposure": "cave",
+    "stages": [
+     28,
+     30
+    ],
+    "slots": [
+     {
+      "speciesId": "k041",
+      "level": 15,
+      "weight": 10
+     },
+     {
+      "speciesId": "k041",
+      "level": 16,
+      "weight": 20
+     },
+     {
+      "speciesId": "k074",
+      "level": 15,
+      "weight": 5
+     },
+     {
+      "speciesId": "k074",
+      "level": 16,
+      "weight": 10
+     },
+     {
+      "speciesId": "k074",
+      "level": 17,
+      "weight": 20
+     },
+     {
+      "speciesId": "k066",
+      "level": 17,
+      "weight": 10
+     },
+     {
+      "speciesId": "k095",
+      "level": 13,
+      "weight": 5
+     },
+     {
+      "speciesId": "k095",
+      "level": 15,
+      "weight": 4
+     },
+     {
+      "speciesId": "k095",
+      "level": 17,
+      "weight": 1
+     }
+    ]
+   }
+  ]
+ }
+]

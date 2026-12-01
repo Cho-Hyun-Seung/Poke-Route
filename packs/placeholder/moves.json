@@ -1,0 +1,602 @@
+[
+ {
+  "id": "tackle",
+  "name": "기술 01",
+  "type": "normal",
+  "kind": "attack",
+  "source": {
+   "power": 35,
+   "accuracy": 95,
+   "pp": 35
+  },
+  "power": 35,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 14
+ },
+ {
+  "id": "scratch",
+  "name": "기술 02",
+  "type": "normal",
+  "kind": "attack",
+  "source": {
+   "power": 40,
+   "accuracy": 100,
+   "pp": 35
+  },
+  "power": 40,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 14
+ },
+ {
+  "id": "pound",
+  "name": "기술 03",
+  "type": "normal",
+  "kind": "attack",
+  "source": {
+   "power": 40,
+   "accuracy": 100,
+   "pp": 35
+  },
+  "power": 40,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 14
+ },
+ {
+  "id": "low_kick",
+  "name": "기술 04",
+  "type": "fighting",
+  "kind": "attack",
+  "source": {
+   "power": "weight",
+   "accuracy": 100,
+   "pp": 20
+  },
+  "power": 40,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 14
+ },
+ {
+  "id": "poison_sting",
+  "name": "기술 05",
+  "type": "poison",
+  "kind": "attack",
+  "source": {
+   "power": 15,
+   "accuracy": 100,
+   "pp": 35
+  },
+  "power": 15,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 36
+ },
+ {
+  "id": "thunder_shock",
+  "name": "기술 06",
+  "type": "electric",
+  "kind": "attack",
+  "source": {
+   "power": 40,
+   "accuracy": 100,
+   "pp": 30
+  },
+  "power": 40,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 40
+ },
+ {
+  "id": "leech_life",
+  "name": "기술 07",
+  "type": "bug",
+  "kind": "drain",
+  "source": {
+   "power": 20,
+   "accuracy": 100,
+   "pp": 15
+  },
+  "power": 20,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 14,
+  "drainPct": 0.5
+ },
+ {
+  "id": "gust",
+  "name": "기술 08",
+  "type": "flying",
+  "kind": "attack",
+  "source": {
+   "power": 40,
+   "accuracy": 100,
+   "pp": 35
+  },
+  "power": 40,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 40
+ },
+ {
+  "id": "hyper_fang",
+  "name": "기술 09",
+  "type": "normal",
+  "kind": "attack",
+  "source": {
+   "power": 80,
+   "accuracy": 90,
+   "pp": 15
+  },
+  "power": 80,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 14
+ },
+ {
+  "id": "karate_chop",
+  "name": "기술 10",
+  "type": "fighting",
+  "kind": "attack",
+  "source": {
+   "power": 50,
+   "accuracy": 100,
+   "pp": 25
+  },
+  "power": 50,
+  "maxPp": 3,
+  "ppRegenSec": 15,
+  "range": 14
+ },
+ {
+  "id": "rock_throw",
+  "name": "기술 11",
+  "type": "rock",
+  "kind": "area",
+  "source": {
+   "power": 50,
+   "accuracy": 90,
+   "pp": 15
+  },
+  "power": 50,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 40,
+  "radius": 20
+ },
+ {
+  "id": "dig",
+  "name": "기술 12",
+  "type": "ground",
+  "kind": "burrow",
+  "source": {
+   "power": 60,
+   "accuracy": 100,
+   "pp": 10
+  },
+  "power": 60,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 14
+ },
+ {
+  "id": "bind",
+  "name": "기술 13",
+  "type": "normal",
+  "kind": "bind",
+  "source": {
+   "power": 15,
+   "accuracy": 75,
+   "pp": 20
+  },
+  "power": 15,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 14,
+  "ticks": 4,
+  "status": {
+   "kind": "rooted",
+   "durationSec": 4
+  }
+ },
+ {
+  "id": "thunder_wave",
+  "name": "기술 14",
+  "type": "electric",
+  "kind": "status",
+  "source": {
+   "power": 0,
+   "accuracy": 100,
+   "pp": 20
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 48,
+  "status": {
+   "kind": "paralyze",
+   "durationSec": 6
+  },
+  "noEffectOn": [
+   "ground"
+  ]
+ },
+ {
+  "id": "stun_spore",
+  "name": "기술 15",
+  "type": "grass",
+  "kind": "status",
+  "source": {
+   "power": 0,
+   "accuracy": 75,
+   "pp": 30
+  },
+  "power": 0,
+  "maxPp": 2,
+  "ppRegenSec": 25,
+  "range": 32,
+  "radius": 20,
+  "status": {
+   "kind": "paralyze",
+   "durationSec": 6
+  }
+ },
+ {
+  "id": "supersonic",
+  "name": "기술 16",
+  "type": "normal",
+  "kind": "status",
+  "source": {
+   "power": 0,
+   "accuracy": 55,
+   "pp": 20
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 40,
+  "status": {
+   "kind": "confuse",
+   "durationSec": 3
+  }
+ },
+ {
+  "id": "string_shot",
+  "name": "기술 17",
+  "type": "bug",
+  "kind": "status",
+  "source": {
+   "power": 0,
+   "accuracy": 95,
+   "pp": 40
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 32,
+  "status": {
+   "kind": "slow",
+   "durationSec": 6
+  }
+ },
+ {
+  "id": "moonlight",
+  "name": "기술 18",
+  "type": "normal",
+  "kind": "heal",
+  "source": {
+   "power": 0,
+   "accuracy": null,
+   "pp": 5
+  },
+  "power": 0,
+  "maxPp": 2,
+  "ppRegenSec": 30,
+  "healPct": 0.3,
+  "rainHealMult": 0.5
+ },
+ {
+  "id": "tail_whip",
+  "name": "기술 19",
+  "type": "normal",
+  "kind": "debuff",
+  "source": {
+   "power": 0,
+   "accuracy": 100,
+   "pp": 30
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 32,
+  "modifier": {
+   "stat": "defense",
+   "multiplier": 0.8,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "growl",
+  "name": "기술 20",
+  "type": "normal",
+  "kind": "debuff",
+  "source": {
+   "power": 0,
+   "accuracy": 100,
+   "pp": 40
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 32,
+  "modifier": {
+   "stat": "attack",
+   "multiplier": 0.8,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "leer",
+  "name": "기술 21",
+  "type": "normal",
+  "kind": "debuff",
+  "source": {
+   "power": 0,
+   "accuracy": 100,
+   "pp": 30
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 32,
+  "modifier": {
+   "stat": "defense",
+   "multiplier": 0.8,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "sand_attack",
+  "name": "기술 22",
+  "type": "ground",
+  "kind": "debuff",
+  "source": {
+   "power": 0,
+   "accuracy": 100,
+   "pp": 15
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 32,
+  "modifier": {
+   "stat": "accuracy",
+   "multiplier": 0.8,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "scary_face",
+  "name": "기술 23",
+  "type": "normal",
+  "kind": "debuff",
+  "source": {
+   "power": 0,
+   "accuracy": 90,
+   "pp": 10
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 32,
+  "modifier": {
+   "stat": "speed",
+   "multiplier": 0.7,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "screech",
+  "name": "기술 24",
+  "type": "normal",
+  "kind": "debuff",
+  "source": {
+   "power": 0,
+   "accuracy": 85,
+   "pp": 40
+  },
+  "power": 0,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 32,
+  "modifier": {
+   "stat": "defense",
+   "multiplier": 0.7,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "harden",
+  "name": "기술 25",
+  "type": "normal",
+  "kind": "buff",
+  "source": {
+   "power": 0,
+   "accuracy": null,
+   "pp": 30
+  },
+  "power": 0,
+  "maxPp": 2,
+  "ppRegenSec": 24,
+  "modifier": {
+   "stat": "defense",
+   "multiplier": 1.25,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "defense_curl",
+  "name": "기술 26",
+  "type": "normal",
+  "kind": "buff",
+  "source": {
+   "power": 0,
+   "accuracy": null,
+   "pp": 40
+  },
+  "power": 0,
+  "maxPp": 2,
+  "ppRegenSec": 24,
+  "modifier": {
+   "stat": "defense",
+   "multiplier": 1.25,
+   "durationSec": 8
+  }
+ },
+ {
+  "id": "quick_attack",
+  "name": "기술 27",
+  "type": "normal",
+  "kind": "attack",
+  "source": {
+   "power": 40,
+   "accuracy": 100,
+   "pp": 30
+  },
+  "power": 40,
+  "maxPp": 4,
+  "ppRegenSec": 14,
+  "range": 20
+ },
+ {
+  "id": "wing_attack",
+  "name": "기술 28",
+  "type": "flying",
+  "kind": "attack",
+  "source": {
+   "power": 60,
+   "accuracy": 100,
+   "pp": 35
+  },
+  "power": 60,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 18
+ },
+ {
+  "id": "earthquake",
+  "name": "기술 29",
+  "type": "ground",
+  "kind": "area",
+  "source": {
+   "power": 100,
+   "accuracy": 100,
+   "pp": 10
+  },
+  "power": 100,
+  "maxPp": 2,
+  "ppRegenSec": 28,
+  "range": 28,
+  "radius": 26
+ },
+ {
+  "id": "slash",
+  "name": "기술 30",
+  "type": "normal",
+  "kind": "attack",
+  "source": {
+   "power": 70,
+   "accuracy": 100,
+   "pp": 20
+  },
+  "power": 70,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 14
+ },
+ {
+  "id": "giga_drain",
+  "name": "기술 31",
+  "type": "grass",
+  "kind": "drain",
+  "source": {
+   "power": 60,
+   "accuracy": 100,
+   "pp": 5
+  },
+  "power": 60,
+  "maxPp": 2,
+  "ppRegenSec": 26,
+  "range": 36,
+  "drainPct": 0.5
+ },
+ {
+  "id": "vital_throw",
+  "name": "기술 32",
+  "type": "fighting",
+  "kind": "attack",
+  "source": {
+   "power": 70,
+   "accuracy": null,
+   "pp": 10
+  },
+  "power": 70,
+  "maxPp": 2,
+  "ppRegenSec": 20,
+  "range": 14
+ },
+ {
+  "id": "twineedle",
+  "name": "기술 33",
+  "type": "bug",
+  "kind": "attack",
+  "source": {
+   "power": 25,
+   "accuracy": 100,
+   "pp": 20
+  },
+  "power": 50,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 36
+ },
+ {
+  "id": "poison_fang",
+  "name": "기술 34",
+  "type": "poison",
+  "kind": "attack",
+  "source": {
+   "power": 50,
+   "accuracy": 100,
+   "pp": 15
+  },
+  "power": 50,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 14
+ },
+ {
+  "id": "thunderbolt",
+  "name": "기술 35",
+  "type": "electric",
+  "kind": "attack",
+  "source": {
+   "power": 95,
+   "accuracy": 100,
+   "pp": 15
+  },
+  "power": 95,
+  "maxPp": 2,
+  "ppRegenSec": 25,
+  "range": 40
+ }
+]

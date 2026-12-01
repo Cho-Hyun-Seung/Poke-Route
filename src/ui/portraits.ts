@@ -1,0 +1,79 @@
+// idle 시트 아래 방향 첫 프레임을 잘라 초상화 dataURL을 만든다(UI/UX 설계서 2.1).
+import type { Species } from '../core/types';
+import { TYPE_COLOR } from '../render/placeholderArt';
+import type { SpriteMeta } from '../render/sprites';
+
+const cache = new Map<number, string>();
+const waiting = new Map<number, Array<(url: string) => void>>();
+let meta: SpriteMeta | null = null;
+const W = 48;
+const H = 40;
+
+export function setPortraitMeta(m: SpriteMeta | null): void {
+  meta = m;
+}
+export function getSpriteMeta(): SpriteMeta | null {
+  return meta;
+}
+
+function fallback(sp: Species): string {
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  if (g) {
+    g.fillStyle = `#${TYPE_COLOR[sp.types[0]].toString(16).padStart(6, '0')}`;
+    g.beginPath();
+    g.arc(W / 2, H / 2, 12, 0, Math.PI * 2);
+    g.fill();
+  }
+  return c.toDataURL();
+}
+
+function build(sp: Species, done: (url: string) => void): void {
+  const file = meta?.sheets[String(sp.dexNo)]?.files.idle;
+  if (!meta || !file) return done(fallback(sp));
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    if (!g || !meta) return done(fallback(sp));
+    g.imageSmoothingEnabled = false;
+    const ox = meta.origin.x - W / 2;
+    const oy = meta.origin.y - H + 2;
+    g.drawImage(img, ox, oy, W, H, 0, 0, W, H);
+    done(c.toDataURL());
+  };
+  img.onerror = () => done(fallback(sp));
+  img.src = `/${file}`;
+}
+
+/** 초상화 <img>. 처음엔 비어 있다가 로드되면 채워진다. */
+export function portrait(sp: Species, cls = 'pt'): HTMLImageElement {
+  const el = document.createElement('img');
+  el.className = `${cls} pix`;
+  el.alt = '';
+  el.width = W;
+  el.height = H;
+  const hit = cache.get(sp.dexNo);
+  if (hit) {
+    el.src = hit;
+    return el;
+  }
+  const list = waiting.get(sp.dexNo);
+  const set = (url: string) => {
+    el.src = url;
+  };
+  if (list) list.push(set);
+  else {
+    waiting.set(sp.dexNo, [set]);
+    build(sp, (url) => {
+      cache.set(sp.dexNo, url);
+      for (const f of waiting.get(sp.dexNo) ?? []) f(url);
+      waiting.delete(sp.dexNo);
+    });
+  }
+  return el;
+}

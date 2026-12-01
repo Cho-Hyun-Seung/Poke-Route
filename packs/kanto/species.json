@@ -1,0 +1,908 @@
+[
+ {
+  "id": "k016",
+  "dexNo": 16,
+  "name": "구구",
+  "types": [
+   "normal",
+   "flying"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 40,
+   "atk": 45,
+   "def": 40,
+   "spAtk": 35,
+   "spDef": 35,
+   "spd": 56
+  },
+  "catchRate": 255,
+  "learnLevels": [
+   1,
+   9,
+   5,
+   13
+  ],
+  "moves": [
+   "tackle",
+   "gust",
+   "sand_attack",
+   "quick_attack"
+  ],
+  "encounterFactors": {
+   "time": {
+    "morning": 12
+   },
+   "weather": {
+    "rain": 9
+   }
+  },
+  "evolution": {
+   "to": "k017",
+   "level": 18
+  }
+ },
+ {
+  "id": "k019",
+  "dexNo": 19,
+  "name": "꼬렛",
+  "types": [
+   "normal"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 30,
+   "atk": 56,
+   "def": 35,
+   "spAtk": 25,
+   "spDef": 35,
+   "spd": 72
+  },
+  "catchRate": 255,
+  "learnLevels": [
+   1,
+   13,
+   1,
+   7
+  ],
+  "moves": [
+   "tackle",
+   "hyper_fang",
+   "tail_whip",
+   "quick_attack"
+  ],
+  "encounterFactors": {
+   "time": {
+    "evening": 12,
+    "night": 13
+   }
+  },
+  "evolution": {
+   "to": "k020",
+   "level": 20
+  }
+ },
+ {
+  "id": "k010",
+  "dexNo": 10,
+  "name": "캐터피",
+  "types": [
+   "bug"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 45,
+   "atk": 30,
+   "def": 35,
+   "spAtk": 20,
+   "spDef": 20,
+   "spd": 45
+  },
+  "catchRate": 255,
+  "learnLevels": [
+   1,
+   1
+  ],
+  "moves": [
+   "tackle",
+   "string_shot"
+  ],
+  "encounterFactors": {
+   "time": {
+    "morning": 12
+   },
+   "weather": {
+    "rain": 9
+   }
+  },
+  "evolution": {
+   "to": "k011",
+   "level": 7
+  }
+ },
+ {
+  "id": "k013",
+  "dexNo": 13,
+  "name": "뿔충이",
+  "types": [
+   "bug",
+   "poison"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 40,
+   "atk": 35,
+   "def": 30,
+   "spAtk": 20,
+   "spDef": 20,
+   "spd": 50
+  },
+  "catchRate": 255,
+  "learnLevels": [
+   1,
+   1
+  ],
+  "moves": [
+   "poison_sting",
+   "string_shot"
+  ],
+  "encounterFactors": {
+   "time": {
+    "evening": 12
+   },
+   "weather": {
+    "cloudy": 11
+   }
+  },
+  "evolution": {
+   "to": "k014",
+   "level": 7
+  }
+ },
+ {
+  "id": "k025",
+  "dexNo": 25,
+  "name": "피카츄",
+  "types": [
+   "electric"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 35,
+   "atk": 55,
+   "def": 30,
+   "spAtk": 50,
+   "spDef": 40,
+   "spd": 90
+  },
+  "catchRate": 190,
+  "learnLevels": [
+   1,
+   8,
+   1,
+   6,
+   11,
+   26
+  ],
+  "moves": [
+   "thunder_shock",
+   "thunder_wave",
+   "growl",
+   "tail_whip",
+   "quick_attack",
+   "thunderbolt"
+  ],
+  "encounterFactors": {
+   "time": {
+    "night": 12
+   },
+   "weather": {
+    "rain": 13
+   }
+  },
+  "evolution": {
+   "to": "k026",
+   "level": 20
+  }
+ },
+ {
+  "id": "k041",
+  "dexNo": 41,
+  "name": "주뱃",
+  "types": [
+   "poison",
+   "flying"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 40,
+   "atk": 45,
+   "def": 35,
+   "spAtk": 30,
+   "spDef": 40,
+   "spd": 55
+  },
+  "catchRate": 255,
+  "learnLevels": [
+   1,
+   11,
+   21,
+   41
+  ],
+  "moves": [
+   "leech_life",
+   "supersonic",
+   "wing_attack",
+   "poison_fang"
+  ],
+  "encounterFactors": {
+   "time": {
+    "evening": 12,
+    "night": 13
+   }
+  },
+  "evolution": {
+   "to": "k042",
+   "level": 22
+  }
+ },
+ {
+  "id": "k074",
+  "dexNo": 74,
+  "name": "꼬마돌",
+  "types": [
+   "rock",
+   "ground"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 40,
+   "atk": 80,
+   "def": 100,
+   "spAtk": 30,
+   "spDef": 30,
+   "spd": 20
+  },
+  "catchRate": 255,
+  "learnLevels": [
+   1,
+   11,
+   1,
+   36
+  ],
+  "moves": [
+   "tackle",
+   "rock_throw",
+   "defense_curl",
+   "earthquake"
+  ],
+  "evolution": {
+   "to": "k075",
+   "level": 25
+  }
+ },
+ {
+  "id": "k046",
+  "dexNo": 46,
+  "name": "파라스",
+  "types": [
+   "bug",
+   "grass"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 35,
+   "atk": 70,
+   "def": 55,
+   "spAtk": 45,
+   "spDef": 55,
+   "spd": 25
+  },
+  "catchRate": 190,
+  "learnLevels": [
+   1,
+   7,
+   31,
+   43
+  ],
+  "moves": [
+   "scratch",
+   "stun_spore",
+   "slash",
+   "giga_drain"
+  ],
+  "evolution": {
+   "to": "k047",
+   "level": 24
+  }
+ },
+ {
+  "id": "k035",
+  "dexNo": 35,
+  "name": "삐삐",
+  "types": [
+   "normal"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 70,
+   "atk": 45,
+   "def": 48,
+   "spAtk": 60,
+   "spDef": 65,
+   "spd": 35
+  },
+  "catchRate": 150,
+  "learnLevels": [
+   1,
+   37,
+   1,
+   25
+  ],
+  "moves": [
+   "pound",
+   "moonlight",
+   "growl",
+   "defense_curl"
+  ],
+  "evolution": {
+   "to": "k036",
+   "level": 20
+  }
+ },
+ {
+  "id": "k050",
+  "dexNo": 50,
+  "name": "디그다",
+  "types": [
+   "ground"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 10,
+   "atk": 55,
+   "def": 25,
+   "spAtk": 35,
+   "spDef": 45,
+   "spd": 95
+  },
+  "catchRate": 255,
+  "learnLevels": [
+   1,
+   17,
+   1,
+   5,
+   33
+  ],
+  "moves": [
+   "scratch",
+   "dig",
+   "sand_attack",
+   "growl",
+   "slash"
+  ],
+  "evolution": {
+   "to": "k051",
+   "level": 26
+  }
+ },
+ {
+  "id": "k066",
+  "dexNo": 66,
+  "name": "알통몬",
+  "types": [
+   "fighting"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 70,
+   "atk": 80,
+   "def": 50,
+   "spAtk": 35,
+   "spDef": 35,
+   "spd": 35
+  },
+  "catchRate": 180,
+  "learnLevels": [
+   1,
+   13,
+   1,
+   31
+  ],
+  "moves": [
+   "low_kick",
+   "karate_chop",
+   "leer",
+   "vital_throw"
+  ],
+  "evolution": {
+   "to": "k067",
+   "level": 28
+  }
+ },
+ {
+  "id": "k095",
+  "dexNo": 95,
+  "name": "롱스톤",
+  "types": [
+   "rock",
+   "ground"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 35,
+   "atk": 45,
+   "def": 160,
+   "spAtk": 30,
+   "spDef": 45,
+   "spd": 70
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   8,
+   1,
+   12,
+   19
+  ],
+  "moves": [
+   "tackle",
+   "bind",
+   "screech",
+   "rock_throw",
+   "harden"
+  ]
+ },
+ {
+  "id": "k011",
+  "dexNo": 11,
+  "name": "단데기",
+  "types": [
+   "bug"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 50,
+   "atk": 20,
+   "def": 55,
+   "spAtk": 25,
+   "spDef": 25,
+   "spd": 30
+  },
+  "catchRate": 120,
+  "learnLevels": [
+   1,
+   1,
+   1
+  ],
+  "moves": [
+   "tackle",
+   "string_shot",
+   "harden"
+  ],
+  "evolution": {
+   "to": "k012",
+   "level": 10
+  }
+ },
+ {
+  "id": "k012",
+  "dexNo": 12,
+  "name": "버터플",
+  "types": [
+   "bug",
+   "flying"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 60,
+   "atk": 45,
+   "def": 50,
+   "spAtk": 80,
+   "spDef": 80,
+   "spd": 70
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   1,
+   1,
+   14,
+   28
+  ],
+  "moves": [
+   "tackle",
+   "string_shot",
+   "harden",
+   "stun_spore",
+   "gust"
+  ]
+ },
+ {
+  "id": "k014",
+  "dexNo": 14,
+  "name": "딱충이",
+  "types": [
+   "bug",
+   "poison"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 45,
+   "atk": 25,
+   "def": 50,
+   "spAtk": 25,
+   "spDef": 25,
+   "spd": 35
+  },
+  "catchRate": 120,
+  "learnLevels": [
+   1,
+   1,
+   1
+  ],
+  "moves": [
+   "poison_sting",
+   "string_shot",
+   "harden"
+  ],
+  "evolution": {
+   "to": "k015",
+   "level": 10
+  }
+ },
+ {
+  "id": "k015",
+  "dexNo": 15,
+  "name": "독침붕",
+  "types": [
+   "bug",
+   "poison"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 65,
+   "atk": 80,
+   "def": 40,
+   "spAtk": 45,
+   "spDef": 80,
+   "spd": 75
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   1,
+   1,
+   20
+  ],
+  "moves": [
+   "poison_sting",
+   "string_shot",
+   "harden",
+   "twineedle"
+  ]
+ },
+ {
+  "id": "k017",
+  "dexNo": 17,
+  "name": "피죤",
+  "types": [
+   "normal",
+   "flying"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 63,
+   "atk": 60,
+   "def": 55,
+   "spAtk": 50,
+   "spDef": 50,
+   "spd": 71
+  },
+  "catchRate": 120,
+  "learnLevels": [
+   1,
+   9,
+   1,
+   13,
+   27
+  ],
+  "moves": [
+   "tackle",
+   "gust",
+   "sand_attack",
+   "quick_attack",
+   "wing_attack"
+  ],
+  "evolution": {
+   "to": "k018",
+   "level": 36
+  }
+ },
+ {
+  "id": "k018",
+  "dexNo": 18,
+  "name": "피죤투",
+  "types": [
+   "normal",
+   "flying"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 83,
+   "atk": 80,
+   "def": 75,
+   "spAtk": 70,
+   "spDef": 70,
+   "spd": 91
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   9,
+   1,
+   1,
+   27
+  ],
+  "moves": [
+   "tackle",
+   "gust",
+   "sand_attack",
+   "quick_attack",
+   "wing_attack"
+  ]
+ },
+ {
+  "id": "k020",
+  "dexNo": 20,
+  "name": "레트라",
+  "types": [
+   "normal"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 55,
+   "atk": 81,
+   "def": 60,
+   "spAtk": 50,
+   "spDef": 70,
+   "spd": 97
+  },
+  "catchRate": 127,
+  "learnLevels": [
+   1,
+   13,
+   1,
+   1,
+   20
+  ],
+  "moves": [
+   "tackle",
+   "hyper_fang",
+   "tail_whip",
+   "quick_attack",
+   "scary_face"
+  ]
+ },
+ {
+  "id": "k026",
+  "dexNo": 26,
+  "name": "라이츄",
+  "types": [
+   "electric"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 60,
+   "atk": 90,
+   "def": 55,
+   "spAtk": 90,
+   "spDef": 80,
+   "spd": 100
+  },
+  "catchRate": 75,
+  "learnLevels": [
+   1,
+   8,
+   1,
+   1,
+   1,
+   1
+  ],
+  "moves": [
+   "thunder_shock",
+   "thunder_wave",
+   "growl",
+   "tail_whip",
+   "quick_attack",
+   "thunderbolt"
+  ]
+ },
+ {
+  "id": "k036",
+  "dexNo": 36,
+  "name": "픽시",
+  "types": [
+   "normal"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 95,
+   "atk": 70,
+   "def": 73,
+   "spAtk": 85,
+   "spDef": 90,
+   "spd": 60
+  },
+  "catchRate": 25,
+  "learnLevels": [
+   1,
+   37,
+   1,
+   25
+  ],
+  "moves": [
+   "pound",
+   "moonlight",
+   "growl",
+   "defense_curl"
+  ]
+ },
+ {
+  "id": "k042",
+  "dexNo": 42,
+  "name": "골뱃",
+  "types": [
+   "poison",
+   "flying"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 75,
+   "atk": 80,
+   "def": 70,
+   "spAtk": 65,
+   "spDef": 75,
+   "spd": 90
+  },
+  "catchRate": 90,
+  "learnLevels": [
+   1,
+   11,
+   21,
+   41,
+   1
+  ],
+  "moves": [
+   "leech_life",
+   "supersonic",
+   "wing_attack",
+   "poison_fang",
+   "screech"
+  ]
+ },
+ {
+  "id": "k047",
+  "dexNo": 47,
+  "name": "파라섹트",
+  "types": [
+   "bug",
+   "grass"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 60,
+   "atk": 95,
+   "def": 80,
+   "spAtk": 60,
+   "spDef": 80,
+   "spd": 30
+  },
+  "catchRate": 75,
+  "learnLevels": [
+   1,
+   7,
+   31,
+   43
+  ],
+  "moves": [
+   "scratch",
+   "stun_spore",
+   "slash",
+   "giga_drain"
+  ]
+ },
+ {
+  "id": "k051",
+  "dexNo": 51,
+  "name": "닥트리오",
+  "types": [
+   "ground"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 35,
+   "atk": 80,
+   "def": 50,
+   "spAtk": 50,
+   "spDef": 70,
+   "spd": 120
+  },
+  "catchRate": 50,
+  "learnLevels": [
+   1,
+   17,
+   1,
+   1,
+   33
+  ],
+  "moves": [
+   "scratch",
+   "dig",
+   "sand_attack",
+   "growl",
+   "slash"
+  ]
+ },
+ {
+  "id": "k067",
+  "dexNo": 67,
+  "name": "근육몬",
+  "types": [
+   "fighting"
+  ],
+  "rarity": "uncommon",
+  "base": {
+   "hp": 80,
+   "atk": 100,
+   "def": 70,
+   "spAtk": 50,
+   "spDef": 60,
+   "spd": 45
+  },
+  "catchRate": 90,
+  "learnLevels": [
+   1,
+   13,
+   1,
+   31
+  ],
+  "moves": [
+   "low_kick",
+   "karate_chop",
+   "leer",
+   "vital_throw"
+  ]
+ },
+ {
+  "id": "k075",
+  "dexNo": 75,
+  "name": "데구리",
+  "types": [
+   "rock",
+   "ground"
+  ],
+  "rarity": "common",
+  "base": {
+   "hp": 55,
+   "atk": 95,
+   "def": 115,
+   "spAtk": 45,
+   "spDef": 45,
+   "spd": 35
+  },
+  "catchRate": 120,
+  "learnLevels": [
+   1,
+   11,
+   1,
+   36
+  ],
+  "moves": [
+   "tackle",
+   "rock_throw",
+   "defense_curl",
+   "earthquake"
+  ]
+ }
+]

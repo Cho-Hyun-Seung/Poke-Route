@@ -1,0 +1,99 @@
+.title-screen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12vh, env(safe-area-inset-top)) 14px max(12px, calc(10vh - 40px), calc(env(safe-area-inset-bottom) + 6px));
+  overflow: hidden;
+  background: #315647;
+  text-align: center;
+}
+.title-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 52%;
+  image-rendering: pixelated;
+}
+.title-screen::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 42% 0 0;
+  background: linear-gradient(transparent 40%, rgb(16 36 31 / .26) 70%, rgb(13 31 27 / .87));
+  pointer-events: none;
+}
+#game-title {
+  margin: 0;
+  color: #fff1c3;
+  font: 700 clamp(49px, 9.6vw, 132px)/1.18 var(--font);
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  -webkit-text-stroke: .09em #203d38;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 .046em 0 #203d38) drop-shadow(0 .025em 0 #f8e7a4);
+}
+#game-title span { color: #ffce65; }
+.title-menu {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(100%, 330px);
+}
+.title-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  min-height: 60px;
+  min-width: min(100%, 224px);
+  padding: 12px 26px;
+  border: 3px solid #263c34;
+  border-radius: 5px;
+  box-shadow: inset 0 2px 0 #fff5c8, 0 4px 0 #263c34;
+  background: #ffdc83;
+  color: #26392d;
+  font-size: 20px;
+  font-weight: 700;
+}
+.title-start i {
+  width: 12px;
+  height: 18px;
+  background: currentColor;
+  clip-path: polygon(0 0, 33% 0, 33% 17%, 66% 17%, 66% 33%, 100% 33%, 100% 67%, 66% 67%, 66% 83%, 33% 83%, 33% 100%, 0 100%);
+}
+.title-start:enabled:hover { background: #ffe9a8; }
+.title-start:focus-visible { outline: 3px solid #fff5ce; outline-offset: 5px; }
+.title-start:enabled:active { transform: translateY(3px); box-shadow: inset 0 2px 0 #fff5c8, 0 1px 0 #263c34; }
+.title-start:disabled { cursor: wait; }
+.title-menu p {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #fff8df;
+  text-shadow: 0 1px 2px #10221e, 0 0 5px #10221e;
+}
+#boot-progress { width: 140px; height: 6px; background: #24372e; }
+#boot-progress i { display: block; width: 0; height: 100%; background: #ffdc83; }
+.title-screen ~ .rotate { display: none; }
+@media (max-width: 600px) {
+  .title-screen { padding-top: max(15vh, env(safe-area-inset-top)); }
+  .title-art { object-position: 50% 52%; }
+  #game-title { font-size: clamp(48px, 13.5vw, 76px); }
+  .title-start { min-height: 54px; min-width: min(100%, 204px); font-size: 18px; }
+}
+@media (max-height: 460px) {
+  .title-screen { padding-top: max(6vh, env(safe-area-inset-top)); padding-bottom: max(5vh, env(safe-area-inset-bottom)); }
+  #game-title { font-size: clamp(40px, 16vh, 76px); }
+  .title-menu { gap: 8px; }
+  .title-start { min-height: 46px; padding-block: 8px; font-size: 17px; }
+}
