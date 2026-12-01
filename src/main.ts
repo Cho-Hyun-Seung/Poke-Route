@@ -84,8 +84,14 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
   ]);
   setPortraitMeta(meta);
 
+  const chooseStarter = async () => {
+    const { chooseOakStarter } = await import('./ui/oakIntro');
+    return chooseOakStarter(pack);
+  };
   const stored = boot.stored;
-  const ctl = new Controller(pack, null, (Date.now() >>> 0) ^ 0x5eed);
+  const starter = stored ? null : await chooseStarter();
+  const ctl = new Controller(pack, starter, (Date.now() >>> 0) ^ 0x5eed);
+  $('stage').hidden = false;
   let bootReport: OfflineReport | null = null;
   let bootStart = 0;
   if (stored) {
@@ -95,7 +101,26 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
   }
 
   // ---------- UI ----------
+  let switchingAdventure = false;
+  const changeAdventure = async (change: () => Promise<void>): Promise<void> => {
+    if (switchingAdventure || session.saving || ctl.catchingUp) return;
+    switchingAdventure = true;
+    $('stage').inert = true;
+    game?.scene.pause('field');
+    try {
+      await change();
+    } catch {
+      toast('진행을 전환할 수 없어요. 다시 시도해 주세요.', 'err');
+    } finally {
+      switchingAdventure = false;
+      $('stage').inert = false;
+      game?.scene.resume('field');
+      if (document.hidden) ctl.hide();
+      else onVisible();
+    }
+  };
   const doSave = async (): Promise<void> => {
+    if (switchingAdventure) return;
     const r: SaveOutcome = await session.save(ctl);
     if (r.ok) {
       hud.flashSaved();
@@ -163,11 +188,11 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
   };
 
   const onLogout = (): void => {
-    const go = () =>
-      void session.logout(ctl).then((rep) => {
-        toast('로그아웃했어요. 이제 이 기기에 저장해요');
-        afterWorldReplaced(rep, 0);
-      });
+    const go = () => void changeAdventure(async () => {
+      const rep = await session.logout(ctl, chooseStarter);
+      toast('로그아웃했어요. 이제 이 기기에 저장해요');
+      afterWorldReplaced(rep, 0);
+    });
     if (session.isDirty(ctl))
       confirmDiscard('로그아웃할까요?', '저장하지 않은 진행은 사라지고, 이 기기의 게스트 진행을 불러와요.', '로그아웃', go);
     else go();
@@ -188,7 +213,11 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
         onSave: () => void doSave(),
         onLogin,
         onLogout,
-        onReset: () => void session.resetSave(ctl).then(() => toast('새로 시작했어요')),
+        onReset: () => void changeAdventure(async () => {
+          await session.resetSave(ctl, await chooseStarter());
+          afterWorldReplaced(null, 0);
+          toast('첫 파트너와 새로 시작했어요');
+        }),
       }),
     onBoss,
   });
@@ -246,9 +275,9 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
   });
 
   // 숨기는 동안 중단한 필드 하나를 이어서 정산한다. 페이지 복원·가시성 이벤트는 중복될 수 있다.
-  const onHidden = () => ctl.hide();
+  const onHidden = () => { if (!switchingAdventure) ctl.hide(); };
   const onVisible = () => {
-    if (!document.hidden) {
+    if (!document.hidden && !switchingAdventure) {
       void ctl.show().then((rep) => {
         if (rep) afterWorldReplaced(rep, ctl.world.save.lastSeen - rep.awayMs);
       });
@@ -325,7 +354,7 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
   $('hud').querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
 
   window.addEventListener('beforeunload', (e) => {
-    if (session.isDirty(ctl)) {
+    if (!switchingAdventure && session.isDirty(ctl)) {
       e.preventDefault();
       e.returnValue = '';
     }
@@ -333,6 +362,10 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
 
   // ---------- 키보드 ----------
   window.addEventListener('keydown', (e) => {
+    if (switchingAdventure) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') e.preventDefault();
+      return;
+    }
     const target = e.target as HTMLElement | null;
     if (target && /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {

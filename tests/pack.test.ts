@@ -7,12 +7,29 @@ describe('pack', () => {
     for (const p of [kanto, placeholder]) {
       const wildIds = new Set(p.zones.flatMap((z) => z.areas.flatMap((a) => a.slots.map((s) => s.speciesId))));
       const evolvedIds = p.species.flatMap((s) => s.evolution ? [s.evolution.to] : []);
+      const giftIds = ['k001', 'k004', 'k007'];
       expect(wildIds.size).toBe(12);
-      expect(new Set(evolvedIds).size).toBe(14);
-      expect(new Set([...wildIds, ...evolvedIds])).toEqual(new Set(p.species.map((s) => s.id)));
-      expect(p.moves).toHaveLength(35);
+      expect(new Set(evolvedIds).size).toBe(20);
+      expect(new Set([...wildIds, ...evolvedIds, ...giftIds])).toEqual(new Set(p.species.map((s) => s.id)));
+      expect(p.species).toHaveLength(35);
+      expect(p.moves).toHaveLength(42);
       expect(p.zones).toHaveLength(3);
       expect(p.zones.flatMap((z) => z.areas)).toHaveLength(8);
+    }
+  });
+  it('연구소의 세 계열은 야생 슬롯에 없고 원작 레벨에서 두 번 진화한다', () => {
+    const species = new Map(kanto.species.map((s) => [s.id, s]));
+    const encounters = [
+      ...kanto.zones.flatMap((z) => z.areas.flatMap((a) => a.slots)),
+      ...kanto.journey.locations.flatMap((l) => l.slots),
+    ].map((s) => s.speciesId);
+    for (const [start, mid, end, finalLevel] of [
+      ['k001', 'k002', 'k003', 32], ['k004', 'k005', 'k006', 36], ['k007', 'k008', 'k009', 36],
+    ] as const) {
+      expect(species.get(start)?.evolution).toEqual({ to: mid, level: 16 });
+      expect(species.get(mid)?.evolution).toEqual({ to: end, level: finalLevel });
+      expect(species.get(end)?.evolution).toBeUndefined();
+      expect(encounters.some((id) => id === start || id === mid || id === end)).toBe(false);
     }
   });
   it('두 팩은 이름만 다르다', () => {

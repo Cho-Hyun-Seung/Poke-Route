@@ -598,5 +598,116 @@
   "maxPp": 2,
   "ppRegenSec": 25,
   "range": 40
+ },
+ {
+  "id": "vine_whip",
+  "name": "기술 36",
+  "type": "grass",
+  "kind": "attack",
+  "source": {
+   "power": 35,
+   "accuracy": 100,
+   "pp": 10
+  },
+  "power": 35,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 25
+ },
+ {
+  "id": "razor_leaf",
+  "name": "기술 37",
+  "type": "grass",
+  "kind": "area",
+  "source": {
+   "power": 55,
+   "accuracy": 95,
+   "pp": 25
+  },
+  "power": 55,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 36,
+  "radius": 18
+ },
+ {
+  "id": "ember",
+  "name": "기술 38",
+  "type": "fire",
+  "kind": "attack",
+  "source": {
+   "power": 40,
+   "accuracy": 100,
+   "pp": 25
+  },
+  "power": 40,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 40
+ },
+ {
+  "id": "flamethrower",
+  "name": "기술 39",
+  "type": "fire",
+  "kind": "attack",
+  "source": {
+   "power": 95,
+   "accuracy": 100,
+   "pp": 15
+  },
+  "power": 95,
+  "maxPp": 2,
+  "ppRegenSec": 25,
+  "range": 40
+ },
+ {
+  "id": "bubble",
+  "name": "기술 40",
+  "type": "water",
+  "kind": "area",
+  "source": {
+   "power": 20,
+   "accuracy": 100,
+   "pp": 30
+  },
+  "power": 20,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 32,
+  "radius": 16
+ },
+ {
+  "id": "water_gun",
+  "name": "기술 41",
+  "type": "water",
+  "kind": "attack",
+  "source": {
+   "power": 40,
+   "accuracy": 100,
+   "pp": 25
+  },
+  "power": 40,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 40
+ },
+ {
+  "id": "withdraw",
+  "name": "기술 42",
+  "type": "water",
+  "kind": "buff",
+  "source": {
+   "power": 0,
+   "accuracy": null,
+   "pp": 40
+  },
+  "power": 0,
+  "maxPp": 2,
+  "ppRegenSec": 24,
+  "modifier": {
+   "stat": "defense",
+   "multiplier": 1.25,
+   "durationSec": 8
+  }
  }
 ]

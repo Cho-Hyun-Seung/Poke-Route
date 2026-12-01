@@ -904,5 +904,317 @@
    "defense_curl",
    "earthquake"
   ]
+ },
+ {
+  "id": "k001",
+  "dexNo": 1,
+  "name": "이상해씨",
+  "types": [
+   "grass",
+   "poison"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 45,
+   "atk": 49,
+   "def": 49,
+   "spAtk": 65,
+   "spDef": 65,
+   "spd": 45
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   10,
+   4,
+   20
+  ],
+  "moves": [
+   "tackle",
+   "vine_whip",
+   "growl",
+   "razor_leaf"
+  ],
+  "evolution": {
+   "to": "k002",
+   "level": 16
+  }
+ },
+ {
+  "id": "k002",
+  "dexNo": 2,
+  "name": "이상해풀",
+  "types": [
+   "grass",
+   "poison"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 60,
+   "atk": 62,
+   "def": 63,
+   "spAtk": 80,
+   "spDef": 80,
+   "spd": 60
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   10,
+   1,
+   20
+  ],
+  "moves": [
+   "tackle",
+   "vine_whip",
+   "growl",
+   "razor_leaf"
+  ],
+  "evolution": {
+   "to": "k003",
+   "level": 32
+  }
+ },
+ {
+  "id": "k003",
+  "dexNo": 3,
+  "name": "이상해꽃",
+  "types": [
+   "grass",
+   "poison"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 80,
+   "atk": 82,
+   "def": 83,
+   "spAtk": 100,
+   "spDef": 100,
+   "spd": 80
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   1,
+   1,
+   20
+  ],
+  "moves": [
+   "tackle",
+   "vine_whip",
+   "growl",
+   "razor_leaf"
+  ]
+ },
+ {
+  "id": "k004",
+  "dexNo": 4,
+  "name": "파이리",
+  "types": [
+   "fire"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 39,
+   "atk": 52,
+   "def": 43,
+   "spAtk": 60,
+   "spDef": 50,
+   "spd": 65
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   7,
+   1,
+   25,
+   31
+  ],
+  "moves": [
+   "scratch",
+   "ember",
+   "growl",
+   "scary_face",
+   "flamethrower"
+  ],
+  "evolution": {
+   "to": "k005",
+   "level": 16
+  }
+ },
+ {
+  "id": "k005",
+  "dexNo": 5,
+  "name": "리자드",
+  "types": [
+   "fire"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 58,
+   "atk": 64,
+   "def": 58,
+   "spAtk": 80,
+   "spDef": 65,
+   "spd": 80
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   1,
+   1,
+   25,
+   31
+  ],
+  "moves": [
+   "scratch",
+   "ember",
+   "growl",
+   "scary_face",
+   "flamethrower"
+  ],
+  "evolution": {
+   "to": "k006",
+   "level": 36
+  }
+ },
+ {
+  "id": "k006",
+  "dexNo": 6,
+  "name": "리자몽",
+  "types": [
+   "fire",
+   "flying"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 78,
+   "atk": 84,
+   "def": 78,
+   "spAtk": 109,
+   "spDef": 85,
+   "spd": 100
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   1,
+   1,
+   25,
+   31,
+   36
+  ],
+  "moves": [
+   "scratch",
+   "ember",
+   "growl",
+   "scary_face",
+   "flamethrower",
+   "wing_attack"
+  ]
+ },
+ {
+  "id": "k007",
+  "dexNo": 7,
+  "name": "꼬부기",
+  "types": [
+   "water"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 44,
+   "atk": 48,
+   "def": 65,
+   "spAtk": 50,
+   "spDef": 64,
+   "spd": 43
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   7,
+   4,
+   10,
+   13
+  ],
+  "moves": [
+   "tackle",
+   "bubble",
+   "tail_whip",
+   "withdraw",
+   "water_gun"
+  ],
+  "evolution": {
+   "to": "k008",
+   "level": 16
+  }
+ },
+ {
+  "id": "k008",
+  "dexNo": 8,
+  "name": "어니부기",
+  "types": [
+   "water"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 59,
+   "atk": 63,
+   "def": 80,
+   "spAtk": 65,
+   "spDef": 80,
+   "spd": 58
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   1,
+   1,
+   10,
+   13
+  ],
+  "moves": [
+   "tackle",
+   "bubble",
+   "tail_whip",
+   "withdraw",
+   "water_gun"
+  ],
+  "evolution": {
+   "to": "k009",
+   "level": 36
+  }
+ },
+ {
+  "id": "k009",
+  "dexNo": 9,
+  "name": "거북왕",
+  "types": [
+   "water"
+  ],
+  "rarity": "rare",
+  "base": {
+   "hp": 79,
+   "atk": 83,
+   "def": 100,
+   "spAtk": 85,
+   "spDef": 105,
+   "spd": 78
+  },
+  "catchRate": 45,
+  "learnLevels": [
+   1,
+   1,
+   1,
+   1,
+   13
+  ],
+  "moves": [
+   "tackle",
+   "bubble",
+   "tail_whip",
+   "withdraw",
+   "water_gun"
+  ]
  }
 ]

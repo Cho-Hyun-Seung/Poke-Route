@@ -1,5 +1,6 @@
 // 계정·저장 상태. 저장은 사용자가 저장 버튼을 누를 때만 일어난다.
 import type { OfflineReport, SaveData } from '../core/types';
+import type { StarterId } from '../core/starters';
 import { selectedMoves } from '../core/moveset';
 import { fetchMe, logout as apiLogout, type User } from '../net/auth';
 import { cloudStore, localStore, type LoadResult, type PutResult, type SaveStore, type StoredSave } from '../net/saveStore';
@@ -63,7 +64,8 @@ export class Session {
   isDirty(ctl: Controller): boolean {
     const saved = this.savedProgress;
     const current = ctl.world.save;
-    return current.stats.playMs - (saved?.stats.playMs ?? 0) > 5_000
+    return current.starterId !== saved?.starterId
+      || current.stats.playMs - (saved?.stats.playMs ?? 0) > 5_000
       || current.locationId !== (saved?.locationId ?? ctl.pack.journey.start)
       || current.itineraryIndex !== (saved?.itineraryIndex ?? 0)
       || current.visitedLocations.length !== (saved?.visitedLocations?.length ?? 1)
@@ -130,7 +132,7 @@ export class Session {
     return rep;
   }
 
-  async logout(ctl: Controller): Promise<OfflineReport | null> {
+  async logout(ctl: Controller, chooseStarter: () => Promise<StarterId>): Promise<OfflineReport | null> {
     try {
       await apiLogout();
     } catch {
@@ -140,21 +142,15 @@ export class Session {
     this.store = localStore;
     const r = await localStore.load();
     this.adopt(r.stored);
-    const rep = await ctl.replaceWorld(r.stored?.save ?? null);
+    const rep = await ctl.replaceWorld(r.stored?.save ?? await chooseStarter());
     this.emit();
     return rep;
   }
 
-  async resetSave(ctl: Controller): Promise<void> {
-    try {
-      await this.store.clear();
-    } catch {
-      /* 무시: 새 게임은 메모리에서 시작하고 다음 저장 때 덮어쓴다 */
-    }
-    this.revision = null;
-    this.lastSavedAt = null;
-    this.savedProgress = null;
-    await ctl.replaceWorld(null);
+  async resetSave(ctl: Controller, starter: StarterId): Promise<void> {
+    await this.store.clear();
+    this.adopt(null);
+    await ctl.replaceWorld(starter);
     this.emit();
   }
 

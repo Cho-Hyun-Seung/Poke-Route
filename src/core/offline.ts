@@ -3,7 +3,7 @@ import { allyOffense, attackIntervalMs, defMult } from './formulas';
 import { getMove, getSpecies, type PackIndex } from './pack';
 import { zoneBonus } from './progression';
 import type { GameEvent, OfflineReport, SaveData, Species } from './types';
-import { typeMult } from './typechart';
+import { isSpecialType, typeMult } from './typechart';
 
 /** 시뮬레이터의 파티 선택용 지속 기본기 DPS(편차 1, 명중 확률 반영). */
 export function allyBasicDps(px: PackIndex, save: SaveData, allyId: string, target: Species, stage = save.stage): number {
@@ -11,7 +11,7 @@ export function allyBasicDps(px: PackIndex, save: SaveData, allyId: string, targ
   const o = save.owned[allyId];
   if (!o || (o.allowedMoves && !o.allowedMoves.includes(sp.moves[0]))) return 0;
   const m = getMove(px, sp.moves[0]);
-  const special = m.type === 'electric' || m.type === 'grass';
+  const special = isSpecialType(m.type);
   const offense = allyOffense(o.level, special ? sp.base.spAtk : sp.base.atk);
   const defStat = special ? target.base.spDef : target.base.def;
   const eff = o.itemId ? px.items.get(o.itemId)?.effect : undefined;

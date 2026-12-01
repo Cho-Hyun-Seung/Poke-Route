@@ -1,3 +1,5 @@
+import type { StarterId } from './starters';
+
 // 개발 명세서 4장. 추가 필드는 DECISIONS.md에 기록했다.
 
 // ---------- 콘텐츠 팩 ----------
@@ -7,6 +9,8 @@ export type TypeName =
   | 'bug'
   | 'poison'
   | 'grass'
+  | 'fire'
+  | 'water'
   | 'electric'
   | 'rock'
   | 'ground'
@@ -225,6 +229,8 @@ export interface FieldSnapshot {
 
 export interface SaveData {
   version: 2;
+  /** 오박사에게 받은 파트너. 도입부 추가 이전 저장에는 없다. */
+  starterId?: StarterId;
   pack: Pack['id'];
   worldStartedAt: number;
   locationId: string;

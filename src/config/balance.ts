@@ -91,7 +91,8 @@ export const BALANCE = {
   STAR_DUPES: [0, 1, 3, 6, 11],
   LEVEL_CAP_PER_STAR: 10,
   MAX_STARS: 5,
-  START_LEVEL: 3,
+  START_LEVEL: 5,
+  START_STARS: 4,
 
   // 보스
   BOSS_HP_MULT: 40,

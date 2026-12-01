@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BALANCE } from '../config/balance';
 import { MAX_ALLOWED_MOVES } from './moveset';
+import { STARTER_IDS } from './starters';
 import { newSave } from './state';
 import type { SaveData } from './types';
 
@@ -44,6 +45,7 @@ const field = z.object({
   tickRemainderMs: number.min(0).lt(BALANCE.TICK_MS),
 });
 const common = {
+  starterId: z.enum(STARTER_IDS).optional(),
   pack: z.enum(['kanto', 'placeholder']),
   lastSeen: z.number().nonnegative(),
   stage: z.number().int().min(1).max(30),

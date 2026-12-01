@@ -1,6 +1,7 @@
 // 씬·UI와 코어 사이의 접점. 고정 틱 누적, 명령, 이벤트 분배, 백그라운드 복귀(3장 8번).
 import { BALANCE as B } from '../config/balance';
 import { LAYOUT } from '../config/layout';
+import type { StarterId } from '../core/starters';
 import type { Command, CommandResult, GameEvent, OfflineReport, Pack, SaveData } from '../core/types';
 import { apply, applyOffline, createWorld, drainEvents, tick, toSave, type World } from '../core/world';
 
@@ -36,20 +37,20 @@ export class Controller {
 
   constructor(
     readonly pack: Pack,
-    save: SaveData | null,
+    initial: SaveData | StarterId | null,
     readonly seed: number,
   ) {
-    this.world = createWorld(pack, save, seed, Date.now());
+    this.world = createWorld(pack, initial, seed, Date.now());
     this.frameAt = this.world.now;
   }
 
-  async replaceWorld(save: SaveData | null, now = Date.now()): Promise<OfflineReport | null> {
+  async replaceWorld(initial: SaveData | StarterId, now = Date.now()): Promise<OfflineReport | null> {
     // 계정 변경이나 초기화가 이전 복귀 계산보다 우선한다.
     this.replay = null;
-    this.world = createWorld(this.pack, save, this.seed, now);
+    this.world = createWorld(this.pack, initial, this.seed, now);
     this.frameAt = this.world.now;
     this.worldListeners.forEach((f) => f());
-    return save ? this.replayUntil(now) : null;
+    return typeof initial === 'string' ? null : this.replayUntil(now);
   }
 
   private replayUntil(now: number): Promise<OfflineReport | null> {

@@ -1,6 +1,6 @@
 // 패널: 파티 · 도감 · 가방 · 강화. 모바일은 바텀시트, 웹은 오른쪽 열.
 import type { Controller } from '../app/controller';
-import { encounterChecklist, knownSpeciesIds } from '../core/discovery';
+import { encounterChecklist, journeyDex, knownSpeciesIds } from '../core/discovery';
 import { currentLocation } from '../core/journey';
 import { canLevelUp, nextBall, zoneBonus } from '../core/progression';
 import type { Species } from '../core/types';
@@ -161,7 +161,7 @@ export class Panel {
     const s = w.save;
     const wrap = h('div', { class: 'dex-zone' });
     const here = currentLocation(w);
-    const species = [...w.px.species.values()].sort((a, b) => a.dexNo - b.dexNo);
+    const species = journeyDex(w).sort((a, b) => a.dexNo - b.dexNo);
     const known = knownSpeciesIds(s);
     const grid = h('div', { class: 'dex-grid' });
     for (const sp of species) {

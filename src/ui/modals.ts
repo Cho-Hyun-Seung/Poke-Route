@@ -1,4 +1,4 @@
-import { knownSpeciesIds } from '../core/discovery';
+import { journeyDex, knownSpeciesIds } from '../core/discovery';
 import { BALANCE as B } from '../config/balance';
 import type { Controller } from '../app/controller';
 import type { Session } from '../app/session';
@@ -182,7 +182,7 @@ export function completeModal(ctl: Controller): void {
           { class: 'stats' },
           h('div', { class: 'stat' }, h('b', {}, hm(s.stats.playMs)), h('span', {}, '플레이')),
           h('div', { class: 'stat' }, h('b', {}, fmt(s.stats.captures)), h('span', {}, '포획')),
-          h('div', { class: 'stat' }, h('b', {}, `${knownSpeciesIds(s).size}/${ctl.pack.species.length}`), h('span', {}, '발견한 종')),
+          h('div', { class: 'stat' }, h('b', {}, `${knownSpeciesIds(s).size}/${journeyDex(ctl.world).length}`), h('span', {}, '발견한 종')),
         ),
         h('button', { class: 'cta', onclick: () => copyMetrics(ctl) }, '지표 복사'),
         h('button', { class: 'ghost', onclick: close }, '여행 계속하기'),

@@ -12,6 +12,7 @@ import { cancelUnavailable, selectedMoves } from './moveset';
 import { indexPack } from './pack';
 import { createRng, seedFromMs } from './rng';
 import { spawnTick } from './spawn';
+import { newAdventure, type StarterId } from './starters';
 import { newSave, resetField, type World } from './state';
 import type { Command, CommandResult, GameEvent, OfflineReport, Pack, SaveData } from './types';
 
@@ -21,9 +22,11 @@ function clone<T>(v: T): T {
   return JSON.parse(JSON.stringify(v)) as T;
 }
 
-export function createWorld(pack: Pack, save: SaveData | null, seed: number, nowMs: number): World {
+export function createWorld(pack: Pack, initial: SaveData | StarterId | null, seed: number, nowMs: number): World {
   const px = indexPack(pack);
-  const s = save ? clone(save) : newSave(nowMs, pack.id, pack.journey.start);
+  const save = typeof initial === 'object' ? initial : null;
+  const s = typeof initial === 'string' ? newAdventure(pack, initial, nowMs)
+    : save ? clone(save) : newSave(nowMs, pack.id, pack.journey.start);
   s.pack = pack.id;
   restoreJourney(px, s);
   for (const [id, owned] of Object.entries(s.owned)) {

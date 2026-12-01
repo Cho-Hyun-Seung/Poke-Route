@@ -7,7 +7,7 @@ import { queuedMove, spendPp } from './moveset';
 import { zoneBonus } from './progression';
 import { startCapture } from './capture';
 import { findUnit, hasStatus, isExhausted, isTargetable, itemEffect, type World } from './state';
-import { typeMult } from './typechart';
+import { isSpecialType, typeMult } from './typechart';
 import type { ModifierStat, Move, StatusKind, Unit } from './types';
 
 export function dist(a: { x: number; y: number }, b: { x: number; y: number }): number {
@@ -98,7 +98,7 @@ export function speedFactor(u: Unit): number {
 
 /** 6.1 피해식. 난수 1회(편차) 소모. */
 export function computeDamage(w: World, src: Unit, dst: Unit, m: Move): { dmg: number; mult: number } {
-  const special = m.type === 'electric' || m.type === 'grass';
+  const special = isSpecialType(m.type);
   const offense = special ? src.spAtk : src.atk * statFactor(src, 'attack');
   const tsp = getSpecies(w.px, dst.speciesId);
   const defStat = special ? tsp.base.spDef : tsp.base.def * statFactor(dst, 'defense');

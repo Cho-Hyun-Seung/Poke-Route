@@ -3,7 +3,7 @@ import { BALANCE as B } from '../src/config/balance';
 import { newSave } from '../src/core/state';
 import { parseSave } from '../src/core/save';
 import { applyOffline, tick, toSave, type World } from '../src/core/world';
-import { world } from './helpers';
+import { world, legacySave } from './helpers';
 
 function runOnline(w: World, until: number): void {
   for (let t = w.now + B.TICK_MS; t <= until; t += B.TICK_MS) {
@@ -13,7 +13,7 @@ function runOnline(w: World, until: number): void {
 }
 
 function forestParty() {
-  const s = newSave(0, 'kanto');
+  const s = legacySave();
   s.locationId = 'viridian_forest';
   s.stage = s.maxStage = 5;
   s.repeatStage = s.autoSkill = true;
@@ -64,7 +64,7 @@ describe('offline', () => {
   });
 
   it('단계는 온라인과 같이 진행하고 새 보스 도전은 입력을 기다린다', () => {
-    const save = newSave(0, 'kanto');
+    const save = legacySave();
     save.locationId = 'viridian_forest';
     save.stage = save.maxStage = 9;
     save.stageCaptures = 9;

@@ -28,11 +28,7 @@ export interface World {
   completed: boolean;
 }
 
-export const START_SPECIES = ['k016', 'k019'] as const;
-
 export function newSave(nowMs: number, packId: SaveData['pack'], start = 'pallet_town'): SaveData {
-  const owned: SaveData['owned'] = {};
-  for (const id of START_SPECIES) owned[id] = { level: B.START_LEVEL, stars: 1, dupes: 0, itemId: null };
   return {
     version: 2,
     pack: packId,
@@ -49,9 +45,9 @@ export function newSave(nowMs: number, packId: SaveData['pack'], start = 'pallet
     coins: 0,
     ball: 'poke',
     autoSkill: false,
-    party: [START_SPECIES[0], START_SPECIES[1], null],
-    owned,
-    dex: [...START_SPECIES],
+    party: [null, null, null],
+    owned: {},
+    dex: [],
     items: {},
     pity: {},
     bosses: {

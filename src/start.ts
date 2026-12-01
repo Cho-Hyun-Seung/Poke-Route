@@ -63,7 +63,6 @@ async function openTitle(): Promise<void> {
     try {
       // 타이틀에 머문 사이 다른 기기나 탭에서 저장한 진행도 반영한다.
       const [{ startGame }, latest] = await Promise.all([import('./main'), readLatest()]);
-      $('stage').hidden = false;
       await startGame(pack, session, { ...latest, cloudFailed: preview.cloudFailed });
     } catch (error) {
       showError(error);

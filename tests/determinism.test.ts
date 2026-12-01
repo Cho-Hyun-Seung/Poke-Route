@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { apply, createWorld, tick, toSave } from '../src/core/world';
-import { kanto } from './helpers';
+import { apply, tick, toSave } from '../src/core/world';
+import { world } from './helpers';
 
 function run() {
-  const w = createWorld(kanto, null, 99, 0);
+  const w = world(null, 99);
   apply(w, { type: 'travel', locationId: 'route1' }, 0);
   for (let t = 100; t <= 30 * 60_000; t += 100) {
     tick(w, 100, t);

@@ -6,6 +6,8 @@ export const TYPE_KO: Record<TypeName, string> = {
   bug: '벌레',
   poison: '독',
   grass: '풀',
+  fire: '불꽃',
+  water: '물',
   electric: '전기',
   rock: '바위',
   ground: '땅',

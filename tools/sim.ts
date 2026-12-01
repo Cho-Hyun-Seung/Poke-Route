@@ -22,7 +22,7 @@ const packId = arg('pack', 'kanto') as 'kanto' | 'placeholder';
 const quiet = process.argv.includes('--quiet');
 const pack = loadPack(packId);
 
-const w = createWorld(pack, null, seed, 0);
+const w = createWorld(pack, 'k001', seed, 0);
 let now = 0;
 
 /** 현재 환경의 온라인 전체 슬롯 평균 DPS */

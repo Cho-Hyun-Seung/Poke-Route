@@ -5,7 +5,7 @@ import { parseSaveJson } from '../src/core/save';
 import { newSave } from '../src/core/state';
 import { applyOffline, createWorld, toSave } from '../src/core/world';
 import { LOCAL_KEY, localStore, type StoredSave } from '../src/net/saveStore';
-import { addWild, capturingWild, kanto } from './helpers';
+import { addWild, capturingWild, kanto, legacySave } from './helpers';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -37,7 +37,7 @@ describe('장치 저장과 복귀', () => {
   it('아군을 눌러도 집중 공격은 유지되고 겹친 포획 볼은 누를 수 있다', () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000);
-    const ctl = new Controller(kanto, null, 83);
+    const ctl = new Controller(kanto, legacySave(Date.now()), 83);
     const ally = ctl.world.units.find((u) => u.side === 'ally')!;
     ally.x = 110;
     ally.y = 100;
@@ -55,7 +55,7 @@ describe('장치 저장과 복귀', () => {
   it('기술 선택은 즉시 미저장으로 표시되고 모두 금지한 선택도 저장 후 복원된다', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000);
-    const ctl = new Controller(kanto, null, 83);
+    const ctl = new Controller(kanto, legacySave(Date.now()), 83);
     const session = new Session();
     let stored: ReturnType<typeof storedCopy> | null = null;
     session.store = { ...localStore, put: async (save) => {
@@ -80,8 +80,8 @@ describe('장치 저장과 복귀', () => {
   it('수동 저장 시점부터 같은 탭, 새 창, 열린 창의 결과가 100ms 미만 잔여 시간까지 일치한다', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);
-    const online = new Controller(kanto, null, 83);
-    const hidden = new Controller(kanto, null, 83);
+    const online = new Controller(kanto, legacySave(Date.now()), 83);
+    const hidden = new Controller(kanto, legacySave(Date.now()), 83);
     for (const ctl of [online, hidden]) ctl.command({ type: 'travel', locationId: 'route1' });
     const save = storedCopy(online, 12_365);
     hidden.hide(12_365);
@@ -104,7 +104,7 @@ describe('장치 저장과 복귀', () => {
   it('시작 직후 이동하고 원래 위치로 돌아와도 새 방문 기록을 저장할 때까지 표시한다', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000);
-    const ctl = new Controller(kanto, null, 83);
+    const ctl = new Controller(kanto, legacySave(Date.now()), 83);
     const session = new Session();
     session.store = { ...localStore, put: async () => ({ ok: true, revision: 1, savedAt: Date.now() }) };
     expect(session.isDirty(ctl)).toBe(false);
@@ -118,7 +118,7 @@ describe('장치 저장과 복귀', () => {
   });
 
   it('기존 버전 2 저장도 다음 접속의 난수와 무관하게 같은 결과를 복원한다', async () => {
-    const { locationId: _location, visitedLocations: _visited, itineraryIndex: _index, ...old } = newSave(1000, 'kanto');
+    const { locationId: _location, visitedLocations: _visited, itineraryIndex: _index, ...old } = legacySave(1000);
     const legacy = parseSaveJson(JSON.stringify(old))!;
     const a = new Controller(kanto, null, 123);
     const b = new Controller(kanto, null, 456);

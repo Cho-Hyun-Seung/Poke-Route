@@ -8,6 +8,8 @@ export const TYPE_COLOR: Record<TypeName, number> = {
   bug: 0xa6b91a,
   poison: 0xa33ea1,
   grass: 0x7ac74c,
+  fire: 0xee8130,
+  water: 0x6390f0,
   electric: 0xf7d02c,
   rock: 0xb6a136,
   ground: 0xe2bf65,

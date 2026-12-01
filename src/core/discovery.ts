@@ -1,8 +1,22 @@
 import type { World } from './state';
-import type { JourneyLocation, SaveData } from './types';
+import type { JourneyLocation, SaveData, Species } from './types';
 
 export function knownSpeciesIds(save: SaveData): Set<string> {
   return new Set([...save.dex, ...Object.keys(save.owned), ...Object.values(save.encounteredAt).flat()]);
+}
+
+/** 이 여행에서 만날 수 있는 야생·보스와 받은 파트너의 진화 계열. */
+export function journeyDex(w: World): Species[] {
+  const ids = knownSpeciesIds(w.save);
+  for (const location of w.px.locations.values()) {
+    for (const slot of location.slots) ids.add(slot.speciesId);
+  }
+  for (const zone of w.px.zones) ids.add(zone.bossSpeciesId);
+  for (const id of ids) {
+    const evolution = w.px.species.get(id)?.evolution;
+    if (evolution) ids.add(evolution.to);
+  }
+  return w.px.pack.species.filter((species) => ids.has(species.id));
 }
 
 /** 같은 종의 레벨별 출현 슬롯은 하나의 발견 칸을 공유한다. */

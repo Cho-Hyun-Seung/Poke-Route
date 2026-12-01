@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { challengeSites, leagueId } from './journey';
 import type { Habitat, Item, Journey, JourneyLocation, Move, Pack, Species, Zone } from './types';
 
-const typeName = z.enum(['normal', 'flying', 'bug', 'poison', 'grass', 'electric', 'rock', 'ground', 'fighting']);
+const typeName = z.enum(['normal', 'flying', 'bug', 'poison', 'grass', 'fire', 'water', 'electric', 'rock', 'ground', 'fighting']);
 const posInt = z.number().int().positive();
 const timeFactors = z
   .object({ morning: posInt, day: posInt, evening: posInt, night: posInt })
