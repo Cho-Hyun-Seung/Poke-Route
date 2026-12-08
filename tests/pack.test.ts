@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { evolutionTargets } from '../src/core/pack';
 import { skillUnlock } from '../src/core/formulas';
 import { kanto, placeholder } from './helpers';
 
 describe('pack', () => {
   it('개수', () => {
     for (const p of [kanto, placeholder]) {
-      const wildIds = new Set(p.zones.flatMap((z) => z.areas.flatMap((a) => a.slots.map((s) => s.speciesId))));
-      const evolvedIds = p.species.flatMap((s) => s.evolution ? [s.evolution.to] : []);
-      const giftIds = ['k001', 'k004', 'k007'];
-      expect(wildIds.size).toBe(12);
-      expect(new Set(evolvedIds).size).toBe(20);
+      const wildIds = new Set(p.journey.locations.flatMap((l) => [...l.slots, ...(l.giftEncounters?.slots ?? [])].map((s) => s.speciesId)));
+      const evolvedIds = p.species.flatMap(evolutionTargets);
+      const giftIds = ['k001', 'k004', 'k007', ...p.journey.locations.flatMap((l) => l.gift ? [l.gift.speciesId] : [])];
+      expect(wildIds.size).toBe(35);
+      expect(p.journey.locations.filter((l) => l.slots.length)).toHaveLength(58);
+      expect(new Set(evolvedIds).size).toBe(33);
       expect(new Set([...wildIds, ...evolvedIds, ...giftIds])).toEqual(new Set(p.species.map((s) => s.id)));
-      expect(p.species).toHaveLength(35);
-      expect(p.moves).toHaveLength(42);
+      expect(p.species).toHaveLength(59);
+      expect(p.moves).toHaveLength(47);
       expect(p.zones).toHaveLength(3);
       expect(p.zones.flatMap((z) => z.areas)).toHaveLength(8);
     }
@@ -55,8 +57,8 @@ describe('pack', () => {
     for (const s of kanto.species) {
       expect(new Set(s.moves).size).toBe(s.learnLevels.length);
       for (const id of s.moves) expect(moveIds.has(id)).toBe(true);
-      if (s.evolution) {
-        const evolved = species.get(s.evolution.to)!;
+      for (const to of evolutionTargets(s)) {
+        const evolved = species.get(to)!;
         for (const [i, id] of s.moves.entries()) {
           const j = evolved.moves.indexOf(id);
           expect(j).toBeGreaterThanOrEqual(0);

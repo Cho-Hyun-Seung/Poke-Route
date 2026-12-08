@@ -5,14 +5,16 @@ import {
   allyMoveSpeed,
   allyOffense,
   attackIntervalMs,
+  researchStatMultiplier,
   wildMaxHp,
   wildOffense,
 } from './formulas';
 import { getMove, getSpecies, type PackIndex } from './pack';
 import type { Rng } from './rng';
-import type { BossRun, GameEvent, ItemEffect, SaveData, Unit } from './types';
+import type { BossRun, GymRun, GameEvent, ItemEffect, SaveData, Unit } from './types';
 
 export interface World {
+  researchPaused?: boolean;
   px: PackIndex;
   save: SaveData;
   rng: Rng;
@@ -25,6 +27,7 @@ export interface World {
   events: GameEvent[];
   focus: { wildId: number; remainingMs: number } | null;
   boss: BossRun | null;
+  gym: GymRun | null;
   completed: boolean;
 }
 
@@ -36,6 +39,7 @@ export function newSave(nowMs: number, packId: SaveData['pack'], start = 'pallet
     lastSeen: nowMs,
     locationId: start,
     visitedLocations: [start],
+    gymBadges: [],
     encounteredAt: {},
     itineraryIndex: 0,
     stage: 1,
@@ -44,7 +48,8 @@ export function newSave(nowMs: number, packId: SaveData['pack'], start = 'pallet
     stageCaptures: 0,
     coins: 0,
     ball: 'poke',
-    autoSkill: false,
+    ballStock: { great: 0, ultra: 0 },
+    autoSkill: true,
     party: [null, null, null],
     owned: {},
     dex: [],
@@ -100,14 +105,21 @@ export function applyAllyStats(w: World, u: Unit): void {
   const sp = getSpecies(w.px, u.speciesId);
   const o = w.save.owned[u.speciesId];
   const L = o?.level ?? 1;
-  const sm = speedMultOf(w, o?.itemId);
+  const multiplier = researchStatMultiplier(w.save, sp);
+  const sm = speedMultOf(w, o?.itemId) * multiplier;
   u.level = L;
-  u.maxHp = allyMaxHp(L, sp);
-  u.atk = allyOffense(L, sp.base.atk);
-  u.spAtk = allyOffense(L, sp.base.spAtk);
+  u.maxHp = allyMaxHp(L, sp, multiplier);
+  u.atk = allyOffense(L, sp.base.atk) * multiplier;
+  u.spAtk = allyOffense(L, sp.base.spAtk) * multiplier;
   u.attackIntervalMs = attackIntervalMs(sp, sm);
   u.moveSpeed = allyMoveSpeed(sp, sm);
   u.itemId = o?.itemId ?? null;
+}
+
+export function refreshAllyStats(w: World, u: Unit): void {
+  const ratio = u.maxHp > 0 ? u.hp / u.maxHp : 1;
+  applyAllyStats(w, u);
+  u.hp = Math.round(u.maxHp * ratio);
 }
 
 export function makeAlly(w: World, slot: 0 | 1 | 2, speciesId: string, atIdle = false): Unit {
@@ -120,7 +132,6 @@ export function makeAlly(w: World, slot: 0 | 1 | 2, speciesId: string, atIdle = 
   const skill = getMove(w.px, sp.moves[1]);
   u.pp = skill.maxPp;
   u.ppTimerMs = 0;
-  u.queuedSkill = false;
   u.restMs = 0;
   u.burrowMs = 0;
   u.burrowTargetUid = null;
@@ -147,6 +158,18 @@ export function makeWild(w: World, speciesId: string, level: number, stage: numb
   return u;
 }
 
+export function makeTrainerPokemon(w: World, speciesId: string, level: number): Unit {
+  const sp = getSpecies(w.px, speciesId);
+  const { x, y } = LAYOUT.BOSS_SPAWN;
+  const u = baseUnit(w.nextUid++, 'trainer', speciesId, x, y);
+  u.level = level;
+  u.maxHp = u.hp = allyMaxHp(level, sp);
+  u.atk = allyOffense(level, sp.base.atk);
+  u.spAtk = allyOffense(level, sp.base.spAtk);
+  u.attackIntervalMs = attackIntervalMs(sp);
+  return u;
+}
+
 export function makeBossUnit(w: World, speciesId: string, level: number, maxHp: number, hp: number): Unit {
   const u = baseUnit(w.nextUid++, 'boss', speciesId, LAYOUT.BOSS_SPAWN.x, LAYOUT.BOSS_SPAWN.y);
   const sp = getSpecies(w.px, speciesId);
@@ -168,6 +191,7 @@ export function resetField(w: World): void {
   w.spawnTimers.length = 0;
   w.focus = null;
   w.boss = null;
+  w.gym = null;
   w.save.party.forEach((id, i) => {
     if (id) w.units.push(makeAlly(w, i as 0 | 1 | 2, id, true));
   });

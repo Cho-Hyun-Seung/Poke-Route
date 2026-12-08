@@ -1,5 +1,5 @@
 import { BALANCE as B } from '../config/balance';
-import { allyOffense, attackIntervalMs, defMult } from './formulas';
+import { allyOffense, attackIntervalMs, defMult, moveDurationMs, researchStatMultiplier } from './formulas';
 import { getMove, getSpecies, type PackIndex } from './pack';
 import { zoneBonus } from './progression';
 import type { GameEvent, OfflineReport, SaveData, Species } from './types';
@@ -12,11 +12,12 @@ export function allyBasicDps(px: PackIndex, save: SaveData, allyId: string, targ
   if (!o || (o.allowedMoves && !o.allowedMoves.includes(sp.moves[0]))) return 0;
   const m = getMove(px, sp.moves[0]);
   const special = isSpecialType(m.type);
-  const offense = allyOffense(o.level, special ? sp.base.spAtk : sp.base.atk);
+  const multiplier = researchStatMultiplier(save, sp);
+  const offense = allyOffense(o.level, special ? sp.base.spAtk : sp.base.atk) * multiplier;
   const defStat = special ? target.base.spDef : target.base.def;
   const eff = o.itemId ? px.items.get(o.itemId)?.effect : undefined;
   const itemMult = eff?.kind === 'basicDamage' ? eff.mult : 1;
-  const speedMult = eff?.kind === 'speed' ? eff.mult : 1;
+  const speedMult = (eff?.kind === 'speed' ? eff.mult : 1) * multiplier;
   const raw =
     ((offense * m.power) / B.POWER_DIVISOR) *
     defMult(defStat) *
@@ -26,7 +27,7 @@ export function allyBasicDps(px: PackIndex, save: SaveData, allyId: string, targ
   const perHit = Math.max(1, Math.round(raw));
   const acc = m.source.accuracy;
   const hitP = acc === null || acc >= 100 ? 1 : acc / 100;
-  return (perHit * hitP) / (attackIntervalMs(sp, speedMult) / 1000);
+  return (perHit * hitP) / (moveDurationMs(m, attackIntervalMs(sp, speedMult)) / 1000);
 }
 
 export function emptyReport(save: SaveData, elapsedMs: number, capped: boolean, awayMs: number): OfflineReport {
@@ -43,7 +44,7 @@ export function emptyReport(save: SaveData, elapsedMs: number, capped: boolean, 
     stageFrom: save.stage,
     stageTo: save.stage,
     awayMs,
-    starUps: [],
+    levelUps: {},
     itemDrops: {},
   };
 }
@@ -53,6 +54,10 @@ export function countOfflineEvents(report: OfflineReport, events: GameEvent[], p
     if (event.t === 'captureEnd') {
       report.battles++;
       if (event.success) {
+        if (event.shiny) {
+          const shiny = report.shinyCaptures ??= {};
+          shiny[event.speciesId] = (shiny[event.speciesId] ?? 0) + 1;
+        }
         report.captured[event.speciesId] = (report.captured[event.speciesId] ?? 0) + 1;
       } else {
         report.fled++;
@@ -61,8 +66,12 @@ export function countOfflineEvents(report: OfflineReport, events: GameEvent[], p
       report.newSightings.push(event.speciesId);
     } else if (event.t === 'itemDrop') {
       report.itemDrops[event.itemId] = (report.itemDrops[event.itemId] ?? 0) + 1;
-    } else if (event.t === 'starUp' && !report.starUps.includes(event.speciesId)) {
-      report.starUps.push(event.speciesId);
+    } else if (event.t === 'levelUp') {
+      report.levelUps[event.speciesId] = event.level;
+    } else if (event.t === 'researchComplete') {
+      (report.researchResults ??= []).push(event.result);
+    } else if (event.t === 'gymEnd') {
+      report.gymResult = { locationId: event.locationId, won: event.won, badgeEarned: event.badgeEarned };
     } else if (event.t === 'bossEnd') {
       report.battles++;
       if (event.caught) {

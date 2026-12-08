@@ -1,13 +1,13 @@
-// 7.1 헤드리스 밸런스 시뮬레이터. npm run sim -- --minutes 120 --seed 1 [--pack kanto]
+// 7.1 헤드리스 밸런스 시뮬레이터. npm run sim -- --minutes 120 --seed 1 [--pack kanto] [--starter k001] [--keep-starter]
 import { BALANCE as B } from '../src/config/balance';
 import { canChallenge } from '../src/core/boss';
 import { effectiveSlots, environmentAt, totalWeight } from '../src/core/environment';
-import { bossLocation, currentLocation, leagueId, nextHopTo, nextJourneyStop } from '../src/core/journey';
+import { currentLocation, nextJourneyStop } from '../src/core/journey';
 import { moveUnlock, selectedMoves } from '../src/core/moveset';
-import { levelCap, levelUpCost, zoneOf } from '../src/core/formulas';
+import { zoneOf } from '../src/core/formulas';
 import { allyBasicDps } from '../src/core/offline';
 import { getSpecies } from '../src/core/pack';
-import { nextBall } from '../src/core/progression';
+import { STARTER_IDS } from '../src/core/starters';
 import type { SaveData } from '../src/core/types';
 import { apply, applyOffline, createWorld, drainEvents, tick, toSave, type World } from '../src/core/world';
 import { loadPack } from './load-packs';
@@ -22,7 +22,13 @@ const packId = arg('pack', 'kanto') as 'kanto' | 'placeholder';
 const quiet = process.argv.includes('--quiet');
 const pack = loadPack(packId);
 
-const w = createWorld(pack, 'k001', seed, 0);
+const starterArg = arg('starter', 'k001');
+const starter = STARTER_IDS.find((id) => id === starterArg);
+if (!starter) throw new Error(`--starter는 ${STARTER_IDS.join(', ')} 중 하나여야 합니다.`);
+const keepStarter = process.argv.includes('--keep-starter');
+let retainedStarter = keepStarter ? starter : undefined;
+const w = createWorld(pack, starter, seed, 0);
+const starterEvolutionLevel = getSpecies(w.px, starter).evolution?.level;
 let now = 0;
 
 /** 현재 환경의 온라인 전체 슬롯 평균 DPS */
@@ -51,6 +57,7 @@ function chooseParty(world: World, score: (wd: World, id: string) => number): st
     return o && selectedMoves(sp, o).includes('moonlight') && o.level >= moveUnlock(sp, 'moonlight');
   });
   if (healer && !pick.includes(healer)) pick[Math.min(2, pick.length)] = healer;
+  if (retainedStarter && !pick.includes(retainedStarter)) pick[pick.length - 1] = retainedStarter;
   return pick;
 }
 function setParty(world: World, ids: string[]): void {
@@ -66,59 +73,41 @@ function setParty(world: World, ids: string[]): void {
 
 function bot(world: World): void {
   const s = world.save;
-  if (world.boss || world.completed) return;
-  let destination: string;
-  if (s.bosses.b3.caught) destination = leagueId;
-  else if (s.stage < 5) destination = 'route1';
-  else if (s.stage <= 10) destination = 'viridian_forest';
-  else if (s.stage < 14) destination = 'mt_moon_1f';
-  else if (s.stage <= 20) destination = 'mt_moon_b2f';
-  else if (s.stage < 30 || s.stageCaptures < B.STAGE_CAPTURES) destination = 'rock_tunnel_1f';
-  else destination = bossLocation(world).id;
-  if (s.locationId !== destination) {
-    const itinerary = world.px.pack.journey.itinerary;
-    const ahead = itinerary.indexOf(destination, s.itineraryIndex + 1) !== -1;
-    const step = (ahead ? nextJourneyStop(world) : nextHopTo(world, destination)) ?? nextJourneyStop(world);
-    if (step) apply(world, { type: 'travel', locationId: step.id }, now);
+  if (world.boss || world.gym || world.completed) return;
+  if (currentLocation(world).gym && !s.gymBadges?.includes(s.locationId)) {
+    apply(world, { type: 'challengeGym', locationId: s.locationId, party: [...s.party] }, now);
+    return;
   }
+  const destination = nextJourneyStop(world);
+  if (destination) apply(world, { type: 'travel', locationId: destination.id }, now);
   if (canChallenge(world).ok) {
     setParty(world, chooseParty(world, bossScore));
     const r = apply(world, { type: 'challengeBoss' }, now);
     if (r.ok) {
-      bossTries[zoneOf(world.px, s.stage).bossId]++;
+      const bossId = zoneOf(world.px, s.stage).bossId;
+      bossTries[bossId]++;
+      if (bossId === 'b1') milestones['첫 보스 도전'] ??= now;
       return;
     }
   }
-  const nb = nextBall(s);
-  let reserve = 0;
-  if (nb?.unlocked) {
-    if (s.coins >= nb.cost) {
-      apply(world, { type: 'upgradeBall' }, now);
-      if (!ballAt[nb.ball]) ballAt[nb.ball] = now;
-    } else reserve = nb.cost;
+  if (s.ball === 'poke') {
+    const ball = s.coins >= B.BALL_COST.ultra * 10 ? 'ultra' : 'great';
+    if (s.coins >= B.BALL_COST[ball] * 10 && apply(world, { type: 'buyBall', ball, quantity: 10 }, now).ok) {
+      apply(world, { type: 'selectBall', ball }, now);
+      ballAt[ball] ??= now;
+    }
   }
   // 진화할 수 있으면 바로 진화(진화형 능력치가 같거나 높다)
-  for (const id of Object.keys(s.owned)) apply(world, { type: 'evolve', speciesId: id }, now);
-  if (currentLocation(world).slots.length) setParty(world, chooseParty(world, fieldScore));
-  for (;;) {
-    const cands = s.party
-      .filter((p): p is string => !!p && !!s.owned[p])
-      .filter((p) => {
-        const o = s.owned[p];
-        return o !== undefined && o.level < levelCap(o.stars);
-      })
-      .sort((a, b) => levelUpCost(s.owned[a]?.level ?? 0) - levelUpCost(s.owned[b]?.level ?? 0));
-    const c = cands[0];
-    if (!c) break;
-    const cost = levelUpCost(s.owned[c]?.level ?? 0);
-    if (s.coins - cost < reserve) break;
-    if (!apply(world, { type: 'levelUp', speciesId: c }, now).ok) break;
+  for (const id of Object.keys(s.owned)) {
+    const stone = world.px.species.get(id)?.stoneEvolutions?.find(({ itemId }) => (s.items[itemId] ?? 0) > 0);
+    const result = apply(world, { type: 'evolve', speciesId: id, itemId: stone?.itemId }, now);
+    if (result.ok && id === retainedStarter) retainedStarter = undefined;
   }
+  if (currentLocation(world).slots.length) setParty(world, chooseParty(world, fieldScore));
   for (const p of s.party) {
     if (!p || s.owned[p]?.itemId) continue;
     for (const it of Object.keys(s.items)) if (apply(world, { type: 'equipItem', speciesId: p, itemId: it }, now).ok) break;
   }
-  if (s.bosses.b1.caught && !s.autoSkill) apply(world, { type: 'toggleAutoSkill' }, now);
 }
 
 const bossTries = { b1: 0, b2: 0, b3: 0 };
@@ -135,6 +124,9 @@ for (let t = 0; t < end; t += B.TICK_MS) {
   now = t + B.TICK_MS;
   tick(w, B.TICK_MS, now);
   for (const e of drainEvents(w)) {
+    if (e.t === 'levelUp' && e.speciesId === starter && starterEvolutionLevel !== undefined && e.level >= starterEvolutionLevel) {
+      milestones['첫 파트너 진화 가능'] ??= now;
+    }
     if (e.t === 'stageUp') {
       stageAt[e.stage] = now;
       if (e.stage === 5 || e.stage === 10) milestones[`stage ${e.stage}`] ??= now;
@@ -183,5 +175,5 @@ if (snap) {
   console.log(`\n== 오프라인 1시간(stage 15) ==\n${JSON.stringify(rep)}`);
 }
 console.log(
-  `\nJSON ${JSON.stringify({ seed, milestones, bossTries, fleeRate: total ? s.stats.fled / total : 0, maxStageMs, stage: s.stage, location: s.locationId, visited: s.visitedLocations.length, completed: w.completed })}`,
+  `\nJSON ${JSON.stringify({ seed, starter, keepStarter, milestones, bossTries, ball: s.ball, coins: s.coins, fleeRate: total ? s.stats.fled / total : 0, maxStageMs, stage: s.stage, location: s.locationId, visited: s.visitedLocations.length, completed: w.completed })}`,
 );

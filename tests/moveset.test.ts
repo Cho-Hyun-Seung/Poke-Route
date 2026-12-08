@@ -3,7 +3,7 @@ import { bossTick, startBoss } from '../src/core/boss';
 import { bossLocation } from '../src/core/journey';
 import { allyTick, chooseMove } from '../src/core/ai';
 import { castMove, computeDamage, statFactor, tickStatuses } from '../src/core/combat';
-import { movePp, quickMove, selectedMoves } from '../src/core/moveset';
+import { learnedMoves, movePp, selectedMoves } from '../src/core/moveset';
 import { getMove } from '../src/core/pack';
 import { parseSave } from '../src/core/save';
 import { makeAlly } from '../src/core/state';
@@ -15,7 +15,7 @@ const select = (w: World, speciesId: string, ...moveIds: string[]) => apply(w, {
 const manual = (w: World, slot: 0 | 1 | 2, moveId?: string) => apply(w, { type: 'useSkill', slot, moveId }, w.now);
 
 function extraAlly(w: World, id: string) {
-  w.save.owned[id] = { level: 30, stars: 3, dupes: 5, itemId: null };
+  w.save.owned[id] = { level: 30, xp: 0, itemId: null };
   w.save.party[2] = id;
   const ally = makeAlly(w, 2, id, true);
   w.units.push(ally);
@@ -23,6 +23,15 @@ function extraAlly(w: World, id: string) {
 }
 
 describe('포켓몬별 허용 기술', () => {
+  it('습득한 기술과 출전 시계 목록은 현재 레벨에서 실제로 개방된 기술만 포함한다', () => {
+    const rattata = sp('k019');
+    const configured = ['hyper_fang', 'quick_attack', 'tackle'];
+    expect(learnedMoves(rattata, 0)).toEqual([]);
+    expect(learnedMoves(rattata, 1)).toEqual(['tackle', 'tail_whip']);
+    expect(learnedMoves(rattata, 9, configured)).toEqual(['quick_attack', 'tackle']);
+    expect(learnedMoves(rattata, 10, configured)).toEqual(configured);
+  });
+
   it('기본기를 포함해 0~3개, 중복·미보유·다른 종 기술 거부, 기존 저장 기본값 유지', () => {
     const w = world();
     expect(selectedMoves(sp('k019'), w.save.owned.k019)).toEqual(['tackle', 'hyper_fang']);
@@ -33,16 +42,11 @@ describe('포켓몬별 허용 기술', () => {
     expect(select(w, 'k019', 'gust')).toEqual({ ok: false, reason: 'invalidMove' });
     expect(select(w, 'k035')).toEqual({ ok: false, reason: 'notOwned' });
     expect(toSave(w, w.now)).toEqual(before);
-    expect(manual(w, 1, 'quick_attack')).toEqual({ ok: false, reason: 'locked' });
-    expect(manual(w, 1, 'hyper_fang')).toEqual({ ok: false, reason: 'moveBanned' });
-    expect(manual(w, 1, 'tackle')).toEqual({ ok: true });
+    expect(chooseMove(w, w.units[1]!, addWild(w, 'k016'))?.move.id).toBe('tail_whip');
     expect(select(w, 'k019')).toEqual({ ok: true });
     const u = w.units.find((a) => a.speciesId === 'k019')!;
-    expect(u.queuedSkill).toBe(false);
-    expect(manual(w, 1)).toEqual({ ok: false, reason: 'noMoves' });
     const restored = world(parseSave(toSave(w, 0)));
     expect(selectedMoves(sp('k019'), restored.save.owned.k019)).toEqual([]);
-    restored.save.autoSkill = true;
     const wild = addWild(restored, 'k016', 3, u.x, u.y);
     const ally = restored.units.find((a) => a.uid === u.uid)!;
     expect(chooseMove(restored, ally, wild)).toBeNull();
@@ -50,7 +54,24 @@ describe('포켓몬별 허용 기술', () => {
     expect(drainEvents(restored).some((e) => e.t === 'cast')).toBe(false);
   });
 
-  it('꼬리흔들기는 시전자의 양쪽 32px에만 8초간 방어 하락, 예약·PP를 개별 처리', () => {
+  it('이전 저장의 수동 예약과 꺼진 자동 설정은 첫 보스 전에도 시전에 영향을 주지 않는다', () => {
+    const w = world();
+    const u = extraAlly(w, 'k025');
+    const raw = toSave(w, w.now);
+    raw.autoSkill = false;
+    Object.assign(raw.field!.units.find((unit) => unit.uid === u.uid)!, { queuedSkill: true, queuedMoveId: 'thunder_shock' });
+    const restored = world(parseSave(raw)!);
+    const ally = restored.units.find((unit) => unit.uid === u.uid)!;
+    const target = addWild(restored, 'k019', 2, ally.x, ally.y);
+    expect(restored.save.bosses.b1.caught).toBe(false);
+    expect(manual(restored, 2, 'thunder_shock')).toEqual({ ok: false, reason: 'autoOnly' });
+    expect(apply(restored, { type: 'toggleAutoSkill' }, restored.now)).toEqual({ ok: false, reason: 'autoOnly' });
+    allyTick(restored, ally, 100);
+    expect(target.statuses.some((s) => s.kind === 'paralyze')).toBe(true);
+    expect(toSave(restored, restored.now).autoSkill).toBe(true);
+  });
+
+  it('꼬리흔들기는 시전자의 양쪽 32px에만 8초간 방어 하락, 자동 시전한 기술의 PP만 소모', () => {
     const w = world();
     const u = w.units.find((a) => a.slot === 1)!;
     u.x = 100;
@@ -61,9 +82,7 @@ describe('포켓몬별 허용 기술', () => {
     const primaryPp = u.pp;
     select(w, 'k019', 'tail_whip');
     w.focus = { wildId: front.uid, remainingMs: 2000 };
-    expect(chooseMove(w, u, front)).toBeNull();
-    expect(manual(w, 1)).toEqual({ ok: true });
-    u.attackCooldownMs = 0;
+    expect(chooseMove(w, u, front)?.move.id).toBe('tail_whip');
     allyTick(w, u, 100);
     const casts = drainEvents(w);
     expect(casts.filter((e) => e.t === 'cast')).toEqual([{ t: 'cast', src: u.uid, dst: null, moveId: 'tail_whip' }]);
@@ -97,28 +116,25 @@ describe('포켓몬별 허용 기술', () => {
     resting!.hp = 0;
     const enemy = addWild(w, 'k019', 2, far!.x, far!.y);
     select(w, u.speciesId, 'defense_curl');
-    w.save.autoSkill = true;
-    u.attackCooldownMs = 0;
     allyTick(w, u, 100);
     expect(w.events.filter((e) => e.t === 'modifier').map((e) => e.dst)).toEqual([far!.uid, u.uid]);
     expect([u, far!, resting!, enemy].map((a) => statFactor(a, 'defense'))).toEqual([1.25, 1.25, 1, 1]);
     expect(chooseMove(w, u, enemy)).toBeNull();
-    expect(manual(w, 2, 'defense_curl').ok).toBe(true);
-    u.attackCooldownMs = 0;
+    const spent = u.actSeq;
+    delete u.moveCooldowns?.defense_curl; // 쿨타임이 끝나도 기존 방어 상승이 남으면 재시전하지 않는다.
     allyTick(w, u, 100);
+    expect(u.actSeq).toBe(spent);
     expect(statFactor(far!, 'defense')).toBe(1.25);
     tickStatuses(far!, 8_000);
     expect(statFactor(far!, 'defense')).toBe(1);
   });
 
-  it('금지하면 예약과 조이기 후속 타격 즉시 취소, 재배치와 진화 후에도 선택 보존', () => {
+  it('금지하면 조이기 후속 타격 즉시 취소, 재배치와 진화 후에도 선택 보존', () => {
     const w = world();
     const u = extraAlly(w, 'k095');
     const t = addWild(w, 'k016', 10, u.x + 8, u.y);
     select(w, u.speciesId, 'bind');
-    manual(w, 2);
     stubRng(w, [0, 0, 0]);
-    u.attackCooldownMs = 0;
     allyTick(w, u, 100);
     expect(u.bind).toBeTruthy();
     select(w, u.speciesId);
@@ -128,22 +144,20 @@ describe('포켓몬별 허용 기술', () => {
     expect(t.hp).toBe(hp);
     apply(w, { type: 'setParty', slot: 2, speciesId: null }, 0);
     apply(w, { type: 'setParty', slot: 2, speciesId: u.speciesId }, 0);
-    expect(manual(w, 2)).toEqual({ ok: false, reason: 'noMoves' });
+    expect(chooseMove(w, w.units.find((a) => a.slot === 2)!, t)).toBeNull();
     select(w, 'k019', 'tail_whip');
     w.save.owned.k019!.level = 20;
     expect(apply(w, { type: 'evolve', speciesId: 'k019' }, 0).ok).toBe(true);
     expect(w.save.owned.k020?.allowedMoves).toEqual(['tail_whip']);
   });
 
-  it('예약·PP·능력 변화가 있는 저장에서 오프라인 전투와 온라인 전투가 동일', () => {
+  it('허용 기술을 설정한 저장에서 오프라인 전투와 온라인 전투가 동일', () => {
     const w = world();
     apply(w, { type: 'travel', locationId: 'route1' }, 0);
-    w.save.autoSkill = true;
     select(w, 'k016');
     select(w, 'k019', 'tail_whip');
     const u = w.units.find((a) => a.slot === 1)!;
     addWild(w, 'k016', 3, u.x + 4, u.y);
-    manual(w, 1);
     const snap = parseSave(toSave(w, 0))!;
     const online = world(snap);
     const closed = world(snap);
@@ -183,7 +197,6 @@ describe('포켓몬별 허용 기술', () => {
     const a = w.units[0]!;
     a.x = caster.x = boss.x;
     a.y = caster.y = boss.y;
-    w.save.autoSkill = true;
     select(w, a.speciesId);
     select(w, caster.speciesId, 'defense_curl');
     expect(chooseMove(w, a, boss)).toBeNull();
@@ -194,7 +207,6 @@ describe('포켓몬별 허용 기술', () => {
       return drainEvents(w).find((event) => event.t === 'hit' && event.dst === a.uid);
     };
     const plain = bossAttack();
-    caster.attackCooldownMs = 0;
     allyTick(w, caster, 100);
     const defended = bossAttack();
     expect(plain?.t).toBe('hit');
@@ -214,17 +226,17 @@ describe('포켓몬별 허용 기술', () => {
     select(w, u.speciesId, a.id, b.id);
     expect(movePp(species, u, a)).toBe(1);
     expect(movePp(species, u, b)).toBe(0);
-    expect(manual(w, 2, b.id)).toEqual({ ok: false, reason: 'noPp' });
-    expect(manual(w, 2, a.id).ok).toBe(true);
+    expect(chooseMove(w, u, addWild(w, 'k019'))?.move.id).toBe(a.id);
   });
 
-  it('준비된 기술 단축키는 PP가 0인 기술을 건너뛴다', () => {
+  it('자동 선택은 PP가 0이면 다음 기술을 거쳐 기본기로 돌아간다', () => {
     const w = world();
     const u = extraAlly(w, 'k025');
     select(w, u.speciesId, 'thunder_wave', 'quick_attack', 'thunder_shock');
+    const target = addWild(w, 'k019');
     u.pp = 0;
-    expect(quickMove(sp(u.speciesId), w.save.owned[u.speciesId], u, px)).toBe('quick_attack');
+    expect(chooseMove(w, u, target)?.move.id).toBe('quick_attack');
     u.moveEnergy = { quick_attack: { pp: 0, timerMs: 0 } };
-    expect(quickMove(sp(u.speciesId), w.save.owned[u.speciesId], u, px)).toBe('thunder_shock');
+    expect(chooseMove(w, u, target)?.move.id).toBe('thunder_shock');
   });
 });

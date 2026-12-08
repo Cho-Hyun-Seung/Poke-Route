@@ -1,6 +1,6 @@
 import { BALANCE as B } from '../config/balance';
 import type { PackIndex } from './pack';
-import type { Habitat, Species, Zone } from './types';
+import type { BallKind, Habitat, Move, SaveData, Species, Zone } from './types';
 
 export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
@@ -31,8 +31,15 @@ export function wildOffense(s: number, L: number, b: number): number {
     B.WILD_ATK_BASE * B.WILD_ATK_GROWTH ** (s - 1) * (b / B.ATK_BASE_DIV) * (1 + B.WILD_ATK_PER_LEVEL * (L - B.LEVEL_REF))
   );
 }
-export function allyMaxHp(L: number, sp: Species): number {
-  return Math.round((sp.base.hp + B.HP_BASE_ADD) * B.ALLY_HP_GROWTH ** L);
+export function researchStatMultiplier(save: SaveData, sp: Species): number {
+  const stacks = save.research?.typeStacks;
+  if (!stacks) return 1;
+  const [first, second] = sp.types;
+  const count = (stacks[first] ?? 0) + (second && second !== first ? stacks[second] ?? 0 : 0);
+  return 1 + count * B.RESEARCH_STAT_BONUS;
+}
+export function allyMaxHp(L: number, sp: Species, multiplier = 1): number {
+  return Math.round((sp.base.hp + B.HP_BASE_ADD) * B.ALLY_HP_GROWTH ** L * multiplier);
 }
 export function allyOffense(L: number, b: number): number {
   return (b / B.ALLY_ATK_DIV) * B.ALLY_ATK_GROWTH ** L;
@@ -42,6 +49,11 @@ export function attackIntervalMs(sp: Species, speedMult = 1): number {
     clamp((B.ATK_INTERVAL_BASE_MS * B.SPD_REF) / sp.base.spd, B.ATK_INTERVAL_MIN_MS, B.ATK_INTERVAL_MAX_MS) /
     speedMult
   );
+}
+/** 기술의 기준 재사용 시간을 시전자의 행동 속도와 전투 틱에 맞춘다. */
+export function moveDurationMs(move: Move, intervalMs: number): number {
+  const ms = move.cooldownMs * intervalMs / B.ATK_INTERVAL_BASE_MS;
+  return Math.max(1, Math.round(ms / B.TICK_MS)) * B.TICK_MS;
 }
 export function allyMoveSpeed(sp: Species, speedMult = 1): number {
   return (B.ALLY_SPEED_BASE + sp.base.spd * B.ALLY_SPEED_PER_SPD) * speedMult;
@@ -68,7 +80,7 @@ export function bossAtk(stage: number): number {
 
 export function baseChance(
   sp: Species,
-  ball: 'poke' | 'great' | 'ultra',
+  ball: BallKind,
   paralyzed: boolean,
   pity: number,
 ): number {
@@ -86,12 +98,23 @@ export function catchCoins(s: number, dexCount: number): number {
 export function catchCoinsRaw(s: number, dexCount: number): number {
   return B.COIN_BASE * B.COIN_GROWTH ** (s - 1) * (1 + B.DEX_COIN_BONUS * dexCount);
 }
-export function levelUpCost(L: number): number {
-  return Math.round(B.LEVEL_COST_BASE * B.LEVEL_COST_GROWTH ** L);
+export function xpToNextLevel(level: number): number {
+  return level * B.XP_PER_LEVEL;
 }
-export function levelCap(stars: number): number {
-  return stars * B.LEVEL_CAP_PER_STAR;
+
+/** 전투 직전의 레벨 차이를 기준으로 출전과 포획 경험치를 각각 계산한다. */
+export function encounterXp(baseXp: number, recipientLevel: number, opponentLevel: number): number {
+  if (baseXp === 0 || recipientLevel >= B.MAX_LEVEL) return 0;
+  const excessLevels = Math.max(0, recipientLevel - opponentLevel - B.XP_FULL_REWARD_GAP);
+  return Math.max(1, baseXp - Math.ceil(excessLevels / B.XP_LEVELS_PER_PENALTY));
 }
-export function starsFor(dupes: number): number {
-  return B.STAR_DUPES.filter((t) => t <= dupes).length;
+
+/** 현재 레벨에서 시작해 남은 경험치를 다음 레벨로 이월한다. */
+export function applyExperience(owned: { level: number; xp: number }, amount: number): void {
+  owned.xp += amount;
+  while (owned.level < B.MAX_LEVEL && owned.xp >= xpToNextLevel(owned.level)) {
+    owned.xp -= xpToNextLevel(owned.level);
+    owned.level++;
+  }
+  if (owned.level >= B.MAX_LEVEL) owned.xp = 0;
 }

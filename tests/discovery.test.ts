@@ -16,15 +16,15 @@ describe('장소별 조우 기록', () => {
   it('동료와 다른 곳에서 본 종도 현지 출현을 보기 전까지 미발견으로 표시한다', () => {
     const w = world();
     expect(knownSpeciesIds(w.save)).toEqual(new Set(['k016', 'k019']));
-    expect(encounterChecklist(w.save, route1)).toEqual([null, null]);
+    expect(encounterChecklist(w.save, route1)).toEqual([null, null, null, null]);
     expect(apply(w, { type: 'travel', locationId: route1.id }, w.now).ok).toBe(true);
-    expect(encounterChecklist(w.save, route1)).toEqual([null, null]);
+    expect(encounterChecklist(w.save, route1)).toEqual([null, null, null, null]);
     stubRng(w, [0]);
     spawnOne(w);
-    expect(encounterChecklist(w.save, route1)).toEqual(['k016', null]);
+    expect(encounterChecklist(w.save, route1)).toEqual(['k016', null, null, null]);
     expect(encounterChecklist(w.save, route2)).toEqual([null, null, null, null]);
     expect(apply(w, { type: 'travel', locationId: 'pallet_town' }, w.now).ok).toBe(true);
-    expect(encounterChecklist(w.save, route1)).toEqual(['k016', null]);
+    expect(encounterChecklist(w.save, route1)).toEqual(['k016', null, null, null]);
     expect(encounterChecklist(w.save, px.locations.get('pallet_town')!)).toEqual([]);
   });
 

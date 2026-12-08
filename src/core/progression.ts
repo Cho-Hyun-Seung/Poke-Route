@@ -1,44 +1,66 @@
 import { BALANCE as B } from '../config/balance';
-import { catchCoinsRaw, levelCap, levelUpCost, starsFor, zoneOf } from './formulas';
+import { hasShiny, ownedFamilyMember } from './families';
+import { applyExperience, catchCoinsRaw, encounterXp, zoneOf } from './formulas';
+import { stageHunt } from './journey';
 import type { PackIndex } from './pack';
-import { applyAllyStats, type World } from './state';
-import type { GameEvent, SaveData } from './types';
+import { refreshAllyStats, type World } from './state';
+import type { GameEvent, SaveData, Unit } from './types';
 
-export interface CaptureGain {
+interface CaptureGain {
+  companion: string;
   isNew: boolean;
-  starUp: number | null;
-  wasMaxStars: boolean;
+  xp: number;
+  wasMaxLevel: boolean;
 }
 
-/** 6.6-4: 도감·보유·별·천장 반영. 코인은 호출자가. */
-export function addCapture(save: SaveData, px: PackIndex, speciesId: string): CaptureGain {
-  const sp = px.species.get(speciesId);
-  const o = save.owned[speciesId];
-  let gain: CaptureGain;
-  if (!o) {
-    // 진화로 보유 목록에서 빠진 종을 다시 잡으면 새 개체지만 도감상 새 종은 아니다
-    const isNew = !save.dex.includes(speciesId);
-    if (isNew) save.dex.push(speciesId);
-    save.owned[speciesId] = { level: 1, stars: 1, dupes: 0, itemId: null };
-    gain = { isNew, starUp: null, wasMaxStars: false };
-  } else {
-    const wasMaxStars = o.stars >= B.MAX_STARS;
-    o.dupes += 1;
-    const s = starsFor(o.dupes);
-    let starUp: number | null = null;
-    if (s > o.stars) {
-      o.stars = s;
-      starUp = s;
-    }
-    gain = { isNew: false, starUp, wasMaxStars };
+export function grantExperience(w: World, speciesId: string, amount: number): void {
+  const owned = w.save.owned[speciesId];
+  if (!owned || owned.level >= B.MAX_LEVEL || amount === 0) return;
+  const previousLevel = owned.level;
+  applyExperience(owned, amount);
+  if (owned.level === previousLevel) return;
+  for (const u of w.units) {
+    if (u.side === 'ally' && u.speciesId === speciesId) refreshAllyStats(w, u);
   }
-  if (sp?.rarity === 'rare') save.pity[speciesId] = 0;
-  return gain;
+  w.events.push({ t: 'levelUp', speciesId, level: owned.level });
+}
+
+/** 같은 전투의 출전·재포획 경험치는 레벨이 오르기 전에 계산해 한 번에 지급한다. */
+export function awardEncounterXp(w: World, opponentLevel: number, capture: CaptureGain | null): void {
+  const { party, owned } = w.save;
+  const recipients = new Set(party);
+  if (capture) recipients.add(capture.companion);
+  for (const id of recipients) {
+    if (id === null || !owned[id]) continue;
+    const battleXp = party.includes(id) ? encounterXp(B.BATTLE_XP, owned[id].level, opponentLevel) : 0;
+    const captureXp = capture?.companion === id ? capture.xp : 0;
+    grantExperience(w, id, battleXp + captureXp);
+  }
+}
+
+/** 포획을 등록하고, 계열의 현재 모습이 받을 포획 경험치를 계산한다. */
+export function registerCapture(w: World, opponent: Pick<Unit, 'speciesId' | 'level' | 'shiny'>, bonusXp = 0): CaptureGain {
+  const { save, px } = w;
+  const { speciesId, level, shiny } = opponent;
+  const companion = ownedFamilyMember(px, save, speciesId) ?? speciesId;
+  const existing = save.owned[companion];
+  const owned = existing ?? (save.owned[speciesId] = { level: 1, xp: 0, itemId: null });
+  const isNew = !save.dex.includes(speciesId);
+  if (isNew) save.dex.push(speciesId);
+  const wasMaxLevel = owned.level >= B.MAX_LEVEL;
+  const xp = encounterXp(bonusXp, owned.level, level) + (existing ? encounterXp(B.CAPTURE_XP, owned.level, level) : 0);
+  if (shiny) {
+    if (!hasShiny(px, save, speciesId)) owned.shiny = true;
+    const dex = save.shinyDex ??= [];
+    if (!dex.includes(speciesId)) dex.push(speciesId);
+  }
+  if (px.species.get(speciesId)?.rarity === 'rare') save.pity[speciesId] = 0;
+  return { companion, isNew, xp, wasMaxLevel };
 }
 
 /** 일반 포획 코인(최종 반올림). dexBefore는 포획 직전 도감 수. */
-export function captureCoins(stage: number, dexBefore: number, wasMaxStars: boolean, luckyMult: number): number {
-  return Math.round(catchCoinsRaw(stage, dexBefore) * (wasMaxStars ? B.OVERFLOW_COIN_MULT : 1) * luckyMult);
+export function captureCoins(stage: number, dexBefore: number, wasMaxLevel: boolean, luckyMult: number): number {
+  return Math.round(catchCoinsRaw(stage, dexBefore) * (wasMaxLevel ? B.OVERFLOW_COIN_MULT : 1) * luckyMult);
 }
 export function fleeCoins(stage: number, dexBefore: number): number {
   return Math.round(catchCoinsRaw(stage, dexBefore) * B.FLEE_COIN_RATIO);
@@ -55,6 +77,7 @@ export function bossGateOpen(save: SaveData, px: PackIndex): boolean {
  * events가 null이면(오프라인) 이벤트를 쌓지 않는다.
  */
 export function advanceAfterCapture(save: SaveData, px: PackIndex, events: GameEvent[] | null): void {
+  if (px.locations.get(save.locationId)!.unlockStage < stageHunt(px, save.stage).unlockStage) return;
   save.stageCaptures = Math.min(B.STAGE_CAPTURES, save.stageCaptures + 1);
   if (save.stageCaptures < B.STAGE_CAPTURES) return;
   if (bossGateOpen(save, px)) return;
@@ -77,38 +100,6 @@ export function zoneBonus(save: SaveData, px: PackIndex, stage = save.stage): nu
   const z = zoneOf(px, stage);
   for (const a of z.areas) for (const s of a.slots) if (!save.dex.includes(s.speciesId)) return 1;
   return B.ZONE_COMPLETE_DMG;
-}
-
-export function canLevelUp(save: SaveData, speciesId: string): { ok: true; cost: number } | { ok: false; reason: string } {
-  const o = save.owned[speciesId];
-  if (!o) return { ok: false, reason: 'notOwned' };
-  if (o.level >= levelCap(o.stars)) return { ok: false, reason: 'levelCap' };
-  const cost = levelUpCost(o.level);
-  if (save.coins < cost) return { ok: false, reason: 'coins' };
-  return { ok: true, cost };
-}
-
-export function doLevelUp(w: World, speciesId: string): { ok: true } | { ok: false; reason: string } {
-  const c = canLevelUp(w.save, speciesId);
-  if (!c.ok) return c;
-  const o = w.save.owned[speciesId];
-  if (!o) return { ok: false, reason: 'notOwned' };
-  w.save.coins -= c.cost;
-  o.level += 1;
-  for (const u of w.units) {
-    if (u.side === 'ally' && u.speciesId === speciesId) {
-      const ratio = u.maxHp > 0 ? u.hp / u.maxHp : 1;
-      applyAllyStats(w, u);
-      u.hp = Math.round(u.maxHp * ratio);
-    }
-  }
-  return { ok: true };
-}
-
-export function nextBall(save: SaveData): { ball: 'great' | 'ultra'; cost: number; unlocked: boolean } | null {
-  if (save.ball === 'poke') return { ball: 'great', cost: B.BALL_COST.great, unlocked: save.bosses.b1.caught };
-  if (save.ball === 'great') return { ball: 'ultra', cost: B.BALL_COST.ultra, unlocked: save.bosses.b2.caught };
-  return null;
 }
 
 export function equippedCount(save: SaveData, itemId: string): number {

@@ -4,8 +4,9 @@ import { removeUnit } from './capture';
 import { dist, exhaust, statFactor } from './combat';
 import { recordEncounter } from './discovery';
 import { getSpecies } from './pack';
-import { bossAtk, bossMaxHp, catchCoinsRaw, zoneOf } from './formulas';
-import { addCapture } from './progression';
+import { bossAtk, bossMaxHp, catchCoinsRaw, researchStatMultiplier, zoneOf } from './formulas';
+import { awardEncounterXp, registerCapture } from './progression';
+import { refreshResearch } from './research';
 import { bossLocation } from './journey';
 import { findUnit, isExhausted, isTargetable, makeBossUnit, type World } from './state';
 
@@ -14,6 +15,7 @@ export type BossCheck = { ok: true } | { ok: false; reason: string };
 /** 6.8-1 */
 export function canChallenge(w: World): BossCheck {
   const s = w.save;
+  if (w.gym) return { ok: false, reason: 'inGym' };
   if (w.boss) return { ok: false, reason: 'inBoss' };
   if (s.stage % 10 !== 0) return { ok: false, reason: 'stage' };
   if (s.stageCaptures < B.STAGE_CAPTURES) return { ok: false, reason: 'captures' };
@@ -81,7 +83,8 @@ export function bossTick(w: World, dt: number): void {
         w.events.push({ t: 'miss', src: b.uid, dst: a.uid, moveId });
         continue;
       }
-      const dmg = Math.max(1, Math.round(attack / statFactor(a, 'defense')));
+      const defense = statFactor(a, 'defense') * researchStatMultiplier(w.save, getSpecies(w.px, a.speciesId));
+      const dmg = Math.max(1, Math.round(attack / defense));
       const dealt = Math.min(a.hp, dmg);
       a.hp -= dealt;
       w.events.push({ t: 'hit', src: b.uid, dst: a.uid, moveId, dmg, mult: 1 });
@@ -103,14 +106,10 @@ export function endBoss(w: World, caught: boolean): void {
   const rec = s.bosses[run.bossId];
   if (caught) {
     const dexBefore = s.dex.length;
-    const gain = addCapture(s, w.px, z.bossSpeciesId);
-    if (gain.starUp) w.events.push({ t: 'starUp', speciesId: z.bossSpeciesId, stars: gain.starUp });
-    const o = s.owned[z.bossSpeciesId];
-    if (o && o.stars < B.MAX_STARS) {
-      o.stars += 1;
-      o.dupes = Math.max(o.dupes, B.STAR_DUPES[o.stars - 1] ?? o.dupes);
-      w.events.push({ t: 'starUp', speciesId: z.bossSpeciesId, stars: o.stars });
-    }
+    const opponent = b ?? { speciesId: z.bossSpeciesId, level: z.bossLevel };
+    const gain = registerCapture(w, opponent, B.CAPTURE_XP);
+    awardEncounterXp(w, opponent.level, gain);
+    refreshResearch(w);
     s.coins += Math.round(catchCoinsRaw(run.stage, dexBefore) * B.BOSS_COIN_MULT);
     s.items[z.bossItemId] = (s.items[z.bossItemId] ?? 0) + 1;
     w.events.push({ t: 'itemDrop', itemId: z.bossItemId });
@@ -121,10 +120,7 @@ export function endBoss(w: World, caught: boolean): void {
     s.maxStage = Math.max(s.maxStage, s.stage);
     s.stageCaptures = 0;
     if (s.stage !== prevStage) w.events.push({ t: 'stageUp', stage: s.stage });
-    if (run.bossId === 'b1') {
-      s.autoSkill = true;
-      s.stats.boss1AtPlayMs = s.stats.playMs;
-    }
+    if (run.bossId === 'b1') s.stats.boss1AtPlayMs = s.stats.playMs;
     if (b) removeUnit(w, b);
     w.boss = null;
     w.events.push({ t: 'bossEnd', bossId: run.bossId, caught: true });

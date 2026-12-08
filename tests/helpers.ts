@@ -18,7 +18,7 @@ export function legacySave(now = 0): SaveData {
   const save = newSave(now, 'kanto');
   save.party = ['k016', 'k019', null];
   save.dex = ['k016', 'k019'];
-  for (const id of save.dex) save.owned[id] = { level: 3, stars: 1, dupes: 0, itemId: null };
+  for (const id of save.dex) save.owned[id] = { level: 3, xp: 0, itemId: null };
   return save;
 }
 export function world(save: SaveData | null = null, seed = 1, now = 0) {

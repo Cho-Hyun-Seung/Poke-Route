@@ -4,7 +4,7 @@ import { casterArea, castMove, dist, needsModifier, resolveBurrow, speedFactor, 
 import { wildChaseSpeed } from './formulas';
 import { getMove, getSpecies } from './pack';
 import { findUnit, hasStatus, isExhausted, isTargetable, itemEffect, type World } from './state';
-import { movePp, moveUnlock, queuedMove, regenPp, selectedMoves } from './moveset';
+import { movePp, moveUnlock, regenPp, selectedMoves, tickMoveCooldowns } from './moveset';
 import { typeMult } from './typechart';
 import type { Move, Unit } from './types';
 
@@ -49,7 +49,7 @@ function someoneHurt(w: World): boolean {
 function shouldAutoCast(w: World, u: Unit, move: Move, target: Unit | null): boolean {
   // 회복 담당은 기존처럼 팀원이 다치면 자동 회복한다.
   if (move.kind === 'heal') return someoneHurt(w);
-  if (!target || !w.save.autoSkill) return false;
+  if (!target) return false;
   if (move.kind === 'buff') return w.units.some((a) => a.side === 'ally' && !isExhausted(a) && needsModifier(a, move));
   if (move.kind === 'debuff') {
     return needsModifier(target, move) || w.units.some((a) => a.side !== 'ally' && isTargetable(a) &&
@@ -68,22 +68,28 @@ function shouldAutoCast(w: World, u: Unit, move: Move, target: Unit | null): boo
 export function chooseMove(w: World, u: Unit, target: Unit | null): { move: Move; skill: boolean } | null {
   const sp = getSpecies(w.px, u.speciesId);
   const allowed = selectedMoves(sp, w.save.owned[u.speciesId]);
-  const queued = queuedMove(sp, u);
-  if (queued && allowed.includes(queued) && u.level >= moveUnlock(sp, queued)) {
-    const move = getMove(w.px, queued);
-    if (movePp(sp, u, move) > 0 && (target || move.kind === 'heal' || move.kind === 'buff')) {
-      return { move, skill: queued !== sp.moves[0] };
-    }
-  }
   // 유효한 특수 기술들을 순서대로 순환시킨다. 조건에 안 맞는 기술은 건너뛴다.
   const start = u.lastSkillId ? allowed.indexOf(u.lastSkillId) + 1 : 0;
+  let nextSkill: Move | null = null;
+  let soonest = Infinity;
   for (let i = 0; i < allowed.length; i++) {
     const id = allowed[(start + i) % allowed.length]!;
     if (id === sp.moves[0] || u.level < moveUnlock(sp, id)) continue;
     const move = getMove(w.px, id);
-    if (movePp(sp, u, move) > 0 && shouldAutoCast(w, u, move, target)) return { move, skill: true };
+    if (movePp(sp, u, move) <= 0 || !shouldAutoCast(w, u, move, target)) continue;
+    const remaining = u.moveCooldowns?.[id]?.remainingMs ?? 0;
+    if (remaining === 0) return { move, skill: true };
+    if (remaining < soonest) {
+      soonest = remaining;
+      nextSkill = move;
+    }
   }
-  return allowed.includes(sp.moves[0]) ? { move: getMove(w.px, sp.moves[0]), skill: false } : null;
+  // 모두 대기 중이면 가장 먼저 준비될 기술의 사거리까지 계속 접근한다.
+  const basic = sp.moves[0];
+  if (allowed.includes(basic) && (u.moveCooldowns?.[basic]?.remainingMs ?? 0) <= soonest) {
+    return { move: getMove(w.px, basic), skill: false };
+  }
+  return nextSkill ? { move: nextSkill, skill: true } : null;
 }
 
 function pickTarget(w: World, u: Unit): Unit | null {
@@ -111,7 +117,7 @@ function pickTarget(w: World, u: Unit): Unit | null {
   let near: Unit | null = null;
   let nearD = Infinity;
   for (const o of w.units) {
-    if (o.side !== 'wild' || !isTargetable(o)) continue;
+    if (o.side === 'ally' || !isTargetable(o)) continue;
     const d = dist(u, o);
     if (d < nearD) {
       nearD = d;
@@ -131,6 +137,7 @@ function pickTarget(w: World, u: Unit): Unit | null {
 
 export function allyTick(w: World, u: Unit, dt: number): void {
   if (u.state === 'rest') {
+    if (w.gym) return;
     u.restMs = (u.restMs ?? 0) - dt;
     if (u.restMs <= 0) {
       u.restMs = 0;
@@ -152,6 +159,7 @@ export function allyTick(w: World, u: Unit, dt: number): void {
   // PP·물건 회복
   const sp = getSpecies(w.px, u.speciesId);
   const he = itemEffect(w, u.itemId);
+  tickMoveCooldowns(u, dt);
   regenPp(w.px, sp, u, dt, he?.kind === 'ppRegen' ? he.mult : 1);
   if (he?.kind === 'hpRegen' && u.hp < u.maxHp) {
     u.hp = Math.min(u.maxHp, u.hp + (u.maxHp * he.pctPerSec * dt) / 1000);
@@ -167,7 +175,6 @@ export function allyTick(w: World, u: Unit, dt: number): void {
     return;
   }
 
-  u.attackCooldownMs -= dt;
   u.timerMs = (u.timerMs ?? 0) - dt;
   let target = findUnit(w, u.targetUid) ?? null;
   if (target && !isTargetable(target)) target = null;
@@ -184,7 +191,7 @@ export function allyTick(w: World, u: Unit, dt: number): void {
     return;
   }
   const { move, skill } = choice;
-  const canAct = u.attackCooldownMs <= 0 && !hasStatus(u, 'confuse');
+  const canAct = !u.moveCooldowns?.[move.id] && !hasStatus(u, 'confuse');
   if (move.kind === 'heal' || move.kind === 'buff') {
     if (canAct) castMove(w, u, move, null, true);
     if (!target) idleMove(u, dt);
@@ -258,16 +265,16 @@ export function wildTick(w: World, u: Unit, dt: number): void {
   }
 }
 
-/** 6.4-6 겹침 방지 */
+/** 6.4-6 겹침 방지. 지친 아군은 같은 센터 문으로 들어갈 수 있도록 제외한다. */
 export function separate(w: World): void {
   const us = w.units;
   const min = B.SEPARATION_PX;
   for (let i = 0; i < us.length; i++) {
     const a = us[i];
-    if (!a || a.state === 'capturing' || a.state === 'fleeing' || a.state === 'rest') continue;
+    if (!a || a.state === 'capturing' || a.state === 'fleeing' || isExhausted(a)) continue;
     for (let j = i + 1; j < us.length; j++) {
       const b = us[j];
-      if (!b || b.state === 'capturing' || b.state === 'fleeing' || b.state === 'rest') continue;
+      if (!b || b.state === 'capturing' || b.state === 'fleeing' || isExhausted(b)) continue;
       let dx = b.x - a.x;
       let dy = b.y - a.y;
       let d = Math.hypot(dx, dy);

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { allyTick } from '../src/core/ai';
 import { castMove } from '../src/core/combat';
 import { getMove } from '../src/core/pack';
 import { makeAlly } from '../src/core/state';
 import { addWild, px, stubRng, world } from './helpers';
 
 function allyOf(w: ReturnType<typeof world>, id: string, level = 10) {
-  w.save.owned[id] = { level, stars: 2, dupes: 1, itemId: null };
+  w.save.owned[id] = { level, xp: 0, itemId: null };
   const a = makeAlly(w, 2, id, true);
   w.units.push(a);
   return a;
@@ -47,16 +48,16 @@ describe('combat', () => {
     castMove(w, c, getMove(px, 'moonlight'), null, true);
     expect(a.hp).toBe(50);
   });
-  it('경계 직전 예약 후 정각 시전 → 새 날씨', () => {
+  it('쿨다운이 끝나는 정각에 자동 회복하면 새 날씨 적용', () => {
     const w = world(null, 1, 0);
     const c = allyOf(w, 'k035');
     const a = w.units.find((u) => u.side === 'ally' && u.speciesId === 'k016')!;
     a.maxHp = 100;
     a.hp = 20;
     w.now = 30 * 60_000 - 1; // 흐림
-    c.queuedSkill = true;
+    c.moveCooldowns = { moonlight: { remainingMs: 1, durationMs: 1000 } };
     w.now = 30 * 60_000; // 비
-    castMove(w, c, getMove(px, 'moonlight'), null, true);
+    allyTick(w, c, 1);
     expect(a.hp).toBe(35);
   });
   it('조이기: 최초 1회만 명중 판정', () => {

@@ -35,16 +35,19 @@ describe('boss', () => {
     expect(b.maxHp).toBe(3328);
     b.hp = 1234;
     endBoss(w, false);
+    expect(w.save.owned.k016!.xp).toBe(0);
     expect(w.save.bosses.b1.hpLeft).toBe(1234);
     expect(w.save.bosses.b1.nextTryAt).toBe(w.now + B.BOSS_COOLDOWN_MS);
   });
-  it('b1 성공: 단계 +1, autoSkill, 별 +1, 보상 물건', () => {
+  it('b1 성공: 단계 +1, 보너스 경험치, 보상 물건', () => {
     const w = gate(10);
     startBoss(w);
     endBoss(w, true);
+    endBoss(w, true);
     expect(w.save.stage).toBe(11);
-    expect(w.save.autoSkill).toBe(true);
-    expect(w.save.owned.k025?.stars).toBe(2);
+    expect(w.save.owned.k016!.xp).toBe(B.BATTLE_XP);
+    expect(w.save.owned.k019!.xp).toBe(B.BATTLE_XP);
+    expect(w.save.owned.k025).toMatchObject({ level: 2, xp: 0 });
     expect(w.save.items.hp_regen).toBe(1);
   });
   it('b3 성공: 30 고정', () => {
@@ -54,6 +57,16 @@ describe('boss', () => {
     expect(w.save.stage).toBe(30);
     expect(w.save.bosses.b3.caught).toBe(true);
     expect(w.completed).toBe(false);
+  });
+  it('낮은 레벨의 보스는 출전 경험치와 해당 계열의 포획 보너스에 각각 보정을 적용한다', () => {
+    const w = gate(10);
+    w.save.owned.k016!.level = 20;
+    w.save.owned.k025 = { level: 30, xp: 0, itemId: null };
+    startBoss(w);
+    endBoss(w, true); // Lv.5 피카츄
+    expect(w.save.owned.k016!.xp).toBe(3);
+    expect(w.save.owned.k019!.xp).toBe(10);
+    expect(w.save.owned.k025!.xp).toBe(2);
   });
   it('전원 지침 시 즉시 실패', () => {
     const w = gate(10);
@@ -65,6 +78,8 @@ describe('boss', () => {
   });
   it('창을 닫기 전에 도전한 보스가 쓰러지면 일반 전투와 동일한 보상을 1회 지급', () => {
     const w = gate(10);
+    w.save.ball = 'ultra';
+    w.save.ballStock.ultra = 1;
     startBoss(w);
     w.units.find((u) => u.side === 'boss')!.hp = 0;
     const snap = toSave(w, w.now);
@@ -73,6 +88,8 @@ describe('boss', () => {
     expect(restored.boss).toBeNull();
     expect(restored.save.bosses.b1.caught).toBe(true);
     expect(rep.captured.k025).toBe(1);
+    expect(restored.save.ballStock.ultra).toBe(1);
+    expect(rep.levelUps.k025).toBe(2);
     expect(rep.itemDrops.hp_regen).toBe(1);
     expect(rep.stageTo).toBe(11);
     expect(rep.newSpecies).toContain('k025');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE as B } from '../src/config/balance';
-import { captureTap, resolveCapture } from '../src/core/capture';
+import { captureTap, resolveCapture, startCapture } from '../src/core/capture';
 import { baseChance, pCatch } from '../src/core/formulas';
 import { sp, stubRng, world, capturingWild } from './helpers';
 
@@ -17,6 +17,19 @@ describe('capture', () => {
     const u2 = capturingWild(w, 'k016');
     u2.statuses.push({ kind: 'confuse', remainingMs: 1000 });
     expect(a.capture?.baseChance).toBe(u2.capture?.baseChance);
+  });
+  it('동시 포획에서 마지막 하이퍼볼의 배율은 유지되고 다음 야생에게 기본 볼을 던진다', () => {
+    const w = world();
+    w.save.ball = 'ultra';
+    w.save.ballStock.ultra = 1;
+    const first = capturingWild(w, 'k025');
+    const second = capturingWild(w, 'k025');
+    startCapture(w, first, null);
+    expect(w.save.ballStock.ultra).toBe(0);
+    expect(w.save.ball).toBe('poke');
+    expect(first.capture).toMatchObject({ ball: 'ultra', baseChance: baseChance(sp('k025'), 'ultra', false, 0) });
+    expect(second.capture).toMatchObject({ ball: 'poke', baseChance: baseChance(sp('k025'), 'poke', false, 0) });
+    expect(w.events.filter((event) => event.t === 'captureStart')).toHaveLength(2);
   });
   it('탭 창: 700ms 반영, 1300ms 무시', () => {
     const w = world();
@@ -44,6 +57,8 @@ describe('capture', () => {
   it('recatch는 1회만', () => {
     const w = world();
     w.save.items.recatch = 1;
+    w.save.ball = 'great';
+    w.save.ballStock.great = 2;
     w.save.owned.k016!.itemId = 'recatch';
     const ally = w.units.find((u) => u.side === 'ally' && u.speciesId === 'k016')!;
     ally.itemId = 'recatch';
@@ -54,5 +69,17 @@ describe('capture', () => {
     resolveCapture(w, u);
     expect(calls).toBe(2);
     expect(u.state).toBe('fleeing');
+    expect(w.save.ballStock.great).toBe(1);
+  });
+  it.each([0, 0.99])('포획 판정 재진입 시 출전 경험치와 전투 보상을 한 번만 지급한다 (%s)', (roll) => {
+    const w = world();
+    stubRng(w, [roll, 0.9]);
+    const u = capturingWild(w, 'k010');
+    resolveCapture(w, u);
+    resolveCapture(w, u);
+    expect(w.save.owned.k016!.xp).toBe(B.BATTLE_XP);
+    expect(w.save.owned.k019!.xp).toBe(B.BATTLE_XP);
+    expect(w.save.stats.captures + w.save.stats.fled).toBe(1);
+    expect(w.events.filter((e) => e.t === 'captureEnd')).toHaveLength(1);
   });
 });

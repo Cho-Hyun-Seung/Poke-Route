@@ -1,9 +1,9 @@
 import { BALANCE as B } from '../config/balance';
 import { environmentAt } from './environment';
 import { currentLocation, isIndoors } from './journey';
-import { bossDef, defMult } from './formulas';
+import { bossDef, defMult, moveDurationMs, researchStatMultiplier } from './formulas';
 import { getMove, getSpecies } from './pack';
-import { queuedMove, spendPp } from './moveset';
+import { spendPp } from './moveset';
 import { zoneBonus } from './progression';
 import { startCapture } from './capture';
 import { findUnit, hasStatus, isExhausted, isTargetable, itemEffect, type World } from './state';
@@ -101,7 +101,8 @@ export function computeDamage(w: World, src: Unit, dst: Unit, m: Move): { dmg: n
   const special = isSpecialType(m.type);
   const offense = special ? src.spAtk : src.atk * statFactor(src, 'attack');
   const tsp = getSpecies(w.px, dst.speciesId);
-  const defStat = special ? tsp.base.spDef : tsp.base.def * statFactor(dst, 'defense');
+  const defenseBonus = dst.side === 'ally' ? researchStatMultiplier(w.save, tsp) : 1;
+  const defStat = (special ? tsp.base.spDef : tsp.base.def * statFactor(dst, 'defense')) * defenseBonus;
   const mult = typeMult(m.type, tsp.types);
   let itemMult = 1;
   let zb = 1;
@@ -148,8 +149,6 @@ export function exhaust(w: World, u: Unit): void {
   u.hp = 0;
   u.state = 'retreat';
   u.targetUid = null;
-  u.queuedSkill = false;
-  delete u.queuedMoveId;
   u.bind = null;
   u.burrowMs = 0;
   u.burrowTargetUid = null;
@@ -180,18 +179,16 @@ const scratch: Unit[] = [];
 
 /** 행동 시작(6.5). 쿨다운·PP는 여기서 소모한다. */
 export function castMove(w: World, src: Unit, m: Move, target: Unit | null, isSkill: boolean): void {
-  src.attackCooldownMs = effectiveInterval(src);
   src.actSeq = (src.actSeq ?? 0) + 1;
   if (src.side === 'ally') {
-    const sp = getSpecies(w.px, src.speciesId);
+    const durationMs = moveDurationMs(m, effectiveInterval(src));
+    (src.moveCooldowns ??= {})[m.id] = { remainingMs: durationMs, durationMs };
     if (isSkill) {
-      spendPp(sp, src, m);
+      spendPp(getSpecies(w.px, src.speciesId), src, m);
       src.lastSkillId = m.id;
     }
-    if (queuedMove(sp, src) === m.id) {
-      src.queuedSkill = false;
-      delete src.queuedMoveId;
-    }
+  } else {
+    src.attackCooldownMs = effectiveInterval(src);
   }
   if (target) {
     src.faceX = target.x - src.x;

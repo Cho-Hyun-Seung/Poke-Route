@@ -7,7 +7,7 @@ function run() {
   apply(w, { type: 'travel', locationId: 'route1' }, 0);
   for (let t = 100; t <= 30 * 60_000; t += 100) {
     tick(w, 100, t);
-    if (t % 60_000 === 0) apply(w, { type: 'levelUp', speciesId: 'k016' }, t);
+    if (t % 60_000 === 0) apply(w, { type: 'toggleRepeat' }, t);
   }
   return toSave(w, 30 * 60_000);
 }

@@ -20,6 +20,6 @@ export const LAYOUT = {
     { x: 60, y: 212 },
   ],
   BOSS_SPAWN: { x: 90, y: 120 },
-  PARTY_BAR: { x: 0, y: 224, w: 180, h: 40 },
-  PANEL: { x: 0, y: 264, w: 180, h: 56 },
+  PARTY_BAR: { x: 0, y: 224, w: 180, h: 52 },
+  PANEL: { x: 0, y: 276, w: 180, h: 44 },
 } as const;

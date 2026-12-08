@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { BALANCE } from '../config/balance';
 import { challengeSites, leagueId } from './journey';
 import type { Habitat, Item, Journey, JourneyLocation, Move, Pack, Species, Zone } from './types';
+import { TYPE_NAMES } from './types';
 
-const typeName = z.enum(['normal', 'flying', 'bug', 'poison', 'grass', 'fire', 'water', 'electric', 'rock', 'ground', 'fighting']);
+const typeName = z.enum(TYPE_NAMES);
 const posInt = z.number().int().positive();
 const timeFactors = z
   .object({ morning: posInt, day: posInt, evening: posInt, night: posInt })
@@ -22,6 +24,7 @@ export const speciesSchema = z
     encounterFactors: z.object({ time: timeFactors.optional(), weather: weatherFactors.optional() }).strict().optional(),
     learnLevels: z.tuple([posInt, posInt]).rest(posInt),
     moves: z.tuple([z.string(), z.string()]).rest(z.string()),
+    stoneEvolutions: z.array(z.object({ itemId: z.string(), to: z.string() }).strict()).nonempty().optional(),
     evolution: z.object({ to: z.string(), level: posInt }).strict().optional(),
   })
   .strict()
@@ -40,6 +43,7 @@ export const moveSchema = z
       pp: posInt,
     }),
     power: z.number().nonnegative(),
+    cooldownMs: posInt,
     range: z.number().positive().optional(),
     radius: z.number().positive().optional(),
     maxPp: z.number().int().nonnegative(),
@@ -71,11 +75,18 @@ const journeySchema = z.object({
   locations: z.array(z.object({
     id: z.string().min(1),
     name: z.string().min(1),
+    unlockStage: posInt.max(30),
     kind: z.enum(['town', 'route', 'forest', 'cave', 'landmark', 'sea']),
     slots: z.array(encounterSlot),
+    giftEncounters: z.object({ requires: z.string(), slots: z.array(encounterSlot).min(1) }).strict().optional(),
+    gym: z.object({
+      opponents: z.array(z.object({ speciesId: z.string(), level: posInt.max(BALANCE.MAX_LEVEL) }).strict()).min(1),
+      badge: z.object({ spriteId: posInt }).strict(),
+    }).strict().optional(),
+    gift: z.object({ speciesId: z.string(), level: posInt.max(BALANCE.MAX_LEVEL) }).strict().optional(),
   }).strict()).min(1),
   connections: z.array(z.object({
-    from: z.string(), to: z.string(), requires: z.array(z.string()).optional(), oneWay: z.boolean().optional(),
+    from: z.string(), to: z.string(),
   }).strict()),
   itinerary: z.array(z.string()).min(2),
 }).strict();
@@ -113,6 +124,7 @@ export const zoneSchema = z
   .strict();
 
 const itemEffect = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('evolutionStone') }),
   z.object({ kind: z.literal('hpRegen'), pctPerSec: z.number().positive() }),
   z.object({ kind: z.literal('ppRegen'), mult: z.number().positive() }),
   z.object({ kind: z.literal('recatch') }),
@@ -123,12 +135,18 @@ const itemEffect = z.discriminatedUnion('kind', [
 export const itemSchema = z.object({ id: z.string(), name: z.string(), desc: z.string(), effect: itemEffect }).strict();
 
 function indexExits(journey: Journey) {
-  const exits = new Map<string, { to: string; requires: string[] }[]>(journey.locations.map((l) => [l.id, []]));
-  for (const { from, to, requires = [], oneWay } of journey.connections) {
-    exits.get(from)?.push({ to, requires });
-    if (!oneWay) exits.get(to)?.push({ to: from, requires });
+  const exits = new Map<string, string[]>(journey.locations.map((l) => [l.id, []]));
+  for (const { from, to } of journey.connections) {
+    exits.get(from)?.push(to);
+    exits.get(to)?.push(from);
   }
   return exits;
+}
+
+export function evolutionTargets(s: Species): string[] {
+  const targets = (s.stoneEvolutions ?? []).map((rule) => rule.to);
+  if (s.evolution) targets.push(s.evolution.to);
+  return targets;
 }
 
 export const packSchema = z
@@ -144,20 +162,29 @@ export const packSchema = z
     const sp = new Set(p.species.map((s) => s.id));
     const mv = new Set(p.moves.map((m) => m.id));
     const it = new Set(p.items.map((i) => i.id));
+    const stones = new Set(p.items.filter((item) => item.effect.kind === 'evolutionStone').map((item) => item.id));
+    const paths = new Map(p.species.map((s) => [s.id, evolutionTargets(s)]));
+    const visiting = new Set<string>();
+    const checked = new Set<string>();
+    const visit = (id: string): void => {
+      if (checked.has(id)) return;
+      if (visiting.has(id)) {
+        ctx.addIssue({ code: 'custom', message: `${id}: 진화 순환` });
+        return;
+      }
+      visiting.add(id);
+      for (const to of paths.get(id) ?? []) {
+        if (!sp.has(to)) ctx.addIssue({ code: 'custom', message: `${id}: 없는 진화 대상 ${to}` });
+        else visit(to);
+      }
+      visiting.delete(id);
+      checked.add(id);
+    };
     for (const s of p.species) {
-      if (!s.evolution) continue;
-      if (!sp.has(s.evolution.to)) ctx.addIssue({ code: 'custom', message: `${s.id}: 없는 진화 대상 ${s.evolution.to}` });
-      // 순환 금지
-      const seen = new Set([s.id]);
-      let cur = p.species.find((x) => x.id === s.evolution?.to);
-      while (cur) {
-        if (seen.has(cur.id)) {
-          ctx.addIssue({ code: 'custom', message: `${s.id}: 진화 순환` });
-          break;
-        }
-        seen.add(cur.id);
-        const next = cur.evolution?.to;
-        cur = next ? p.species.find((x) => x.id === next) : undefined;
+      visit(s.id);
+      const itemIds = (s.stoneEvolutions ?? []).map((rule) => rule.itemId);
+      if (new Set(itemIds).size !== itemIds.length || itemIds.some((id) => !stones.has(id))) {
+        ctx.addIssue({ code: 'custom', message: `${s.id}: 진화의 돌 설정 오류` });
       }
     }
     for (const s of p.species)
@@ -183,28 +210,32 @@ export const packSchema = z
       issue('리그 종착지 또는 보스 도전 장소 오류');
     }
     for (const l of locations) {
+      if (l.gym?.opponents.some((o) => !sp.has(o.speciesId))) issue(`${l.id}: 없는 체육관 상대`);
+      if (l.gift && !sp.has(l.gift.speciesId)) issue(`${l.id}: 없는 선물 종 ${l.gift.speciesId}`);
+      if (l.giftEncounters && !locations.some((source) => source.gift?.speciesId === l.giftEncounters!.requires)) issue(`${l.id}: 없는 선물 조건`);
       const slots = new Set<string>();
-      for (const s of l.slots) {
+      for (const s of [...l.slots, ...(l.giftEncounters?.slots ?? [])]) {
         const key = `${s.speciesId}@${s.level}`;
         if (!sp.has(s.speciesId) || slots.has(key)) issue(`${l.id}: 잘못된 슬롯 ${key}`);
         slots.add(key);
       }
     }
     const exits = indexExits(p.journey);
-    for (const {from, to, requires = []} of connections) {
-      if ([from, to, ...requires].some((id) => !ids.has(id))) issue(`${from}–${to}: 없는 지역`);
+    for (const {from, to} of connections) {
+      if (!ids.has(from) || !ids.has(to)) issue(`${from}–${to}: 없는 지역`);
     }
     for (const [id, edges] of exits) {
-      const destinations = new Set(edges.map((edge) => edge.to));
+      const destinations = new Set(edges);
       if (destinations.has(id) || destinations.size !== edges.length) issue(`${id}: 중복 경로`);
     }
-    const visited = new Set([start]);
+    const huntStages = new Set(locations.filter((place) => place.slots.length).map((place) => place.unlockStage));
+    if (locations.find((place) => place.id === start)?.unlockStage !== 1 || locations.some((place) => !huntStages.has(place.unlockStage))) {
+      issue('각 개방 단계에는 포획으로 진행할 사냥터가 필요함');
+    }
     for (let i = 1; i < itinerary.length; i++) {
       const from = itinerary[i - 1]!;
       const to = itinerary[i]!;
-      const edge = exits.get(from)?.find((e) => e.to === to);
-      if (!edge || edge.requires.some((id) => !visited.has(id))) issue(`${from}–${to}: 여정 순서 오류`);
-      visited.add(to);
+      if (!exits.get(from)?.includes(to)) issue(`${from}–${to}: 여정 순서 오류`);
     }
     const covered: number[] = [];
     for (const z2 of p.zones) for (const a of z2.areas) for (let s = a.stages[0]; s <= a.stages[1]; s++) covered.push(s);
@@ -221,20 +252,38 @@ export function parsePack(raw: unknown): Pack {
 export interface PackIndex {
   pack: Pack;
   species: Map<string, Species>;
+  family: Map<string, string[]>;
   moves: Map<string, Move>;
   items: Map<string, Item>;
   zones: Zone[];
   habitats: Habitat[];
   locations: Map<string, JourneyLocation>;
-  exits: Map<string, { to: string; requires: string[] }[]>;
+  exits: Map<string, string[]>;
+  stageHunts: JourneyLocation[];
 }
 
 export function indexPack(pack: Pack): PackIndex {
+  const hunts = new Map<number, JourneyLocation>();
+  for (const place of pack.journey.locations) {
+    if (place.slots.length && !hunts.has(place.unlockStage)) hunts.set(place.unlockStage, place);
+  }
+  const species = new Map(pack.species.map((s) => [s.id, s]));
+  const evolved = new Set(pack.species.flatMap(evolutionTargets));
+  const family = new Map<string, string[]>();
+  for (const root of pack.species.filter((s) => !evolved.has(s.id))) {
+    const members = [root.id];
+    for (const id of members) {
+      family.set(id, members);
+      members.push(...evolutionTargets(species.get(id)!));
+    }
+  }
   return {
+    family,
     pack,
     exits: indexExits(pack.journey),
+    stageHunts: [...hunts.values()].sort((a, b) => b.unlockStage - a.unlockStage),
     locations: new Map(pack.journey.locations.map((l) => [l.id, l])),
-    species: new Map(pack.species.map((s) => [s.id, s])),
+    species,
     moves: new Map(pack.moves.map((m) => [m.id, m])),
     items: new Map(pack.items.map((i) => [i.id, i])),
     zones: pack.zones,

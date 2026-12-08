@@ -1,3 +1,4 @@
+import { BALANCE } from '../config/balance';
 import { habitatOf, zoneOf } from './formulas';
 import type { PackIndex } from './pack';
 import type { World } from './state';
@@ -6,13 +7,16 @@ import type { BossId, CommandResult, JourneyLocation, SaveData } from './types';
 export const challengeSites: Record<BossId, string> = {
   b1: 'viridian_forest', b2: 'mt_moon_b2f', b3: 'victory_road_3f',
 };
-// 두 해안 도시와 체육관은 어느 합법적인 경로로 도착해도 같은 여정 이정표다.
-const easternCoast = new Set(['route12_north', 'route12_south', 'route13', 'route14', 'route15']);
-const branchDestinations = new Set(['fuchsia_city', 'cinnabar_island']);
 export const leagueId = 'indigo_plateau';
 
+export function availableLocation(location: JourneyLocation, save: SaveData): JourneyLocation {
+  const bonus = location.giftEncounters;
+  return bonus && save.dex.includes(bonus.requires)
+    ? { ...location, giftEncounters: undefined, slots: [...location.slots, ...bonus.slots] } : location;
+}
+
 export function currentLocation(w: World): JourneyLocation {
-  return w.px.locations.get(w.save.locationId)!;
+  return availableLocation(w.px.locations.get(w.save.locationId)!, w.save);
 }
 
 export function bossLocation(w: World, bossId = zoneOf(w.px, w.save.stage).bossId): JourneyLocation {
@@ -35,109 +39,62 @@ export function restoreJourney(px: PackIndex, s: SaveData): void {
   }
   s.itineraryIndex = Math.min(itinerary.length - 1, s.itineraryIndex);
   s.visitedLocations = [...new Set([...s.visitedLocations, start, s.locationId].filter((id) => px.locations.has(id)))];
+  // 체육관 배지 필드가 생기기 전의 승리 기록을 복원한다.
+  s.gymBadges ??= s.visitedLocations.filter((id) => px.locations.get(id)?.gym);
 }
 
-function exitsFrom(w: World, id: string) {
-  return w.px.exits.get(id)!.map((edge) => ({
-    location: w.px.locations.get(edge.to)!,
-    missing: edge.requires.filter((required) => !w.save.visitedLocations.includes(required))
-      .map((required) => w.px.locations.get(required)!),
-    requiresBoss: edge.to === leagueId && !w.save.bosses.b3.caught,
-  }));
+/** 현재 단계 포획이 진행되는 지역 묶음의 대표 사냥터. */
+export function stageHunt(px: PackIndex, stage: number): JourneyLocation {
+  return px.stageHunts.find((place) => place.unlockStage <= stage)!;
+}
+
+/** 구버전에서 단계보다 멀리 여행한 경우에도 이전 지역을 다시 잠그지 않는다. */
+function unlockedMapStage(w: World): number {
+  const s = w.save;
+  let highest = Math.max(s.stage, s.maxStage, w.px.locations.get(s.locationId)!.unlockStage);
+  for (const id of s.visitedLocations) highest = Math.max(highest, w.px.locations.get(id)?.unlockStage ?? 1);
+  return highest;
+}
+
+function travelOption(w: World, location: JourneyLocation, unlockedStage: number) {
+  const requiresBoss = location.id === leagueId && !w.save.bosses.b3.caught;
+  const stageLocked = location.unlockStage > unlockedStage;
+  return { location, requiresBoss, stageLocked, reachable: !stageLocked && !requiresBoss };
 }
 
 export function travelOptions(w: World) {
-  return exitsFrom(w, w.save.locationId);
+  const unlocked = unlockedMapStage(w);
+  return w.px.pack.journey.locations.filter((place) => place.id !== w.save.locationId)
+    .map((place) => travelOption(w, place, unlocked));
 }
-
-type Step = { from: string; to: string; requires: string[] };
-
-/** 현재 이용 가능한 출구만 따라가며 각 장소의 최단 경로를 기록한다. */
-function reachableFromHere(w: World, visited: Set<string>) {
-  const start = w.save.locationId;
-  const parents = new Map<string, Step | null>([[start, null]]);
-  const queue = [start];
-  for (let i = 0; i < queue.length; i++) {
-    const from = queue[i]!;
-    for (const edge of w.px.exits.get(from)!) {
-      if (parents.has(edge.to) || (edge.to === leagueId && !w.save.bosses.b3.caught)) continue;
-      if (edge.requires.some((id) => !visited.has(id))) continue;
-      parents.set(edge.to, { from, ...edge });
-      queue.push(edge.to);
-    }
-  }
-  return parents;
-}
-
-function pathTo(parents: Map<string, Step | null>, destination: string) {
-  const path: Step[] = [];
-  for (let step = parents.get(destination); step; step = parents.get(step.from)) path.push(step);
-  return path.reverse();
-}
-
-export function nextHopTo(w: World, destination: string): JourneyLocation | null {
-  const parents = reachableFromHere(w, new Set(w.save.visitedLocations));
-  const first = pathTo(parents, destination)[0];
-  return first ? w.px.locations.get(first.to)! : null;
-}
-
-/** 지름길로 빠뜨린 선행 방문지도 반영해, 지금 걸어갈 수 있는 한 구간만 안내한다. */
-function nextStepIncludingPrerequisites(w: World, destination: string): JourneyLocation | null {
-  let visited = new Set(w.save.visitedLocations);
-  const layers = [];
-  for (;;) {
-    const parents = reachableFromHere(w, visited);
-    layers.push({ visited, parents });
-    if (parents.has(destination)) break;
-    const unlocked = new Set([...visited, ...parents.keys()]);
-    if (unlocked.size === visited.size) return null;
-    visited = unlocked;
-  }
-
-  // 가정한 방문지를 거꾸로 풀어 실제로 먼저 방문할 수 있는 장소를 찾는다.
-  let target = destination;
-  for (let i = layers.length - 1; i > 0; i--) {
-    const previous = layers[i - 1]!;
-    if (previous.parents.has(target)) continue;
-    const path = pathTo(layers[i]!.parents, target);
-    for (const edge of path) {
-      const missing = edge.requires.find((id) => !previous.visited.has(id));
-      if (missing) {
-        target = missing;
-        break;
-      }
-    }
-  }
-  const first = pathTo(layers[0]!.parents, target)[0];
-  return first ? w.px.locations.get(first.to)! : null;
-}
+export type TravelOption = ReturnType<typeof travelOptions>[number];
 
 export function nextJourneyStop(w: World): JourneyLocation | null {
-  const { locationId, visitedLocations, itineraryIndex } = w.save;
-  const next = w.px.pack.journey.itinerary[itineraryIndex + 1];
-  if (!next) return null;
-  if (easternCoast.has(locationId) && visitedLocations.includes('fuji_house') && !visitedLocations.includes('fuchsia_city')) {
-    return nextHopTo(w, 'fuchsia_city');
+  const s = w.save;
+  if (w.completed) return null;
+  if (s.bosses.b3.caught) return w.px.locations.get(leagueId)!;
+  const here = currentLocation(w);
+  if (s.stage % 10 === 0 && s.stageCaptures === BALANCE.STAGE_CAPTURES) {
+    const { bossId } = zoneOf(w.px, s.stage);
+    if (!s.bosses[bossId].caught) {
+      const site = bossLocation(w, bossId);
+      return site.id === here.id ? null : site;
+    }
   }
-  if (locationId === 'route21' && !visitedLocations.includes('cinnabar_island')) return nextHopTo(w, 'cinnabar_island');
-  const target = next === leagueId && !w.save.bosses.b3.caught ? bossLocation(w).id : next;
-  return nextStepIncludingPrerequisites(w, target);
+  const hunt = stageHunt(w.px, s.stage);
+  return here.slots.length && here.unlockStage >= hunt.unlockStage ? null : hunt;
 }
 
 export function travel(w: World, id: string): CommandResult {
   if (w.boss) return { ok: false, reason: 'inBoss' };
-  const option = travelOptions(w).find(({ location }) => location.id === id);
-  if (!option) return { ok: false, reason: 'notAdjacent' };
-  if (option.missing.length || option.requiresBoss) return { ok: false, reason: 'routeLocked' };
+  if (w.gym) return { ok: false, reason: 'inGym' };
   const s = w.save;
+  const destination = w.px.locations.get(id);
+  if (!destination || id === s.locationId) return { ok: false, reason: 'invalidDestination' };
+  if (!travelOption(w, destination, unlockedMapStage(w)).reachable) return { ok: false, reason: 'routeLocked' };
   s.locationId = id;
   if (!s.visitedLocations.includes(id)) s.visitedLocations.push(id);
-  const { itinerary } = w.px.pack.journey;
-  if (itinerary[s.itineraryIndex + 1] === id) {
-    s.itineraryIndex++;
-  } else if (branchDestinations.has(id) || id.endsWith('_gym')) {
-    s.itineraryIndex = Math.max(s.itineraryIndex, itinerary.indexOf(id));
-  }
+  s.itineraryIndex = Math.max(s.itineraryIndex, w.px.pack.journey.itinerary.indexOf(id));
 
   w.units = w.units.filter((u) => u.side === 'ally');
   for (const u of w.units) {
@@ -150,6 +107,12 @@ export function travel(w: World, id: string): CommandResult {
   w.focus = null;
   w.spawnTimers.length = 0;
   w.events.push({ t: 'habitatChange', habitatId: id });
+  const gift = destination.gift;
+  if (gift && !s.dex.includes(gift.speciesId) && !s.owned[gift.speciesId]) {
+    s.owned[gift.speciesId] = { level: gift.level, xp: 0, itemId: null };
+    s.dex.push(gift.speciesId);
+    w.events.push({ t: 'gift', ...gift });
+  }
   if (id === leagueId) {
     s.itineraryIndex = w.px.pack.journey.itinerary.length - 1;
     if (!w.completed) w.events.push({ t: 'complete' });

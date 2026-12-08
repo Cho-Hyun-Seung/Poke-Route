@@ -1,7 +1,7 @@
 import { BALANCE as B } from '../config/balance';
 import { isIndoors } from './journey';
 import type { PackIndex } from './pack';
-import type { JourneyLocation, Species, TimeOfDay, Weather } from './types';
+import type { JourneyLocation, Rarity, Species, TimeOfDay, TypeName, Weather } from './types';
 
 export interface Environment {
   n: number;
@@ -34,26 +34,41 @@ export interface WeightedSlot {
   weight: number;
 }
 
-/** 5.3.1 시간대·날씨를 적용한 서식지 전체 슬롯 가중치. */
+/** 일부 출현 슬롯에만 속해 미끼로 만날 확률이 달라지는 타입. */
+export function lureTypesAt(px: PackIndex, location: JourneyLocation): TypeName[] {
+  const slotCounts = new Map<TypeName, number>();
+  for (const slot of location.slots) {
+    const species = px.species.get(slot.speciesId)!;
+    for (const type of new Set(species.types)) slotCounts.set(type, (slotCounts.get(type) ?? 0) + 1);
+  }
+  return [...slotCounts.keys()].filter((type) => slotCounts.get(type)! < location.slots.length);
+}
+
+/** 지역에 있는 등급끼리 기본 비율을 나누고, 같은 등급 안에서는 지역별 종·레벨 분포를 따른다. */
 export function effectiveSlots(
   px: PackIndex,
   h: JourneyLocation,
   env: Pick<Environment, 'time' | 'weather'>,
+  lureType?: TypeName,
+  rareWeightMultiplier = 1,
 ): WeightedSlot[] {
-  const out: WeightedSlot[] = [];
-  for (const s of h.slots) {
-    const sp = px.species.get(s.speciesId);
-    if (!sp) continue;
-    out.push({
-      speciesId: s.speciesId,
-      level: s.level,
-      weight: s.weight * timeFactor(sp, env.time) * weatherFactor(sp, env.weather, h),
-    });
+  const tierTotals: Record<Rarity, number> = { common: 0, uncommon: 0, rare: 0 };
+  for (const slot of h.slots) {
+    const { rarity } = px.species.get(slot.speciesId)!;
+    tierTotals[rarity] += slot.weight;
   }
-  return out;
+  return h.slots.map(({ speciesId, level, weight }) => {
+    const sp = px.species.get(speciesId)!;
+    const base = B.RARITY_SPAWN_WEIGHT[sp.rarity] * weight / tierTotals[sp.rarity];
+    const time = timeFactor(sp, env.time) / B.ENCOUNTER_FACTOR_DEFAULT;
+    const weather = weatherFactor(sp, env.weather, h) / B.ENCOUNTER_FACTOR_DEFAULT;
+    const lure = lureType && sp.types.includes(lureType) ? B.LURE_WEIGHT_MULT : 1;
+    const rarity = sp.rarity === 'rare' ? rareWeightMultiplier : 1;
+    return { speciesId, level, weight: base * time * weather * lure * rarity };
+  });
 }
 
-/** r ∈ [0, Σw) 정수로 누적합이 처음 r을 초과하는 슬롯. */
+/** r ∈ [0, Σw)에서 누적합이 처음 r을 초과하는 슬롯. */
 export function pickWeighted<T extends { weight: number }>(slots: readonly T[], r: number): T {
   let acc = 0;
   for (const s of slots) {

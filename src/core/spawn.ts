@@ -1,7 +1,7 @@
 import { BALANCE as B } from '../config/balance';
 import { LAYOUT } from '../config/layout';
 import { recordEncounter } from './discovery';
-import { effectiveSlots, environmentAt, pickWeighted, totalWeight } from './environment';
+import { effectiveSlots, environmentAt, lureTypesAt, pickWeighted, totalWeight } from './environment';
 import { currentLocation } from './journey';
 import { makeWild, type World } from './state';
 
@@ -25,16 +25,26 @@ export function spawnTick(w: World, dt: number): void {
 export function spawnOne(w: World): void {
   const h = currentLocation(w);
   const env = environmentAt(w.save.worldStartedAt, w.now);
-  const slots = effectiveSlots(w.px, h, env);
+  const lure = w.save.lure;
+  const applyLure = lure && lureTypesAt(w.px, h).includes(lure.type);
+  const boosts = w.save.encounterBoosts;
+  const rareWeight = (boosts?.rare_incense ?? 0) > w.now ? B.RARE_WEIGHT_MULT : 1;
+  const slots = effectiveSlots(w.px, h, env, applyLure ? lure.type : undefined, rareWeight);
   const total = totalWeight(slots);
   if (total <= 0) return;
-  const slot = pickWeighted(slots, Math.floor(w.rng.next() * total));
+  const slot = pickWeighted(slots, w.rng.next() * total);
   const g = LAYOUT.GRASS[w.rng.int(LAYOUT.GRASS.length)] ?? LAYOUT.GRASS[0];
   const x = g.x + w.rng.next() * g.w;
   const y = g.y + w.rng.next() * g.h;
   const u = makeWild(w, slot.speciesId, slot.level, w.save.stage, x, y);
   u.timerMs = Math.round(w.rng.range(B.WANDER_PAUSE_MS[0], B.WANDER_PAUSE_MS[1]));
+  const shinyChance = (boosts?.shiny_incense ?? 0) > w.now ? B.SHINY_CHANCE_MULT : 1;
+  if (w.rng.int(B.SHINY_ODDS) < shinyChance) u.shiny = true;
   w.units.push(u);
-  w.events.push({ t: 'spawn', uid: u.uid });
+  if (applyLure) {
+    lure.remaining--;
+    if (lure.remaining === 0) delete w.save.lure;
+  }
+  w.events.push({ t: 'spawn', uid: u.uid, ...(u.shiny && { shinySpecies: u.speciesId }) });
   recordEncounter(w, u.speciesId);
 }

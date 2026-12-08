@@ -15,30 +15,17 @@ export function moveUnlock(sp: Species, moveId: string): number {
   return sp.learnLevels[index] ?? Infinity;
 }
 
+export function learnedMoves(sp: Species, level: number, ids: readonly string[] = sp.moves): string[] {
+  return ids.filter((id) => moveUnlock(sp, id) <= level);
+}
+
 export function movePp(sp: Species, u: Unit | undefined, m: Move): number {
   if (m.id === sp.moves[0]) return Infinity;
   if (m.id === sp.moves[1]) return u?.pp ?? m.maxPp;
   return u?.moveEnergy?.[m.id]?.pp ?? m.maxPp;
 }
 
-/** 단축키는 먼저 준비된 특수 기술을 찾아 예약하고, 없으면 허용된 기본기를 쓴다. */
-export function quickMove(sp: Species, owned?: OwnedEntry, u?: Unit, px?: PackIndex): string | undefined {
-  const selected = selectedMoves(sp, owned);
-  const level = u?.level ?? owned?.level ?? 1;
-  return selected.find((id) => id !== sp.moves[0] && level >= moveUnlock(sp, id) && (!px || movePp(sp, u, getMove(px, id)) > 0))
-    ?? (selected.includes(sp.moves[0]) ? sp.moves[0] : selected[0]);
-}
-
-export function queuedMove(sp: Species, u: Unit): string | undefined {
-  return u.queuedSkill ? (u.queuedMoveId ?? sp.moves[1]) : undefined;
-}
-
 export function cancelUnavailable(sp: Species, u: Unit, allowed: string[]): void {
-  const pending = queuedMove(sp, u);
-  if (pending && !allowed.includes(pending)) {
-    u.queuedSkill = false;
-    delete u.queuedMoveId;
-  }
   if (u.bind && !allowed.includes(u.bind.moveId ?? sp.moves[1])) u.bind = null;
   if (u.burrowMs && !allowed.includes(u.burrowMoveId ?? sp.moves[1])) {
     u.burrowMs = 0;
@@ -58,10 +45,23 @@ export function spendPp(sp: Species, u: Unit, m: Move): void {
   }
 }
 
+/** 이미 금지한 기술도 남은 시간은 계속 흐른다. */
+export function tickMoveCooldowns(u: Unit, elapsed: number): void {
+  if (!u.moveCooldowns) return;
+  for (const [id, timer] of Object.entries(u.moveCooldowns)) {
+    timer.remainingMs -= elapsed;
+    if (timer.remainingMs <= 0) delete u.moveCooldowns[id];
+  }
+}
+
+export function ppRechargeInterval(move: Move, multiplier: number): number {
+  return move.ppRegenSec * 1000 * multiplier;
+}
+
 export function regenPp(px: PackIndex, sp: Species, u: Unit, elapsed: number, multiplier: number): void {
   const primary = getMove(px, sp.moves[1]);
   if ((u.pp ?? primary.maxPp) < primary.maxPp) {
-    const interval = primary.ppRegenSec * 1000 * multiplier;
+    const interval = ppRechargeInterval(primary, multiplier);
     const timer = (u.ppTimerMs ?? 0) + elapsed;
     u.pp = Math.min(primary.maxPp, (u.pp ?? 0) + Math.floor(timer / interval));
     u.ppTimerMs = u.pp === primary.maxPp ? 0 : timer % interval;
@@ -73,7 +73,7 @@ export function regenPp(px: PackIndex, sp: Species, u: Unit, elapsed: number, mu
       delete u.moveEnergy[id];
       continue;
     }
-    const interval = move.ppRegenSec * 1000 * multiplier;
+    const interval = ppRechargeInterval(move, multiplier);
     const timer = energy.timerMs + elapsed;
     energy.pp = Math.min(move.maxPp, energy.pp + Math.floor(timer / interval));
     energy.timerMs = timer % interval;

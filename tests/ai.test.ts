@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE as B } from '../src/config/balance';
+import { LAYOUT } from '../src/config/layout';
 import { chooseMove } from '../src/core/ai';
+import { exhaust } from '../src/core/combat';
 import { applyCommand } from '../src/core/commands';
 import { makeAlly } from '../src/core/state';
 import { tick } from '../src/core/world';
@@ -30,17 +32,16 @@ describe('ai', () => {
     for (const a of w.units.filter((u) => u.side === 'ally')) expect(a.targetUid).toBe(far.uid);
     expect(near).toBeTruthy();
   });
-  it('힐러는 autoSkill false여도 회복, 전기자석파는 땅 타입에 자동 사용 안 함', () => {
+  it('힐러는 대상이 없어도 회복, 전기자석파는 땅 타입에 자동 사용 안 함', () => {
     const w = world();
-    w.save.owned.k035 = { level: 10, stars: 1, dupes: 0, itemId: null };
+    w.save.owned.k035 = { level: 10, xp: 0, itemId: null };
     const c = makeAlly(w, 2, 'k035', true);
     w.units.push(c);
     const a = w.units.find((u) => u.speciesId === 'k016')!;
     a.hp = 1;
     expect(chooseMove(w, c, null)?.move.id).toBe('moonlight');
 
-    w.save.autoSkill = true;
-    w.save.owned.k025 = { level: 10, stars: 1, dupes: 0, itemId: null };
+    w.save.owned.k025 = { level: 10, xp: 0, itemId: null };
     const p = makeAlly(w, 1, 'k025', true);
     const diglett = addWild(w, 'k050');
     const pidgey = addWild(w, 'k016');
@@ -59,5 +60,29 @@ describe('ai', () => {
     run(w, 200);
     expect(a.state).not.toBe('rest');
     expect(a.hp).toBe(a.maxHp);
+  });
+  it('지친 아군 둘이 센터 문 양쪽에서 동시에 들어가 회복한 뒤 다시 추격한다', () => {
+    const w = world();
+    const allies = w.units.slice();
+    const door = LAYOUT.TRAINER;
+    for (const [i, ally] of allies.entries()) {
+      ally.x = door.x + (i === 0 ? -1 : 1) * B.SEPARATION_PX;
+      ally.y = door.y;
+      ally.moveSpeed = allies[0]!.moveSpeed;
+      exhaust(w, ally);
+    }
+
+    run(w, 1000);
+    for (const ally of allies) expect(ally.state).toBe('rest');
+
+    run(w, B.REST_MS);
+    const wild = addWild(w, 'k019', 3, 150, 60);
+    run(w, B.TICK_MS);
+    for (const ally of allies) {
+      expect(ally.hp).toBe(ally.maxHp);
+      expect(ally.state).toBe('chase');
+      expect(ally.targetUid).toBe(wild.uid);
+      expect(ally.y).toBeLessThan(ally.prevY);
+    }
   });
 });
