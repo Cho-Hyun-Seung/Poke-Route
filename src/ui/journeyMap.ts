@@ -5,7 +5,8 @@ import type { JourneyLocation } from '../core/types';
 export type MapMode = 'region' | 'local';
 export interface MapPin {
   place: JourneyLocation;
-  state: 'current' | 'open' | 'next' | 'locked' | 'town' | 'site' | 'detail';
+  state: 'current' | 'open' | 'next' | 'locked' | 'town' | 'site';
+  reachable?: boolean;
   description: string;
   activate(): void;
 }
@@ -94,7 +95,7 @@ export class JourneyMap {
     this.mode = mode;
     this.markers = pins.map((pin) => {
       const el = h('button', {
-        type: 'button', class: `map-pin map-${pin.state}`, 'data-place': pin.place.id, 'data-name': pin.place.name,
+        type: 'button', class: `map-pin map-${pin.state}${pin.reachable ? ' map-reachable' : ''}`, 'data-place': pin.place.id, 'data-name': pin.place.name,
         title: pin.description, 'aria-label': pin.description,
         onclick: () => pin.activate(),
       }, h('i', { class: 'pin-symbol', 'aria-hidden': 'true' }),
@@ -105,7 +106,6 @@ export class JourneyMap {
     // A shared tile already has an interactive dot for inspecting all its floors.
     const dots = new Set(pins.filter(isDot).map((pin) => mapPoint(pin.place.id).join(',')));
     this.anchors = this.markers.filter(({ pin }) => !isDot(pin) && !dots.has(mapPoint(pin.place.id).join(',')))
-      .filter(({ pin }) => pin.state !== 'detail')
       .map(({ pin }) => ({
         pin, el: h('button', {
           type: 'button', class: 'map-anchor', 'data-anchor': pin.place.id,

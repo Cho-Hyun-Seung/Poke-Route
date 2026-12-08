@@ -7,6 +7,7 @@ import { environmentAt } from '../core/environment';
 import type { GameEvent, TimeOfDay, Weather } from '../core/types';
 import { $, ago, h, hm, mmss } from './dom';
 import { TIME_COLOR, TIME_LABEL, WEATHER_LABEL } from './labels';
+import { researchReward } from './researchReward';
 
 export class Side {
   private account = h('div', { class: 'account' });
@@ -45,7 +46,7 @@ export class Side {
       h('div', { class: 'card log-card' }, h('h3', {}, '활동 기록'), this.log),
     );
     $('foot').append(
-      h('span', {}, 'Ctrl+S 저장 · 1·2·3 기술 · M 지도 열기 · B 보스 도전 · Esc 닫기'),
+      h('span', {}, 'Ctrl+S 저장 · M 지도 열기 · B 보스 도전 · Esc 닫기'),
     );
   }
 
@@ -102,10 +103,11 @@ export class Side {
     const name = (id: string) => px.species.get(id)?.name ?? id;
     for (const e of events) {
       if (e.t === 'discovery') this.push(`${px.locations.get(e.locationId)!.name}에서 ${name(e.speciesId)} 발견`);
-      else if (e.t === 'captureEnd') this.push(e.success ? h('span', {}, h('b', {}, name(e.speciesId)), ` 포획 +${e.coins}`) : `${name(e.speciesId)}가 볼에서 빠져나갔어요`);
+      else if (e.t === 'captureEnd') this.push(e.success ? h('span', {}, h('b', {}, `${e.shiny ? '이로치 ' : ''}${name(e.speciesId)}`), ` 포획 · ${e.coins} 코인${e.xp ? ` · 재포획 경험치 +${e.xp}` : ''}`) : `${name(e.speciesId)}가 볼에서 빠져나갔어요`);
       else if (e.t === 'habitatChange') this.push(`도착 · ${px.locations.get(e.habitatId)!.name}`);
       else if (e.t === 'stageUp') this.push(h('b', {}, `단계 ${e.stage} 도달`));
-      else if (e.t === 'starUp') this.push(`${name(e.speciesId)} 별 ${e.stars}개`);
+      else if (e.t === 'levelUp') this.push(`${name(e.speciesId)} Lv.${e.level} 달성`);
+      else if (e.t === 'researchComplete') this.push(researchReward(e.result));
       else if (e.t === 'itemDrop') this.push(`물건 획득: ${px.items.get(e.itemId)?.name ?? e.itemId}`);
       else if (e.t === 'bossEnd') this.push(h('b', {}, e.caught ? '보스 포획!' : '보스가 버텼어요'));
     }

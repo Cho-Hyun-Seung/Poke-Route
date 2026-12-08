@@ -7,12 +7,13 @@ import { currentLocation } from '../core/journey';
 import type { GameEvent, Species } from '../core/types';
 import { burst, drawBackground, drawEnvOverlay, popText, ringPulse } from '../render/effects';
 import { CENTER } from '../render/placeholderArt';
-import type { SpriteMeta } from '../render/sprites';
+import { animKey, createAnims, texKey, type Clip, type SpriteMeta } from '../render/sprites';
 import { toRX, toRY, UnitView } from '../render/unitView';
 
 export class FieldScene extends Phaser.Scene {
   private ctl!: Controller;
   private meta: SpriteMeta | null = null;
+  private shinyLoads = new Set<number>();
   private views = new Map<number, UnitView>();
   private bg!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -60,8 +61,8 @@ export class FieldScene extends Phaser.Scene {
       off();
       off2();
     });
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      const r = this.ctl.tapAt(p.x / S, p.y / S + LAYOUT.FIELD.y);
+    this.input.on('pointerdown', async (p: Phaser.Input.Pointer) => {
+      const r = await this.ctl.tap(p.x / S, p.y / S + LAYOUT.FIELD.y);
       this.game.events.emit('fieldTap', r);
     });
     this.input.mouse?.disableContextMenu();
@@ -84,6 +85,18 @@ export class FieldScene extends Phaser.Scene {
     this.game.events.on('zz', zz);
     this.events.once('shutdown', () => this.game.events.off('zz', zz));
     this.game.events.emit('fieldReady');
+  }
+
+  private prepareShiny(dex: number): void {
+    const meta = this.meta;
+    const files = meta?.sheets[dex]?.shiny;
+    if (!meta || !files || this.shinyLoads.has(dex)) return;
+    this.shinyLoads.add(dex);
+    for (const [clip, file] of Object.entries(files)) {
+      this.load.spritesheet(texKey(clip as Clip, dex, true), file, { frameWidth: meta.frameWidth, frameHeight: meta.frameHeight });
+    }
+    this.load.once('complete', () => createAnims(this, meta, dex));
+    this.load.start();
   }
 
   private resetViews(): void {
@@ -110,16 +123,18 @@ export class FieldScene extends Phaser.Scene {
     for (const u of w.units) {
       seen.add(u.uid);
       let v = this.views.get(u.uid);
-      if (v && v.speciesId !== u.speciesId) {
+      const sp = this.species.get(u.speciesId)!;
+      const shiny = !!(u.side === 'ally' ? w.save.owned[u.speciesId]?.shiny : u.shiny);
+      if (shiny) this.prepareShiny(sp.dexNo);
+      const shinySheet = shiny && this.anims.exists(animKey('idle', sp.dexNo, 0, true));
+      if (v && (v.speciesId !== u.speciesId || v.shiny !== shiny || v.shinySheet !== shinySheet)) {
         // 진화: 새 종의 시트로 다시 만든다
         v.destroy();
         this.views.delete(u.uid);
         v = undefined;
       }
       if (!v) {
-        const sp = this.species.get(u.speciesId);
-        if (!sp) continue;
-        v = new UnitView(this, u.uid, u.side, sp, this.meta);
+        v = new UnitView(this, u.uid, u.side, sp, this.meta, shiny, shinySheet);
         this.views.set(u.uid, v);
       }
       v.update(u, this.alpha, now, w.focus?.wildId === u.uid);
@@ -224,12 +239,19 @@ export class FieldScene extends Phaser.Scene {
           const x = v?.c.x ?? 0;
           const y = v?.c.y ?? 0;
           if (e.success) {
+            if (e.xp) popText(this, x, y - 34, `재포획 경험치 +${e.xp}`, '#a9d4ff', 11);
             burst(this, x, y - 6, 0xffe089, 10, 40);
             popText(this, x, y - 18, `+${e.coins.toLocaleString()}`, '#ffd75e', 12);
           } else {
             burst(this, x, y - 6, 0xffffff, 6, 20);
             popText(this, x, y - 18, `도망 +${e.coins.toLocaleString()}`, '#b9b6aa', 10);
           }
+          break;
+        }
+        case 'spawn': {
+          if (!e.shinySpecies) break;
+          const unit = this.ctl.world.units.find((u) => u.uid === e.uid);
+          if (unit) burst(this, toRX(unit.x), toRY(unit.y) - 12, 0xffffff, 12, 30);
           break;
         }
         case 'returned': {

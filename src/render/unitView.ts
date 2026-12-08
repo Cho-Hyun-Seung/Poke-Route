@@ -37,18 +37,20 @@ export class UnitView {
     readonly side: Unit['side'],
     private sp: Species,
     meta: SpriteMeta | null,
+    readonly shiny: boolean,
+    readonly shinySheet: boolean,
   ) {
     this.scale = side === 'boss' ? 2 : 1;
-    this.useSheet = !!meta?.sheets[String(sp.dexNo)] && scene.textures.exists(texKey('idle', sp.dexNo));
+    this.useSheet = !!meta?.sheets[String(sp.dexNo)] && scene.textures.exists(texKey('idle', sp.dexNo, shinySheet));
     const ox = meta ? meta.origin.x / meta.frameWidth : 0.5;
     const oy = meta ? meta.origin.y / meta.frameHeight : 0.65;
     this.shadow = scene.add.ellipse(0, 0, 20 * this.scale, 6 * this.scale, 0x000000, 0.28);
     this.sprite = this.useSheet
-      ? scene.add.sprite(0, 0, texKey('idle', sp.dexNo)).setOrigin(ox, oy)
+      ? scene.add.sprite(0, 0, texKey('idle', sp.dexNo, shinySheet)).setOrigin(ox, oy)
       : scene.add.sprite(0, 0, `${side === 'boss' ? 'boss' : 'sp'}_${sp.id}`).setOrigin(0.5, 0.9);
     this.sprite.setScale(this.scale);
     this.height = this.useSheet ? 34 * this.scale : 28 * this.scale;
-    this.ball = scene.add.image(0, -6, 'ball').setVisible(false);
+    this.ball = scene.add.image(0, -6, 'ball_poke').setVisible(false);
     this.ring = scene.add.circle(0, -6, 10).setStrokeStyle(2, 0xffe089).setVisible(false);
     this.bars = scene.add.graphics();
     this.statusTxt = scene.add
@@ -63,7 +65,7 @@ export class UnitView {
     if (clip === this.clip && row === this.row && this.sprite.anims.isPlaying) return;
     this.clip = clip;
     this.row = row;
-    const k = animKey(clip, this.sp.dexNo, row);
+    const k = animKey(clip, this.sp.dexNo, row, this.shinySheet);
     if (this.scene.anims.exists(k)) this.sprite.play(k, true);
   }
 
@@ -92,10 +94,12 @@ export class UnitView {
       const e = u.capture.elapsedMs + alpha * B.TICK_MS;
       const shrink = Math.min(1, e / 200);
       this.sprite.setAlpha(1 - shrink).setScale(this.scale * (1 - shrink * 0.7));
+      const texture = `ball_${u.capture.ball ?? 'poke'}`;
+      if (this.ball.texture.key !== texture) this.ball.setTexture(texture);
       this.ball.setVisible(e > 120);
       const wob = e > 200 && e < 1400 ? Math.sin(((e - 200) / 1200) * Math.PI * 6) * 0.26 : 0;
       this.ball.setRotation(wob);
-      const inWin = e >= B.TAP_WINDOW_MS[0] && e <= B.TAP_WINDOW_MS[1] && !u.capture.tapBonus;
+      const inWin = !u.shiny && e >= B.TAP_WINDOW_MS[0] && e <= B.TAP_WINDOW_MS[1] && !u.capture.tapBonus;
       this.ring.setVisible(inWin).setRadius(9 + Math.sin(now / 40) * 1.5);
       this.ring.setStrokeStyle(2, u.capture.tapBonus ? 0x6fb6ff : 0xffe089);
       this.shadow.setVisible(true);
@@ -127,6 +131,7 @@ export class UnitView {
     this.sprite.setAlpha(a);
     this.shadow.setAlpha(a);
     if (now < this.flashUntil) this.sprite.setTintFill(0xffffff);
+    else if (this.shiny && !this.shinySheet) this.sprite.setTint(0xffc6ed);
     else this.sprite.clearTint();
 
     // 막대·표식

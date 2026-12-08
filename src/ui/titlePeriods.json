@@ -1,0 +1,22 @@
+[
+  {
+    "id": "dawn", "fromHour": 4,
+    "cast": { "flock": 41, "swimmer": 60, "hover": 49, "burrow": null, "grazer": 29, "forager": 16, "runner": 19, "hopper": 43 }
+  },
+  {
+    "id": "morning", "fromHour": 6,
+    "cast": { "flock": 17, "swimmer": 54, "hover": 12, "burrow": 50, "grazer": 1, "forager": 16, "runner": 32, "hopper": 25 }
+  },
+  {
+    "id": "day", "fromHour": 11,
+    "cast": { "flock": 18, "swimmer": 7, "hover": 15, "burrow": 51, "grazer": 2, "forager": 21, "runner": 27, "hopper": 58 }
+  },
+  {
+    "id": "evening", "fromHour": 17,
+    "cast": { "flock": 22, "swimmer": 54, "hover": 49, "burrow": 50, "grazer": 37, "forager": 21, "runner": 19, "hopper": 133 }
+  },
+  {
+    "id": "night", "fromHour": 20,
+    "cast": { "flock": 42, "swimmer": 61, "hover": 92, "burrow": null, "grazer": 35, "forager": 46, "runner": 52, "hopper": 39 }
+  }
+]

@@ -3,8 +3,8 @@ import type { Species } from '../core/types';
 import { TYPE_COLOR } from '../render/placeholderArt';
 import type { SpriteMeta } from '../render/sprites';
 
-const cache = new Map<number, string>();
-const waiting = new Map<number, Array<(url: string) => void>>();
+const cache = new Map<string, string>();
+const waiting = new Map<string, Array<(url: string) => void>>();
 let meta: SpriteMeta | null = null;
 const W = 48;
 const H = 40;
@@ -16,13 +16,13 @@ export function getSpriteMeta(): SpriteMeta | null {
   return meta;
 }
 
-function fallback(sp: Species): string {
+function fallback(sp: Species, shiny: boolean): string {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
   const g = c.getContext('2d');
   if (g) {
-    g.fillStyle = `#${TYPE_COLOR[sp.types[0]].toString(16).padStart(6, '0')}`;
+    g.fillStyle = shiny ? '#ffc6ed' : `#${TYPE_COLOR[sp.types[0]].toString(16).padStart(6, '0')}`;
     g.beginPath();
     g.arc(W / 2, H / 2, 12, 0, Math.PI * 2);
     g.fill();
@@ -30,49 +30,50 @@ function fallback(sp: Species): string {
   return c.toDataURL();
 }
 
-function build(sp: Species, done: (url: string) => void): void {
-  const file = meta?.sheets[String(sp.dexNo)]?.files.idle;
-  if (!meta || !file) return done(fallback(sp));
+function build(sp: Species, shiny: boolean, done: (url: string) => void): void {
+  const file = meta?.sheets[String(sp.dexNo)]?.[shiny ? 'shiny' : 'files']?.idle;
+  if (!meta || !file) return done(fallback(sp, shiny));
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     const g = c.getContext('2d');
-    if (!g || !meta) return done(fallback(sp));
+    if (!g || !meta) return done(fallback(sp, shiny));
     g.imageSmoothingEnabled = false;
     const ox = meta.origin.x - W / 2;
     const oy = meta.origin.y - H + 2;
     g.drawImage(img, ox, oy, W, H, 0, 0, W, H);
     done(c.toDataURL());
   };
-  img.onerror = () => done(fallback(sp));
+  img.onerror = () => done(fallback(sp, shiny));
   img.src = `/${file}`;
 }
 
 /** 초상화 <img>. 처음엔 비어 있다가 로드되면 채워진다. */
-export function portrait(sp: Species, cls = 'pt'): HTMLImageElement {
+export function portrait(sp: Species, shiny = false): HTMLImageElement {
   const el = document.createElement('img');
-  el.className = `${cls} pix`;
+  el.className = 'pt pix';
   el.alt = '';
   el.width = W;
   el.height = H;
-  const hit = cache.get(sp.dexNo);
+  const key = `${sp.dexNo}:${shiny}`;
+  const hit = cache.get(key);
   if (hit) {
     el.src = hit;
     return el;
   }
-  const list = waiting.get(sp.dexNo);
+  const list = waiting.get(key);
   const set = (url: string) => {
     el.src = url;
   };
   if (list) list.push(set);
   else {
-    waiting.set(sp.dexNo, [set]);
-    build(sp, (url) => {
-      cache.set(sp.dexNo, url);
-      for (const f of waiting.get(sp.dexNo) ?? []) f(url);
-      waiting.delete(sp.dexNo);
+    waiting.set(key, [set]);
+    build(sp, shiny, (url) => {
+      cache.set(key, url);
+      for (const f of waiting.get(key) ?? []) f(url);
+      waiting.delete(key);
     });
   }
   return el;

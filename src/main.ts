@@ -3,9 +3,12 @@ import { Controller } from './app/controller';
 import type { Session, SaveOutcome } from './app/session';
 import { LAYOUT, RENDER_SCALE } from './config/layout';
 import { BALANCE } from './config/balance';
+import { moveUnlock } from './core/moveset';
+import { getMove, getSpecies } from './core/pack';
 import { bossLocation, currentLocation } from './core/journey';
 import type { GameEvent, OfflineReport, Pack } from './core/types';
 import type { User } from './net/auth';
+import type { StoredSave } from './net/saveStore';
 import type { SpriteMeta } from './render/sprites';
 import { BootScene } from './scenes/BootScene';
 import { FieldScene } from './scenes/FieldScene';
@@ -15,6 +18,7 @@ import { REASON } from './ui/labels';
 import { closeModal, isModalOpen } from './ui/modal';
 import {
   bossResultModal,
+  chooseAccountStart,
   chooseSaveModal,
   completeModal,
   confirmDiscard,
@@ -29,6 +33,8 @@ import { PartyBar } from './ui/partyBar';
 import { setPortraitMeta } from './ui/portraits';
 import { Side } from './ui/side';
 import { toast } from './ui/toast';
+import { offlineResearchReward, researchReward } from './ui/researchReward';
+import { confirmGym, gymResult } from './ui/gym';
 import { showTravel } from './ui/travel';
 
 const SEEN_KEY = 'wildroute_seen';
@@ -94,7 +100,54 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
   $('stage').hidden = false;
   let bootReport: OfflineReport | null = null;
   let bootStart = 0;
-  if (stored) {
+  async function duringTitle<T>(choose: () => Promise<T>): Promise<T> {
+    const title = document.getElementById('boot');
+    if (!title) return choose();
+    const previous = title.style.visibility, inert = $('stage').inert;
+    title.style.visibility = 'hidden';
+    $('stage').inert = false;
+    try { return await choose(); }
+    finally { title.style.visibility = previous; $('stage').inert = inert; }
+  }
+  async function chooseExisting(cloud: StoredSave, guest?: ReturnType<Controller['snapshot']>) {
+    const useCloud = await duringTitle(() => new Promise<boolean>((resolve) => {
+      chooseSaveModal(ctl, cloud, () => resolve(true), () => resolve(false), guest);
+    }));
+    if (useCloud) return session.useStored(ctl, cloud);
+    await session.keepGuest(ctl);
+    return null;
+  }
+  async function startWithGuest(guestSave: () => ReturnType<Controller['snapshot']>): Promise<OfflineReport | null> {
+    let blockImport: 'used' | 'invalid' | undefined = session.canImportGuest ? undefined : 'used';
+    for (;;) {
+      const choice = await duringTitle(() => chooseAccountStart(blockImport));
+      if (choice === 'guest') {
+        await session.keepGuest(ctl);
+        return null;
+      }
+      const result = await session.startAccount(ctl, choice === 'import' ? guestSave() : await chooseStarter());
+      if (result.ok) return result.state.report ?? null;
+      if (choice === 'import' && (result.reason === 'import_unavailable' || result.reason === 'invalid')) {
+        blockImport = result.reason === 'invalid' ? 'invalid' : 'used';
+        continue;
+      }
+      if (result.reason === 'conflict') return chooseExisting(result.current, guestSave());
+      throw new Error('계정 모험을 시작하지 못했어요');
+    }
+  }
+  if (session.user && stored?.gameId) {
+    bootStart = stored.save.lastSeen;
+    msg.textContent = '계정에서 방치 진행을 확인하는 중…';
+    bootReport = await session.useStored(ctl, stored);
+  } else if (session.user && stored) {
+    bootStart = stored.save.lastSeen;
+    bootReport = await startWithGuest(() => stored.save);
+    if (!session.user) bootReport = await ctl.replaceWorld(stored.save);
+  } else if (session.user && starter) {
+    const result = await session.startAccount(ctl, starter);
+    if (!result.ok && result.reason === 'conflict') bootReport = await chooseExisting(result.current);
+    else if (!result.ok) throw new Error('계정 모험을 시작하지 못했어요');
+  } else if (stored) {
     bootStart = stored.save.lastSeen;
     msg.textContent = '방치 중 진행을 계산하는 중…';
     bootReport = await ctl.replaceWorld(stored.save);
@@ -102,12 +155,21 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
 
   // ---------- UI ----------
   let switchingAdventure = false;
+  let choosingAccountSave = false;
+  let showingConflict = false;
+  const canSave = () => !switchingAdventure && !choosingAccountSave && !showingConflict;
   const changeAdventure = async (change: () => Promise<void>): Promise<void> => {
-    if (switchingAdventure || session.saving || ctl.catchingUp) return;
+    if (!canSave() || ctl.catchingUp) return;
     switchingAdventure = true;
     $('stage').inert = true;
     game?.scene.pause('field');
+    const store = session.store;
     try {
+      await session.waitForSave();
+      if (session.store !== store) {
+        toast('저장 중에 로그인이 만료됐어요. 계정을 다시 확인해 주세요.', 'err');
+        return;
+      }
       await change();
     } catch {
       toast('진행을 전환할 수 없어요. 다시 시도해 주세요.', 'err');
@@ -119,14 +181,17 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
       else onVisible();
     }
   };
-  const doSave = async (): Promise<void> => {
-    if (switchingAdventure) return;
-    const r: SaveOutcome = await session.save(ctl);
+  let lastAutoError: string | null = null;
+  const showSaveResult = (r: SaveOutcome, automatic = false): void => {
+    if (switchingAdventure || choosingAccountSave) return;
     if (r.ok) {
+      lastAutoError = null;
       hud.flashSaved();
-      toast(session.store.kind === 'cloud' ? '계정에 저장했어요' : '이 기기에 저장했어요');
+      if (!automatic) toast(session.store.kind === 'cloud' ? '계정에 저장했어요' : '이 기기에 저장했어요');
       return;
     }
+    if (automatic && lastAutoError === r.reason) return;
+    lastAutoError = automatic ? r.reason : null;
     switch (r.reason) {
       case 'boss':
         toast('보스전 중에는 저장할 수 없어요', 'err');
@@ -136,6 +201,9 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
       case 'network':
         toast('저장하지 못했어요. 연결을 확인해 주세요', 'err');
         break;
+      case 'rate_limited':
+        toast(`저장 요청이 많아요. ${Math.ceil(r.retryAfterMs / 1000)}초 후 다시 저장할 수 있어요.`, 'err');
+        break;
       case 'auth':
         toast('로그인이 만료됐어요. 다시 로그인해 주세요', 'err');
         loginModal(onLogin);
@@ -143,23 +211,31 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
       case 'quota':
         toast('이 기기에 저장할 공간이 부족해요', 'err');
         break;
+      case 'account_save_changed': {
+        const message = r.cause === 'world_mismatch'
+          ? '계정에 다른 모험이 저장되어 자동 저장을 멈췄어요.'
+          : '계정 기록이 초기화되어 자동 저장을 멈췄어요.';
+        toast(`${message} 게임을 다시 열어 계정 기록을 확인해 주세요.`, 'err');
+        break;
+      }
       case 'conflict':
+        if (isModalOpen()) {
+          toast('다른 저장 기록이 있어요. 저장 버튼을 눌러 이어갈 진행을 선택하세요.', 'err');
+          break;
+        }
+        showingConflict = true;
         conflictModal(
           ctl,
           r.current,
           () => {
-            void session.overwrite(ctl, r.current).then((o) => {
-              if (o.ok) {
-                hud.flashSaved();
-                toast('이 기기 진행으로 덮어썼어요');
-              } else toast('저장하지 못했어요', 'err');
-            });
+            void session.overwrite(ctl, r.current).then((result) => showSaveResult(result));
           },
           () => {
             const start = r.current.save.lastSeen;
-            void session.useStored(ctl, r.current).then((rep) => afterWorldReplaced(rep, start));
+            void changeAdventure(async () => afterWorldReplaced(await session.useStored(ctl, r.current), start));
           },
           session.store.kind,
+          () => { showingConflict = false; },
         );
         break;
       default:
@@ -167,24 +243,30 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     }
   };
 
-  const onLogin = (u: User): void => {
-    void session
-      .afterLogin(u)
-      .then(({ cloud }) => {
-        toast(`${u.displayName}님, 반가워요`);
-        if (cloud) {
-          chooseSaveModal(
-            ctl,
-            cloud,
-            () => {
-              const start = cloud.save.lastSeen;
-              void session.useStored(ctl, cloud).then((rep) => afterWorldReplaced(rep, start));
-            },
-            () => toast('저장 버튼을 누르면 이 진행이 계정에 저장돼요'),
-          );
-        } else toast('저장 버튼을 누르면 계정에 보관돼요');
-      })
-      .catch(() => toast('계정 저장을 불러오지 못했어요', 'err'));
+  const doSave = async (): Promise<void> => {
+    if (canSave()) showSaveResult(await session.save(ctl));
+  };
+
+  const onLogin = async (u: User): Promise<void> => {
+    if (choosingAccountSave || switchingAdventure) return;
+    choosingAccountSave = true;
+    try {
+      const { cloud } = await session.afterLogin(u);
+      if (cloud) {
+        afterWorldReplaced(await chooseExisting(cloud), cloud.save.lastSeen);
+      } else {
+        const start = ctl.world.save.lastSeen;
+        const report = await startWithGuest(() => ctl.snapshot());
+        afterWorldReplaced(report, start);
+      }
+      lastAutoError = null;
+      toast(session.user ? `${u.displayName}님, 이제 계정에 저장해요.` : '이 기기에서 게스트로 계속해요.');
+    } catch {
+      if (session.user) await session.keepGuest(ctl).catch(() => undefined);
+      toast('계정 저장을 불러오지 못했어요', 'err');
+    } finally {
+      choosingAccountSave = false;
+    }
   };
 
   const onLogout = (): void => {
@@ -198,8 +280,12 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     else go();
   };
 
-  const onBoss = (): void => {
-    const r = ctl.command({ type: 'challengeBoss' });
+  const onBoss = async (): Promise<void> => {
+    if (currentLocation(ctl.world).gym) {
+      confirmGym(ctl, () => panel.select('party'), () => { panel.setExpanded(false); hud.render(); });
+      return;
+    }
+    const r = await ctl.execute({ type: 'challengeBoss' });
     if (!r.ok) toast(REASON[r.reason] ?? '지금은 도전할 수 없어요', 'err');
     else panel.setExpanded(false);
   };
@@ -213,11 +299,17 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
         onSave: () => void doSave(),
         onLogin,
         onLogout,
-        onReset: () => void changeAdventure(async () => {
-          await session.resetSave(ctl, await chooseStarter());
-          afterWorldReplaced(null, 0);
-          toast('첫 파트너와 새로 시작했어요');
-        }),
+        onReset: async () => {
+          let outcome: SaveOutcome | undefined;
+          await changeAdventure(async () => {
+            outcome = await session.resetSave(ctl, await chooseStarter());
+            if (outcome.ok) {
+              afterWorldReplaced(null, 0);
+              toast('첫 파트너와 새로 시작했어요');
+            }
+          });
+          if (outcome && !outcome.ok) showSaveResult(outcome);
+        },
       }),
     onBoss,
   });
@@ -227,6 +319,17 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
 
   function afterWorldReplaced(rep: OfflineReport | null, start: number): void {
     panel.render(true);
+    if (rep?.shinyCaptures && (rep.awayMs < BALANCE.CATCHUP_LIMIT_MS || rep.gymResult)) {
+      const caught = Object.entries(rep.shinyCaptures).map(([id, n]) => `${ctl.world.px.species.get(id)?.name ?? id} ×${n}`);
+      toast(`자리 비운 동안 이로치 포획 · ${caught.join(', ')}`);
+    }
+    if (rep?.researchResults?.length && ctl.world.save.research && (rep.awayMs < BALANCE.CATCHUP_LIMIT_MS || rep.gymResult)) {
+      toast(offlineResearchReward(rep.researchResults, ctl.world.save.research));
+    }
+    if (rep?.gymResult) {
+      gymResult(ctl, rep.gymResult, () => panel.openBadgeCase());
+      return;
+    }
     if (rep && rep.awayMs >= BALANCE.CATCHUP_LIMIT_MS) {
       game?.events.emit('zz');
       setTimeout(() => offlineModal(ctl, rep, start || ctl.world.save.lastSeen - rep.awayMs, () => panel.select('party')), 900);
@@ -240,22 +343,41 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     let bossItem = false;
     for (const e of events) {
       switch (e.t) {
-        case 'captureEnd':
-          if (e.success && e.isNew) toast(`${nameOf(e.speciesId)} 첫 포획!`);
+        case 'spawn':
+          if (e.shinySpecies) toast(`이로치 ${nameOf(e.shinySpecies)} 등장! 쓰러뜨리면 반드시 잡을 수 있어요.`);
           break;
-        case 'starUp':
-          toast(`${nameOf(e.speciesId)} 별 ${e.stars}개! 레벨 상한 ${e.stars * 10}`);
+        case 'captureEnd':
+          if (e.shiny && e.success) toast(`이로치 ${nameOf(e.speciesId)} 포획! · ${nameOf(e.companion ?? e.speciesId)} 상세에서 색상 선택`);
+          else if (e.success && e.isNew) toast(`${nameOf(e.speciesId)} 첫 포획!`);
+          break;
+        case 'levelUp': {
+          const px = ctl.world.px;
+          const sp = getSpecies(px, e.speciesId);
+          const learned = sp.moves.filter((id) => moveUnlock(sp, id) === e.level).map((id) => getMove(px, id).name);
+          toast(`${sp.name} Lv.${e.level} 달성!${learned.length ? ` · ${learned.join(', ')} 습득` : ''}`);
+          break;
+        }
+        case 'gift': {
+          const places = [...ctl.world.px.locations.values()].filter((p) => p.giftEncounters?.requires === e.speciesId);
+          toast(`Lv.${e.level} ${nameOf(e.speciesId)} 선물을 받았어요!${places.length ? ` 이제 ${places.map((p) => p.name).join(', ')}에서도 만날 수 있어요.` : ''}`);
+          break;
+        }
+        case 'researchComplete':
+          toast(researchReward(e.result));
           break;
         case 'itemDrop':
           if (!bossItem) toast(`물건 획득: ${ctl.world.px.items.get(e.itemId)?.name ?? e.itemId}`);
           break;
         case 'stageUp':
           toast(`단계 ${e.stage} 도달`);
-          if (!seen('idleHint')) setTimeout(() => toast('닫기 전에 저장하면 최대 24시간 동안 같은 속도로 사냥해요.'), 2200);
+          if (!seen('idleHint')) setTimeout(() => toast('마지막 저장부터 최대 24시간 동안 같은 속도로 사냥해요.'), 2200);
           break;
         case 'habitatChange':
           hud.render();
           if (!isModalOpen()) toast(`도착 · ${currentLocation(ctl.world).name}`);
+          break;
+        case 'gymEnd':
+          gymResult(ctl, e, () => panel.openBadgeCase());
           break;
         case 'bossStart':
           bossItem = false;
@@ -335,6 +457,9 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
 
   if (boot.corrupt) toast(stored ? '복구한 저장 기록으로 이어갑니다' : '저장을 불러오지 못해 새로 시작했어요', 'err');
   if (boot.cloudFailed) toast('서버에 연결할 수 없어 이 기기 저장으로 시작했어요', 'err');
+  session.onPlayIssue = (issue) => showSaveResult(issue);
+  session.onRecoveredReport = (report) => afterWorldReplaced(report, ctl.world.save.lastSeen - report.awayMs);
+  if (session.lastPlayIssue) showSaveResult(session.lastPlayIssue);
   afterWorldReplaced(bootReport, bootStart);
 
   // ---------- 주기 렌더 ----------
@@ -349,6 +474,8 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
   });
   setInterval(renderFast, 100);
   setInterval(() => panel.render(), 400);
+  const stopAutoSave = session.startAutoSave(ctl, () => !document.hidden && canSave(), (result) => showSaveResult(result, true));
+  game?.events.once(Phaser.Core.Events.DESTROY, stopAutoSave);
   renderFast();
   panel.render(true);
   $('hud').querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
@@ -370,7 +497,7 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     if (target && /^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      void doSave();
+      if (!e.repeat) void doSave();
       return;
     }
     if (isModalOpen()) {
@@ -378,9 +505,8 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
       return;
     }
     if (e.key === 'Escape') panel.setExpanded(false);
-    else if (e.key === '1' || e.key === '2' || e.key === '3') party.use((Number(e.key) - 1) as 0 | 1 | 2);
     else if (e.key.toLowerCase() === 'b') onBoss();
-    else if (e.key.toLowerCase() === 'm' && !ctl.isBoss) onTravel();
+    else if (e.key.toLowerCase() === 'm' && !ctl.isBoss && !ctl.world.gym) onTravel();
   });
 
 }

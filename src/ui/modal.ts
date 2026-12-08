@@ -32,7 +32,7 @@ export function showModal(build: (close: () => void) => HTMLElement, opts: Modal
     scrim.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && opts.dismissable !== false) close();
       if (e.key === 'Tab') {
-        const f = [...box.querySelectorAll<HTMLElement>('button:not(:disabled), [href], select:not(:disabled), input:not(:disabled)')]
+        const f = [...box.querySelectorAll<HTMLElement>('button:not(:disabled), [href], select:not(:disabled), input:not(:disabled), [tabindex]:not(:disabled)')]
           .filter((node) => node.tabIndex >= 0 && node.getClientRects().length > 0);
         const first = f[0];
         const last = f[f.length - 1];

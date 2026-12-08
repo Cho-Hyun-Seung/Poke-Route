@@ -1,10 +1,10 @@
 import grassPortrait from '../../assets/pokemon/gen-1/1.png';
 import firePortrait from '../../assets/pokemon/gen-1/4.png';
 import waterPortrait from '../../assets/pokemon/gen-1/7.png';
-import { STARTER_IDS, type StarterId } from '../core/starters';
+import { STARTER_IDS, TRAINER_NAME_MAX_LENGTH, type StarterId, type StarterSelection } from '../core/starters';
 import type { Pack } from '../core/types';
 import { h } from './dom';
-import { typeNames } from './labels';
+import { typeIcons } from './typeIcons';
 import './oakIntro.css';
 
 const illustrations = {
@@ -17,7 +17,7 @@ function action(text: string, click: () => void, secondary = false): HTMLButtonE
   return h('button', { type: 'button', class: secondary ? 'oak-back' : 'oak-next', onclick: click }, text);
 }
 
-export function chooseOakStarter(pack: Pack): Promise<StarterId> {
+export function chooseOakStarter(pack: Pack): Promise<StarterSelection> {
   const choices = STARTER_IDS.map((id) => {
     const species = pack.species.find((entry) => entry.id === id);
     if (!species) throw new Error(`시작 포켓몬 데이터 누락 (${id})`);
@@ -36,7 +36,9 @@ export function chooseOakStarter(pack: Pack): Promise<StarterId> {
   const dialog = h('dialog', { id: 'oak-intro', 'aria-labelledby': 'oak-location', 'aria-describedby': 'oak-speech' },
     h('div', { class: 'oak-scene' },
       h('div', { class: 'oak-interior', 'aria-hidden': 'true' },
-        h('img', { class: 'oak-lab', src: '/oak/lab.png', alt: '' }), ...balls,
+        h('img', { class: 'oak-lab', src: '/oak/lab.png', alt: '' }),
+        h('img', { class: 'oak-professor', src: '/oak/professor-standing.png', alt: '' }),
+        ...balls,
       ),
       h('h2', { id: 'oak-location' }, lab),
     ),
@@ -58,11 +60,12 @@ export function chooseOakStarter(pack: Pack): Promise<StarterId> {
   });
 
   return new Promise((resolve) => {
+    let trainerName = '';
     function display(
       phase: 'intro' | 'choose' | 'confirm' | 'received',
       line: string,
       controls: HTMLElement,
-      focus: HTMLButtonElement,
+      focus: HTMLButtonElement | HTMLInputElement,
     ): void {
       dialog.dataset.phase = phase;
       speech.textContent = line;
@@ -73,23 +76,26 @@ export function chooseOakStarter(pack: Pack): Promise<StarterId> {
     function choose(previous?: Choice): void {
       const row = h('div', { class: 'oak-choices', role: 'group', 'aria-label': '첫 파트너 후보' });
       const buttons = choices.map((choice) => {
+        const icons = typeIcons(choice.species.types);
+        icons.id = `oak-type-${choice.id}`;
         const button = h('button', {
           class: 'oak-choice',
           type: 'button',
           'data-starter': choice.id,
           'aria-label': `${choice.species.name} 선택`,
-          'aria-describedby': `oak-type-${choice.id}`,
+          'aria-describedby': icons.id,
           onclick: () => confirm(choice),
         },
         h('span', { class: 'oak-sprite-bed' }, h('img', { src: choice.image, alt: '' })),
         h('strong', {}, choice.species.name),
-        h('span', { class: 'oak-type', id: `oak-type-${choice.id}` }, `${typeNames(choice.species)} 타입`),
+        icons,
         );
         row.append(button);
         return button;
       });
       const index = previous ? choices.indexOf(previous) : 0;
-      display('choose', '자, 인사해 보렴. 어느 아이와 첫 여행을 떠나고 싶니?', row, buttons[index]!);
+      const greeting = previous ? '다시 한번 살펴보렴.' : `반갑구나, ${trainerName}! 자, 친구들과 인사해 보렴.`;
+      display('choose', `${greeting} 어느 아이와 첫 여행을 떠나고 싶니?`, row, buttons[index]!);
     }
 
     function partner(choice: Choice, received: boolean): HTMLElement {
@@ -97,7 +103,7 @@ export function chooseOakStarter(pack: Pack): Promise<StarterId> {
         h('span', { class: 'oak-sprite-bed' }, h('img', { src: choice.image, alt: '' })),
         h('div', {},
           h('strong', {}, received ? `첫 파트너 · ${choice.species.name}` : choice.species.name),
-          h('span', { class: 'oak-type' }, `${typeNames(choice.species)} 타입`),
+          typeIcons(choice.species.types),
         ),
       );
     }
@@ -115,16 +121,31 @@ export function chooseOakStarter(pack: Pack): Promise<StarterId> {
         if (!dialog.open) return;
         dialog.close();
         dialog.remove();
-        resolve(choice.id);
+        resolve({ starterId: choice.id, trainerName });
       });
       display('received', `자, 이 몬스터볼은 네 것이란다. 지도를 펼쳐 ${route} 쪽으로 가 보렴. 풀숲에선 둘이 함께 걷는 거야!`,
         h('div', {}, partner(choice, true), h('div', { class: 'oak-actions' }, finish)), finish);
     }
 
-    const begin = action('포켓몬 살펴보기', () => choose());
+    const name = h('input', {
+      type: 'text', id: 'oak-trainer-name', name: 'trainerName', required: true,
+      maxlength: TRAINER_NAME_MAX_LENGTH, placeholder: `최대 ${TRAINER_NAME_MAX_LENGTH}자`,
+      autocomplete: 'nickname', enterkeyhint: 'done', spellcheck: 'false',
+    });
+    name.addEventListener('input', () => name.setCustomValidity(
+      name.value && !name.value.trim() ? '이름을 입력해 주세요.' : '',
+    ));
+    const form = h('form', { class: 'oak-name-form' },
+      h('label', { for: name.id }, '트레이너 이름'),
+      name, h('button', { type: 'submit', class: 'oak-next' }, '포켓몬 살펴보기'),
+    );
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      trainerName = name.value.trim();
+      if (trainerName) choose();
+    });
     document.body.append(dialog);
     dialog.showModal();
-    display('intro', '기다리고 있었단다! 탁자 위의 몬스터볼이 보이니? 안에는 너처럼 첫 여행을 기다리는 친구들이 있단다.',
-      h('div', { class: 'oak-actions' }, begin), begin);
+    display('intro', '기다리고 있었단다! 첫 파트너를 만나기 전에, 네 이름부터 알려 주겠니?', form, name);
   });
 }

@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Controller } from '../src/app/controller';
 import { Session } from '../src/app/session';
+import { BALANCE } from '../src/config/balance';
 import { parseSaveJson } from '../src/core/save';
 import { newSave } from '../src/core/state';
 import { applyOffline, createWorld, toSave } from '../src/core/world';
-import { LOCAL_KEY, localStore, type StoredSave } from '../src/net/saveStore';
+import { LOCAL_KEY, localStore, type PutResult, type StoredSave } from '../src/net/saveStore';
 import { addWild, capturingWild, kanto, legacySave } from './helpers';
 
 afterEach(() => {
@@ -19,6 +20,140 @@ function storedCopy(ctl: Controller, time: number) {
 }
 
 describe('장치 저장과 복귀', () => {
+  it.each(['local', 'cloud'] as const)('%s 저장소에 30초마다 현재 진행을 기록하고 보류된 주기는 건너뛴다', async (kind) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1000);
+    const ctl = new Controller(kanto, null, 1);
+    const session = new Session();
+    const put = vi.fn<typeof localStore.put>(async (save, base) => ({
+      ok: true, revision: (base ?? 0) + 1, savedAt: save.lastSeen,
+    }));
+    session.store = { ...localStore, kind, put };
+    const ready = vi.fn(() => true);
+    const stop = session.startAutoSave(ctl, ready, vi.fn());
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(put).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(put).toHaveBeenLastCalledWith(expect.objectContaining({ lastSeen: 31_000 }), null);
+
+    ready.mockReturnValue(false);
+    await vi.advanceTimersByTimeAsync(30_000);
+    ready.mockReturnValue(true);
+    const boss = vi.spyOn(ctl, 'isBoss', 'get').mockReturnValue(true);
+    await vi.advanceTimersByTimeAsync(30_000);
+    boss.mockRestore();
+    expect(put).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(put).toHaveBeenLastCalledWith(expect.objectContaining({ lastSeen: 121_000 }), 1);
+    stop();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(put).toHaveBeenCalledTimes(2);
+  });
+
+  it('진행 중인 저장과 겹치는 요청을 보내지 않고 429 대기 시간을 자동·수동 저장에 함께 적용한다', async () => {
+    vi.useFakeTimers();
+    const ctl = new Controller(kanto, null, 1);
+    const session = new Session();
+    session.user = { id: 'user', displayName: '테스터', email: null, avatarUrl: null };
+    let finish!: (result: PutResult) => void;
+    const put = vi.fn<typeof localStore.put>()
+      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
+      .mockResolvedValue({ ok: true, revision: 1, savedAt: Date.now() });
+    session.store = { ...localStore, kind: 'cloud', put };
+    const report = vi.fn();
+    const stop = session.startAutoSave(ctl, () => true, report);
+    const manual = session.save(ctl);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(put).toHaveBeenCalledTimes(1);
+    finish({ ok: false, reason: 'rate_limited', retryAfterMs: 40_000 });
+    await manual;
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(await session.save(ctl)).toMatchObject({ ok: false, reason: 'rate_limited', retryAfterMs: 10_000 });
+    expect(put).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(put).toHaveBeenCalledTimes(2);
+    expect(report).toHaveBeenLastCalledWith({ ok: true });
+    stop();
+  });
+
+  it('자동 저장 충돌은 한 번 알리고 명시적으로 해결한 뒤 새 revision에서 재개한다', async () => {
+    vi.useFakeTimers();
+    const ctl = new Controller(kanto, null, 1);
+    const session = new Session();
+    const current = { save: ctl.snapshot(), revision: 7, savedAt: Date.now() };
+    const put = vi.fn<typeof localStore.put>()
+      .mockResolvedValueOnce({ ok: false, reason: 'conflict', current })
+      .mockImplementation(async (save, base) => ({ ok: true, revision: (base ?? 0) + 1, savedAt: save.lastSeen }));
+    session.store = { ...localStore, put };
+    const report = vi.fn();
+    const stop = session.startAutoSave(ctl, () => true, report);
+    await vi.advanceTimersByTimeAsync(90_000);
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(report).toHaveBeenCalledWith({ ok: false, reason: 'conflict', current });
+    expect(await session.overwrite(ctl, current)).toEqual({ ok: true });
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(put.mock.calls.map(([, base]) => base)).toEqual([null, 7, 8]);
+    stop();
+  });
+
+  it('계정 자동 저장에서 401을 받으면 게스트 기록에 자동으로 쓰지 않는다', async () => {
+    vi.useFakeTimers();
+    const ctl = new Controller(kanto, null, 1);
+    const session = new Session();
+    session.user = { id: 'expired', displayName: '테스터', email: null, avatarUrl: null };
+    session.store = { ...localStore, kind: 'cloud', put: async () => ({ ok: false, reason: 'auth' }) };
+    const guestPut = vi.spyOn(localStore, 'put').mockResolvedValue({ ok: true, revision: 1, savedAt: Date.now() });
+    const report = vi.fn();
+    const stop = session.startAutoSave(ctl, () => true, report);
+    try {
+      await vi.advanceTimersByTimeAsync(90_000);
+      expect(session.store).toBe(localStore);
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(report).toHaveBeenCalledWith({ ok: false, reason: 'auth' });
+      expect(guestPut).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      guestPut.mockRestore();
+    }
+  });
+
+  it.each(['world_mismatch', 'slot_deleted'] as const)('%s는 현재 진행을 보존하고 수동 저장 성공까지 자동 저장을 보류한다', async (cause) => {
+    vi.useFakeTimers();
+    const ctl = new Controller(kanto, legacySave(Date.now()), 1);
+    const world = ctl.world;
+    const session = new Session();
+    const issue = { ok: false, reason: 'account_save_changed', cause } as const;
+    const put = vi.fn<typeof localStore.put>()
+      .mockResolvedValueOnce(issue)
+      .mockResolvedValueOnce({ ok: false, reason: 'network' })
+      .mockImplementation(async (save, base) => ({ ok: true, revision: (base ?? 0) + 1, savedAt: save.lastSeen }));
+    const store = { ...localStore, kind: 'cloud' as const, put };
+    session.store = store;
+    session.revision = 3;
+    const guestWrite = vi.spyOn(localStore, 'put');
+    const report = vi.fn();
+    const stop = session.startAutoSave(ctl, () => true, report);
+    try {
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(report.mock.calls).toEqual([[issue]]);
+      expect(session.autoSaveIssue).toBe('account_save_changed');
+      expect(session.store).toBe(store);
+      expect(session.revision).toBe(3);
+      expect(session.lastSavedAt).toBeNull();
+      expect(ctl.world).toBe(world);
+      expect(await session.save(ctl)).toEqual({ ok: false, reason: 'network' });
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(put).toHaveBeenCalledTimes(2);
+      expect(await session.save(ctl)).toEqual({ ok: true });
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(put.mock.calls.map(([, base]) => base)).toEqual([3, 3, 3, 4]);
+      expect(guestWrite).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      guestWrite.mockRestore();
+    }
+  });
+
   it('빈 계정의 타이틀은 이 기기 기록을 보여주고, 시작 전 계정에 새 저장이 생기면 그 기록을 이어간다', async () => {
     const device = newSave(1_000, 'kanto');
     const data = new Map([[LOCAL_KEY, JSON.stringify(device)], ['wildroute_save_rev', '7']]);
@@ -75,6 +210,49 @@ describe('장치 저장과 복귀', () => {
     expect(reopened.world.save.owned.k019?.allowedMoves).toEqual([]);
     expect(setMoves(['tail_whip']).ok).toBe(true);
     expect(session.isDirty(ctl)).toBe(true);
+  });
+
+  it('구매와 사용을 따로 저장하고 볼 재고와 조우 효과를 복원한다', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
+    const save = legacySave(Date.now());
+    save.bosses.b2.caught = true;
+    save.coins = BALANCE.BALL_COST.ultra + BALANCE.ENCOUNTER_COST.type_lure + BALANCE.ENCOUNTER_COST.shiny_incense;
+    const ctl = new Controller(kanto, save, 83);
+    const session = new Session();
+    session.store = { ...localStore, put: async () => ({ ok: true, revision: 1, savedAt: Date.now() }) };
+    expect(ctl.command({ type: 'travel', locationId: 'route1' })).toEqual({ ok: true });
+    expect(await session.save(ctl)).toEqual({ ok: true });
+    expect(session.isDirty(ctl)).toBe(false);
+
+    expect(ctl.command({ type: 'buyBall', ball: 'ultra', quantity: 1 })).toEqual({ ok: true });
+    expect(ctl.world.save).toMatchObject({ ball: 'poke', ballStock: { ultra: 1 } });
+    expect(session.isDirty(ctl)).toBe(true);
+    expect(await session.save(ctl)).toEqual({ ok: true });
+    expect(session.isDirty(ctl)).toBe(false);
+
+    expect(ctl.command({ type: 'selectBall', ball: 'ultra' })).toEqual({ ok: true });
+    expect(session.isDirty(ctl)).toBe(true);
+    expect(ctl.command({ type: 'buyEncounterItem', item: 'type_lure' })).toEqual({ ok: true });
+    expect(ctl.command({ type: 'buyEncounterItem', item: 'shiny_incense' })).toEqual({ ok: true });
+    expect(ctl.world.save).toMatchObject({ coins: 0, items: { type_lure: 1, shiny_incense: 1 } });
+    expect(await session.save(ctl)).toEqual({ ok: true });
+    expect(session.isDirty(ctl)).toBe(false);
+
+    expect(ctl.command({ type: 'useEncounterItem', item: 'shiny_incense' })).toEqual({ ok: true });
+    expect(session.isDirty(ctl)).toBe(true);
+    expect(await session.save(ctl)).toEqual({ ok: true });
+    expect(ctl.command({ type: 'useEncounterItem', item: 'type_lure', targetType: 'flying' })).toEqual({ ok: true });
+    expect(ctl.world.save).toMatchObject({ coins: 0, lure: { type: 'flying', remaining: BALANCE.LURE_ENCOUNTERS } });
+    expect(session.isDirty(ctl)).toBe(true);
+    expect(await session.save(ctl)).toEqual({ ok: true });
+    expect(session.isDirty(ctl)).toBe(false);
+    const reopened = new Controller(kanto, storedCopy(ctl, Date.now()), 91);
+    expect(reopened.world.save).toMatchObject({
+      ball: 'ultra', ballStock: { great: 0, ultra: 1 },
+      encounterBoosts: { shiny_incense: Date.now() + BALANCE.INCENSE_DURATION_MS },
+      lure: { type: 'flying', remaining: BALANCE.LURE_ENCOUNTERS },
+    });
   });
 
   it('수동 저장 시점부터 같은 탭, 새 창, 열린 창의 결과가 100ms 미만 잔여 시간까지 일치한다', async () => {

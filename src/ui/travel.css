@@ -24,7 +24,7 @@
 .journey-lines, .journey-targets { pointer-events: none; }
 .map-anchor { position: absolute; pointer-events: auto; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; z-index: 2; }
 .map-pin { position: absolute; pointer-events: auto; margin: 0; touch-action: manipulation; }
-.map-open, .map-next, .map-locked, .map-detail {
+.map-open, .map-next, .map-locked {
   max-width: min(160px, 34%); min-height: 30px; display: flex; align-items: center; gap: 5px;
   background: #fff9df; color: #26332b; border: 1px solid #303e31; border-radius: 4px;
   padding: 4px 7px; text-align: left; line-height: 1.45; font-size: 12px;
@@ -32,7 +32,7 @@
 }
 .map-next { background: #ffe29a; border-color: #493616; font-weight: 700; }
 .map-locked { color: #e6e4d8; background: #3e4445; border-color: #d0cfbb; }
-.map-pin:is(.map-open,.map-next,.map-locked,.map-detail):is(:hover,:focus-visible) { outline: 2px solid #172d46; outline-offset: 2px; z-index: 5; }
+.map-pin:is(.map-open,.map-next,.map-locked):is(:hover,:focus-visible) { outline: 2px solid #172d46; outline-offset: 2px; z-index: 5; }
 .pin-symbol { display: block; position: relative; flex: none; }
 .map-open .pin-symbol, .map-next .pin-symbol { width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); margin-right: 2px; }
 .map-locked .pin-symbol { width: 9px; height: 7px; background: currentColor; border-radius: 1px; margin-top: 3px; }
@@ -43,10 +43,8 @@
 .map-town, .map-site { width: 16px; height: 16px; z-index: 1; }
 .map-site .pin-symbol { width: 4px; height: 4px; background: #fff2b9; outline: 1px solid #5b5b37; }
 .map-site:hover .pin-symbol { outline: 2px solid #193e40; }
-.map-detail { background: #e1f4f1; color: #183f49; border-color: #264a42; }
-.map-detail[aria-pressed="true"] { background: #c5e9e9; border-color: #102f33; }
-.map-detail .pin-symbol { width: 6px; height: 6px; border: 1px solid currentColor; transform: rotate(45deg); }
 .map-town .pin-symbol { width: 8px; height: 8px; background: #fa6041; border: 2px solid #fff0b4; outline: 1px solid #593c34; }
+.map-reachable .pin-symbol { width: 8px; height: 8px; background: #fff9df; border: 1px solid #26332b; outline: 1px solid #fff9df; }
 .map-town:is(:hover,:focus-visible) .pin-symbol { outline: 2px solid #202f46; }
 .map-pin:is(.map-site,.map-town):is(:hover,:focus-visible)::after { content: attr(data-name); position: absolute; bottom: 21px; white-space: nowrap; background: #27282c; color: #fff; border-radius: 3px; padding: 4px 6px; font-size: 12px; }
 .map-key { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding: 9px 16px; background: #1c1f21; font-size: 12px; color: #e8e5dc; }

@@ -5,6 +5,7 @@ import type { Session } from '../app/session';
 import { environmentAt } from '../core/environment';
 import { bossMaxHp, habitatOf, zoneOf } from '../core/formulas';
 import { currentLocation, leagueId } from '../core/journey';
+import { typeMult } from '../core/typechart';
 import type { OfflineReport, SaveData, TimeOfDay, Weather } from '../core/types';
 import { devLogin, devLoginAvailable, googleLoginAvailable, renderGoogleButton, type User } from '../net/auth';
 import type { SaveStore, StoredSave } from '../net/saveStore';
@@ -14,6 +15,9 @@ import { showModal } from './modal';
 import { portrait } from './portraits';
 import { toast } from './toast';
 import { showTravel } from './travel';
+import { typeIcons } from './typeIcons';
+import { offlineResearchReward } from './researchReward';
+import { ownedFamilyMember } from '../core/families';
 
 /** 5장: 방치 보상 복귀 모달. 보상은 이미 반영돼 있으므로 버튼은 '필드로 돌아가기'. */
 export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: number, onParty: () => void): void {
@@ -26,6 +30,8 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
     (close) => {
       const sightings = r.newSightings.length
         ? h('p', { class: 'note' }, `${hab.name} 첫 발견 · ${r.newSightings.map(name).join(', ')}`) : null;
+      const research = w.save.research ? h('div', { class: 'callout info' },
+        offlineResearchReward(r.researchResults ?? [], w.save.research)) : null;
       if (r.battles === 0) {
         const emptyParty = !w.save.party.some(Boolean);
         return h(
@@ -34,7 +40,7 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
           h('div', { class: 'big' }, '💤'),
           h('h2', {}, '다녀오셨어요!'),
           h('p', { class: 'sub' }, !hab.slots.length ? `${hab.name}에서 쉬었어요. 지도에서 사냥할 곳을 선택하세요.` : emptyParty ? '파티가 비어 있어 사냥하지 못했어요.' : `${hab.name}에서 사냥 중이에요. 자리를 비운 동안 끝난 전투가 없어요.`),
-          sightings,
+          sightings, research,
           h('p', { class: 'note' }, `자리 비움 ${hm(r.awayMs)} · 반영 ${hm(r.elapsedMs)}`),
           emptyParty
             ? h('button', { class: 'cta', onclick: () => (close(), onParty()) }, '파티 편성')
@@ -52,15 +58,14 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
       }
       const caught = h('div', { class: 'caught' });
       const sorted = Object.entries(r.captured).sort((a, b) => b[1] - a[1]);
-      for (const [id, n] of sorted.slice(0, r.starUps.length ? 3 : 4)) {
+      for (const [id, n] of sorted.slice(0, 4)) {
         const sp = px.species.get(id);
         if (!sp) continue;
         caught.append(
-          h('div', {}, r.newSpecies.includes(id) ? h('span', { class: 'new' }, 'NEW') : null, portrait(sp), h('span', {}, name(id)), h('b', {}, `×${fmt(n)}`)),
+          h('div', {}, r.newSpecies.includes(id) ? h('span', { class: 'new' }, 'NEW') : null, portrait(sp, !!r.shinyCaptures?.[id]), h('span', {}, name(id)), h('b', {}, `×${fmt(n)}`)),
         );
       }
-      if (r.starUps.length)
-        caught.append(h('div', {}, h('span', { style: 'height:36px;display:grid;place-items:center;font-size:18px;color:var(--accent)' }, '★'), '별 상승', h('b', {}, `${r.starUps.length}종`)));
+      const growth = Object.entries(r.levelUps).map(([id, level]) => `${name(id)} Lv.${level}`);
       const loot = Object.entries(r.itemDrops).map(([id, count]) => `${px.items.get(id)?.name ?? id} ×${fmt(count)}`);
       const gate = r.stageTo % 10 === 0 && w.save.stageCaptures >= B.STAGE_CAPTURES && !w.save.bosses[zoneOf(px, r.stageTo).bossId].caught;
       const pct = r.capped ? (r.elapsedMs / r.awayMs) * 100 : 100;
@@ -102,9 +107,14 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
             h('span', {}, gate ? `${r.stageTo}단계 보스 앞에서 대기 중 · 일반 포획만 계속했어요` : '진행'),
           ),
         ),
-        caught, sightings,
+        caught,
+        r.shinyCaptures ? h('div', { class: 'callout info' }, `이로치 포획 · ${Object.entries(r.shinyCaptures).map(([id, n]) => `${name(id)} ×${fmt(n)}`).join(', ')}`) : null,
+        growth.length ? h('p', { class: 'note' }, `레벨업 · ${growth.join(', ')}`) : null,
+        sightings,
         loot.length ? h('p', { class: 'note' }, `획득한 물건 · ${loot.join(', ')}`) : null,
-        h('p', { class: 'note', style: 'margin:-4px 0 10px' }, '보상을 기록하려면 필드로 돌아가 저장하세요.'),
+        research,
+        h('p', { class: 'note', style: 'margin:-4px 0 10px' }, ctl.accountPlay
+          ? '계정에 방치 보상을 반영했어요.' : '보상도 다음 자동 저장에 반영돼요.'),
         h('button', { class: 'cta', onclick: close }, '필드로 돌아가기'),
       );
     },
@@ -118,6 +128,7 @@ export function bossResultModal(ctl: Controller, bossId: string, caught: boolean
   const z = w.px.zones.find((x) => x.bossId === bossId);
   if (!z) return;
   const sp = w.px.species.get(z.bossSpeciesId);
+  const member = ownedFamilyMember(w.px, s, z.bossSpeciesId);
   const rec = s.bosses[z.bossId];
   const item = w.px.items.get(z.bossItemId);
   showModal(
@@ -128,7 +139,7 @@ export function bossResultModal(ctl: Controller, bossId: string, caught: boolean
             {},
             sp ? portrait(sp) : null,
             h('h2', {}, '보스 포획!'),
-            h('p', { class: 'sub' }, `${sp?.name ?? ''}가 파티에 합류할 수 있어요 · 별 +1`),
+            member ? h('p', { class: 'sub' }, `${w.px.species.get(member)!.name} Lv.${s.owned[member]!.level} · 파티에 편성할 수 있어요.`) : null,
             h(
               'div',
               { class: 'stats' },
@@ -136,11 +147,10 @@ export function bossResultModal(ctl: Controller, bossId: string, caught: boolean
               h('div', { class: 'stat' }, h('b', {}, ITEM_ICON[z.bossItemId] ?? '🎁'), h('span', {}, item?.name ?? '보상')),
               h('div', { class: 'stat' }, h('b', {}, `${knownSpeciesIds(s).size}`), h('span', {}, '발견한 종')),
             ),
-            bossId === 'b1' ? h('div', { class: 'callout' }, '이제 기술을 자동으로 쓸 수 있어요 — 강화 탭에서 켜고 끌 수 있어요.') : null,
-            bossId === 'b1' || bossId === 'b2' ? h('div', { class: 'callout info' }, '강화 탭에서 더 좋은 볼을 살 수 있어요.') : null,
+            bossId === 'b2' ? h('div', { class: 'callout info' }, '상점에서 타입 미끼를 구매할 수 있어요.') : null,
             h('div', { class: 'callout info' }, bossId === 'b3'
               ? `${w.px.locations.get(leagueId)!.name}에 도착하면 여정이 완료돼요.`
-              : '저장 버튼을 눌러 진행을 지켜 주세요.'),
+              : '다음 자동 저장에 전투 결과가 반영돼요.'),
             h('button', { class: 'cta', onclick: () => {
               close();
               if (bossId === 'b3') showTravel(ctl, leagueId);
@@ -153,18 +163,21 @@ export function bossResultModal(ctl: Controller, bossId: string, caught: boolean
             h('p', { class: 'sub' }, `남은 HP는 그대로 이어져요. ${Math.round(B.BOSS_COOLDOWN_MS / 60000)}분 뒤 다시 도전할 수 있어요.`),
             h('div', { class: 'capbar', style: 'margin-bottom:4px' }, h('i', { style: `width:${Math.max(0, ((rec.hpLeft ?? 0) / bossMaxHp(z.stages[1])) * 100)}%;background:linear-gradient(90deg,#ff8a7a,#d8392c)` })),
             h('div', { class: 'caplbl' }, h('span', {}, `남은 HP ${fmt(rec.hpLeft ?? 0)}`), h('span', {}, `재도전 ${Math.round(B.BOSS_COOLDOWN_MS / 60000)}분 뒤`)),
-            h('div', { class: 'callout' }, bossHint(ctl, z.bossSpeciesId)),
+            bossHint(ctl, z.bossSpeciesId),
             h('button', { class: 'cta', onclick: close }, '필드로'),
           ),
     { label: '보스 결과' },
   );
 }
 
-function bossHint(ctl: Controller, speciesId: string): string {
-  const sp = ctl.world.px.species.get(speciesId);
-  const weak: Record<string, string> = { electric: '땅', normal: '격투', rock: '격투·땅' };
-  const t = sp?.types[0] ?? 'normal';
-  return `${sp?.name ?? '보스'}는 ${weak[t] ?? '상성이 좋은'} 타입 공격에 약해요. 레벨업하거나 편성을 바꿔 보세요.`;
+function bossHint(ctl: Controller, speciesId: string): HTMLElement {
+  const { px } = ctl.world;
+  const sp = px.species.get(speciesId);
+  const attackTypes = new Set(px.pack.moves.filter((move) => move.power > 0).map((move) => move.type));
+  const weaknesses = sp ? [...attackTypes].filter((type) => typeMult(type, sp.types) > 1) : [];
+  return h('div', { class: 'callout' },
+    sp && weaknesses.length ? h('div', { class: 'boss-weaknesses' }, `${sp.name}의 약점`, typeIcons(weaknesses)) : null,
+    '야생전에서 파티를 키우거나 편성을 바꿔 보세요.');
 }
 
 export function completeModal(ctl: Controller): void {
@@ -276,7 +289,7 @@ export function settingsModal(ctl: Controller, ss: Session, hooks: SettingsHooks
         h(
           'div',
           { class: 'settings-row' },
-          h('div', {}, '지금 저장', h('small', {}, '진행은 저장 버튼을 눌러야 저장돼요(Ctrl+S)')),
+          h('div', {}, '지금 저장', h('small', {}, '플레이 중 30초마다 자동 저장돼요. 지금 저장하려면 Ctrl/⌘+S를 누르세요.')),
           h('button', { class: 'btn primary', disabled: ctl.isBoss, onclick: () => (close(), hooks.onSave()) }, '저장'),
         ),
         h(
@@ -342,29 +355,44 @@ function summary(s: SaveData, px: Controller['world']['px'], when: string): HTML
 }
 
 /** 로그인 직후 이 기기 진행과 계정 진행 중 하나를 고른다. */
-export function chooseSaveModal(ctl: Controller, cloud: StoredSave, onCloud: () => void, onLocal: () => void): void {
-  const local = ctl.snapshot();
+export function chooseSaveModal(ctl: Controller, cloud: StoredSave, onCloud: () => void, onLocal: () => void, local = ctl.snapshot()): void {
   showModal(
     (close) =>
       h(
         'div',
         {},
         h('h2', {}, '어느 진행으로 할까요?'),
-        h('p', { class: 'sub' }, '이 계정에 저장된 진행이 있어요. 하나를 고르면 다른 쪽은 다음 저장 때 덮어써져요.'),
+        h('p', { class: 'sub' }, '계정 진행을 이어가거나, 로그아웃하고 지금 이 기기의 모험을 계속하세요.'),
         h(
           'div',
           { class: 'compare' },
           h('button', { onclick: () => (close(), onCloud()) }, h('span', {}, '☁️ 계정'), ...summary(cloud.save, ctl.world.px, `저장 ${ago(Date.now() - cloud.savedAt)}`)),
-          h('button', { onclick: () => (close(), onLocal()) }, h('span', {}, '📱 지금 이 기기'), ...summary(local, ctl.world.px, '플레이 중')),
+          h('button', { onclick: () => (close(), onLocal()) }, h('span', {}, '📱 게스트로 계속'), ...summary(local, ctl.world.px, '플레이 중')),
         ),
       ),
     { dismissable: false, label: '진행 선택' },
   );
 }
 
+export function chooseAccountStart(blockImport?: 'used' | 'invalid'): Promise<'import' | 'fresh' | 'guest'> {
+  return new Promise((resolve) => showModal((close) => {
+    const choose = (choice: 'import' | 'fresh' | 'guest') => { close(); resolve(choice); };
+    return h('div', {}, h('h2', {}, '계정 모험을 시작할까요?'),
+      h('p', { class: 'sub' }, blockImport === 'invalid'
+        ? '이 기기의 기록을 계정으로 가져올 수 없어요. 계정에서 새로 시작하거나 게스트로 계속할 수 있어요.'
+        : blockImport === 'used'
+        ? '이 계정은 이미 기기 진행을 가져온 적이 있어요. 계정에서 새로 시작하거나 게스트로 계속할 수 있어요.'
+        : '이 기기의 재화, 포켓몬 성장과 진행 중인 의뢰를 한 번 가져올 수 있어요. 현재 전투는 새로 시작해요.'),
+      !blockImport ? h('button', { class: 'cta', onclick: () => choose('import') }, '이 기기 진행을 계정으로 가져오기') : null,
+      h('button', { class: 'btn', onclick: () => choose('fresh') }, '계정에서 새로 시작'),
+      h('button', { class: 'ghost', onclick: () => choose('guest') }, '게스트로 계속'));
+  }, { dismissable: false, label: '계정 모험 시작' }));
+}
+
 export function conflictModal(
   ctl: Controller, current: StoredSave, onOverwrite: () => void, onLoad: () => void,
   kind: SaveStore['kind'] = 'cloud',
+  onClose?: () => void,
 ): void {
   const local = kind === 'local';
   showModal(
@@ -373,15 +401,15 @@ export function conflictModal(
         'div',
         {},
         h('h2', {}, local ? '다른 탭에서 저장했어요' : '다른 기기에서 저장했어요'),
-        h('p', { class: 'sub' }, local ? '이 기기에 더 최근 저장이 있어요. 어느 쪽을 남길까요?' : '계정에 더 최근 저장이 있어요. 어느 쪽을 남길까요?'),
+        h('p', { class: 'sub' }, local ? '이 기기에 더 최근 저장이 있어요. 어느 쪽을 남길까요?' : '계정에 더 최근 진행이 있어요. 계정 기록을 불러와 이어가세요.'),
         h(
           'div',
           { class: 'compare' },
           h('button', { onclick: () => (close(), onLoad()) }, h('span', {}, local ? '다른 탭의 저장 불러오기' : '☁️ 계정 진행 불러오기'), ...summary(current.save, ctl.world.px, `저장 ${ago(Date.now() - current.savedAt)}`)),
-          h('button', { onclick: () => (close(), onOverwrite()) }, h('span', {}, local ? '현재 탭의 진행으로 덮어쓰기' : '📱 이 기기로 덮어쓰기'), ...summary(ctl.snapshot(), ctl.world.px, '플레이 중')),
+          local ? h('button', { onclick: () => (close(), onOverwrite()) }, h('span', {}, '현재 탭의 진행으로 덮어쓰기'), ...summary(ctl.snapshot(), ctl.world.px, '플레이 중')) : null,
         ),
         h('button', { class: 'ghost', onclick: close }, '취소'),
       ),
-    { label: '저장 충돌' },
+    { label: '저장 충돌', onClose },
   );
 }

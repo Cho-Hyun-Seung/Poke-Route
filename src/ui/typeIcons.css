@@ -1,0 +1,13 @@
+.type-icons {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.type-icon {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}

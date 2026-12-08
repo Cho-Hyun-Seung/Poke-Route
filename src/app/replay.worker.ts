@@ -1,3 +1,4 @@
+import './browserValidation';
 import { applyOffline, createWorld, toSave } from '../core/world';
 import type { Pack, SaveData } from '../core/types';
 

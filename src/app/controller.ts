@@ -1,12 +1,17 @@
 // 씬·UI와 코어 사이의 접점. 고정 틱 누적, 명령, 이벤트 분배, 백그라운드 복귀(3장 8번).
 import { BALANCE as B } from '../config/balance';
 import { LAYOUT } from '../config/layout';
-import type { StarterId } from '../core/starters';
+import type { AdventureStart } from '../core/starters';
 import type { Command, CommandResult, GameEvent, OfflineReport, Pack, SaveData } from '../core/types';
 import { apply, applyOffline, createWorld, drainEvents, tick, toSave, type World } from '../core/world';
 
 export type Listener = (events: GameEvent[]) => void;
 type ReplayResult = { save: SaveData; report: OfflineReport };
+type AccountPlay = {
+  command: (command: Command) => Promise<CommandResult>;
+  resume: () => Promise<OfflineReport | null>;
+};
+type FieldTap = { kind: 'ally' | 'focus' | 'capture'; ok: boolean; speciesId: string };
 
 function replayInWorker(pack: Pack, save: SaveData, until: number): Promise<ReplayResult> {
   return new Promise((resolve, reject) => {
@@ -31,26 +36,55 @@ export class Controller {
   private listeners = new Set<Listener>();
   private worldListeners = new Set<() => void>();
   private hiddenAt: number | null = null;
+  private account: AccountPlay | null = null;
+  private serverClock = 0;
+  private clockReceivedAt = 0;
   get catchingUp(): boolean {
     return this.replay !== null;
   }
 
+  get accountPlay(): boolean {
+    return this.account !== null;
+  }
+
   constructor(
     readonly pack: Pack,
-    initial: SaveData | StarterId | null,
+    initial: SaveData | AdventureStart | null,
     readonly seed: number,
   ) {
     this.world = createWorld(pack, initial, seed, Date.now());
     this.frameAt = this.world.now;
   }
 
-  async replaceWorld(initial: SaveData | StarterId, now = Date.now()): Promise<OfflineReport | null> {
+  setAccountPlay(account: AccountPlay | null): void {
+    this.account = account;
+  }
+
+  /** 서버가 확정한 필드에서 예측을 다시 시작한다. 열린 상세 화면과 지도 선택은 같은 모험에서 유지한다. */
+  acceptAccountState(save: SaveData, events: GameEvent[], changeAdventure = false): void {
+    const restored = createWorld(this.pack, save, this.seed, save.lastSeen);
+    if (changeAdventure) {
+      this.replay = null;
+      this.world = restored;
+      this.worldListeners.forEach((listener) => listener());
+    } else Object.assign(this.world, restored);
+    this.frameAt = this.serverClock = save.lastSeen;
+    this.clockReceivedAt = performance.now();
+    this.world.events = events;
+    this.flush();
+  }
+
+  private clock(): number {
+    return this.account ? this.serverClock + Math.floor(performance.now() - this.clockReceivedAt) : Date.now();
+  }
+
+  async replaceWorld(initial: SaveData | AdventureStart, now = Date.now()): Promise<OfflineReport | null> {
     // 계정 변경이나 초기화가 이전 복귀 계산보다 우선한다.
     this.replay = null;
     this.world = createWorld(this.pack, initial, this.seed, now);
     this.frameAt = this.world.now;
     this.worldListeners.forEach((f) => f());
-    return typeof initial === 'string' ? null : this.replayUntil(now);
+    return typeof initial === 'object' && 'version' in initial ? this.replayUntil(now) : null;
   }
 
   private replayUntil(now: number): Promise<OfflineReport | null> {
@@ -113,7 +147,7 @@ export class Controller {
 
   step(deltaMs: number): number {
     if (this.hiddenAt !== null || this.replay) return 0;
-    const now = Date.now();
+    const now = this.clock();
     if (now < this.frameAt) {
       // 기기 시계가 뒤로 바뀌어도 진행 중인 전투는 프레임 경과량으로 계속 움직인다.
       const total = this.world.tickRemainderMs + Math.min(deltaMs, B.TICK_MS * B.MAX_TICKS_PER_FRAME);
@@ -133,7 +167,7 @@ export class Controller {
   }
 
   command(c: Command): CommandResult {
-    if (this.replay || this.hiddenAt !== null) return { ok: false, reason: 'busy' };
+    if (this.account || this.replay || this.hiddenAt !== null) return { ok: false, reason: 'busy' };
     const now = Date.now();
     this.advanceTo(now);
     const r = apply(this.world, c, now);
@@ -141,7 +175,12 @@ export class Controller {
     return r;
   }
 
-  snapshot(now = Date.now()): SaveData {
+  async execute(c: Command): Promise<CommandResult> {
+    if (this.replay || this.hiddenAt !== null) return { ok: false, reason: 'busy' };
+    return this.account ? this.account.command(c) : this.command(c);
+  }
+
+  snapshot(now = this.clock()): SaveData {
     if (!this.replay && this.hiddenAt === null) this.advanceTo(now);
     return toSave(this.world, this.frameAt);
   }
@@ -153,11 +192,11 @@ export class Controller {
   }
 
   /** 포획 중인 볼이 겹치면 시간 제한이 있는 포획 입력을 우선한다. */
-  tapAt(lx: number, ly: number): { kind: 'ally' | 'focus' | 'capture'; ok: boolean; speciesId: string } | null {
+  private targetAt(lx: number, ly: number) {
     let best: World['units'][number] | null = null;
     let nearest = Infinity;
     for (const u of this.world.units) {
-      if (u.side === 'boss' || u.state === 'fleeing') continue;
+      if (u.side === 'boss' || u.side === 'trainer' || u.state === 'fleeing') continue;
       const d = Math.hypot(u.x - lx, u.y - 7 - ly);
       if (d > B.TAP_RADIUS_PX) continue;
       if (best?.state === 'capturing' && u.state !== 'capturing') continue;
@@ -168,17 +207,26 @@ export class Controller {
       }
     }
     if (!best) return null;
-    if (best.side === 'ally') return { kind: 'ally', ok: true, speciesId: best.speciesId };
-    if (best.state === 'capturing') {
-      const r = this.command({ type: 'captureTap', wildId: best.uid });
-      return { kind: 'capture', ok: r.ok, speciesId: best.speciesId };
-    }
-    const r = this.command({ type: 'focus', wildId: best.uid });
-    return { kind: 'focus', ok: r.ok, speciesId: best.speciesId };
+    const kind = best.side === 'ally' ? 'ally' : best.state === 'capturing' ? 'capture' : 'focus';
+    const command: Command | null = kind === 'ally' ? null :
+      { type: kind === 'capture' ? 'captureTap' : 'focus', wildId: best.uid };
+    return { tap: { kind, ok: true, speciesId: best.speciesId } as FieldTap, command };
+  }
+
+  tapAt(lx: number, ly: number): FieldTap | null {
+    const target = this.targetAt(lx, ly);
+    if (!target) return null;
+    return { ...target.tap, ok: !target.command || this.command(target.command).ok };
+  }
+
+  async tap(lx: number, ly: number): Promise<FieldTap | null> {
+    const target = this.targetAt(lx, ly);
+    if (!target) return null;
+    return { ...target.tap, ok: !target.command || (await this.execute(target.command)).ok };
   }
 
   // ---------- 백그라운드(3장 8번) ----------
-  hide(now = Date.now()): void {
+  hide(now = this.clock()): void {
     if (this.hiddenAt !== null) return;
     // 기기가 먼저 잠들어 마지막 프레임이 오래된 경우, 그 공백까지 복귀 시 한 번에 정산한다.
     if (!this.replay && now - this.frameAt < B.CATCHUP_LIMIT_MS) {
@@ -192,6 +240,15 @@ export class Controller {
     if (this.hiddenAt === null) return null;
     this.hiddenAt = null;
     while (this.replay) await this.replay;
+    if (this.account && this.hiddenAt === null) {
+      // 숨겨진 시간은 서버가 정산한다. 연결이 끊겨도 그 시간을 프레임 틱으로 다시 재생하지 않는다.
+      this.serverClock = this.frameAt;
+      this.clockReceivedAt = performance.now();
+      const job = this.account.resume();
+      this.replay = job;
+      try { return await job; }
+      finally { if (this.replay === job) this.replay = null; }
+    }
     if (this.hiddenAt !== null || now <= this.frameAt) return null;
     return this.replayUntil(now);
   }

@@ -1,15 +1,27 @@
-// 패널: 파티 · 도감 · 가방 · 강화. 모바일은 바텀시트, 웹은 오른쪽 열.
+// 패널: 파티 · 도감 · 가방 · 상점. 모바일은 바텀시트, 웹은 오른쪽 열.
+import { BALANCE } from '../config/balance';
 import type { Controller } from '../app/controller';
 import { encounterChecklist, journeyDex, knownSpeciesIds } from '../core/discovery';
+import { canEvolve } from '../core/evolution';
+import { formRoot, ownedFamilyMember } from '../core/families';
+import { allyMaxHp, researchStatMultiplier, xpToNextLevel } from '../core/formulas';
 import { currentLocation } from '../core/journey';
-import { canLevelUp, nextBall, zoneBonus } from '../core/progression';
-import type { Species } from '../core/types';
+import { STAMP_TYPES, stampCount } from '../core/researchStamps';
+import { zoneBonus } from '../core/progression';
+import { INCENSE_IDS, type Species } from '../core/types';
 import { $, fmt, h } from './dom';
-import { BALL_LABEL, ITEM_ICON, REASON, typeNames } from './labels';
-import { evolvable } from './evolution';
+import { ITEM_ICON, REASON, stampName, typeNames } from './labels';
+import { evolvable, startEvolution } from './evolution';
+import { gymBadgeCase } from './gym';
+import { isModalOpen } from './modal';
 import { portrait } from './portraits';
+import { partyMoveClocks } from './moveCooldown';
 import { showPokemonDetail } from './pokemonDetail';
+import { partySortControl, sortedPartySpecies } from './partySort';
+import { researchEntry, showResearch } from './research';
+import { Supplies } from './supplies';
 import { toast } from './toast';
+import { typeIcons } from './typeIcons';
 import './discovery.css';
 
 type Tab = 'party' | 'dex' | 'bag' | 'up';
@@ -17,8 +29,27 @@ const TABS: [Tab, string][] = [
   ['party', '파티'],
   ['dex', '도감'],
   ['bag', '가방'],
-  ['up', '강화'],
+  ['up', '상점'],
 ];
+
+function partyMeter(label: '체력' | '경험치') {
+  const fill = h('i');
+  const reading = h('span', { class: 'pokemon-meter-value' });
+  const row = h('span', { class: 'pokemon-meter' }, h('span', {}, label),
+    h('span', { class: 'pokemon-meter-track', 'aria-hidden': 'true' }, fill), reading);
+  let lastValue: number | undefined;
+  let lastMax: number | null | undefined;
+  function update(value: number, max: number | null): void {
+    if (value === lastValue && max === lastMax) return;
+    lastValue = value;
+    lastMax = max;
+    const ratio = max === null ? 1 : value / max;
+    fill.style.width = `${ratio * 100}%`;
+    if (label === '체력') fill.style.backgroundColor = ratio > 0.5 ? 'var(--hp)' : ratio > 0.2 ? 'var(--hp-mid)' : 'var(--hp-low)';
+    reading.textContent = max === null ? '최고 레벨' : `${fmt(value)} / ${fmt(max)}`;
+  }
+  return { row, update };
+}
 
 export class Panel {
   tab: Tab = 'party';
@@ -26,9 +57,14 @@ export class Panel {
   private root = $('panel');
   private grab = h('button', { class: 'grab', 'aria-label': '패널 펼치기/접기', 'aria-expanded': 'false' });
   private body = h('div', { class: 'tabbody scroller', role: 'tabpanel' });
+  private tabContent = h('div');
+  private partySort = partySortControl(() => this.render(true));
   private tabBtns = new Map<Tab, HTMLButtonElement>();
   private sig = '';
+  private liveUpdates: Array<() => void> = [];
+  private supplies: Supplies;
   constructor(private ctl: Controller) {
+    this.supplies = new Supplies(ctl, (result, message) => this.act(result, message), () => this.render(true));
     const grab = this.grab;
     const tabs = h('div', { class: 'tabs', role: 'tablist' });
     for (const [id, label] of TABS) {
@@ -36,6 +72,7 @@ export class Panel {
       this.tabBtns.set(id, b);
       tabs.append(b);
     }
+    this.body.append(this.partySort.element, this.tabContent);
     this.root.append(grab, tabs, this.body);
     let startY = 0;
     let dragged = false;
@@ -64,39 +101,52 @@ export class Panel {
     this.grab.setAttribute('aria-expanded', String(this.expanded));
   }
 
+  openBadgeCase(): void {
+    this.select('bag', false);
+    this.setExpanded(true);
+    const badgeCase = this.body.querySelector<HTMLDetailsElement>('.badge-case')!;
+    badgeCase.open = true;
+    if (!isModalOpen()) badgeCase.querySelector('summary')?.focus({ preventScroll: true });
+  }
+
   select(t: Tab, expand = true): void {
     const isMobile = document.body.classList.contains('layout-mobile');
     if (isMobile && expand) this.setExpanded(this.tab === t ? !this.expanded : true);
     this.tab = t;
+    this.partySort.element.hidden = t !== 'party';
     for (const [id, b] of this.tabBtns) b.setAttribute('aria-selected', String(id === t));
     this.sig = '';
     this.body.scrollTop = 0;
     this.render();
   }
 
-  private signature(): string {
+  private signature(readyToEvolve: readonly string[]): string {
     const s = this.ctl.world.save;
-    if (this.tab === 'party') return JSON.stringify([s.party, Object.entries(s.owned).map(([id, o]) => [id, o.level])]);
-    const aff = Object.keys(s.owned)
-      .map((id) => (canLevelUp(s, id).ok ? 1 : 0))
-      .join('');
-    const nb = nextBall(s);
-    return JSON.stringify([this.tab, s.locationId, s.owned, s.party, s.items, s.ball, s.repeatStage, s.autoSkill, s.dex, this.tab === 'dex' ? s.encounteredAt : null, s.bosses.b1.caught, s.bosses.b2.caught, aff, nb ? s.coins >= nb.cost : 0, this.ctl.isBoss, evolvable(this.ctl, false).join()]);
+    if (this.tab === 'party') return JSON.stringify([s.party, readyToEvolve, !!s.research, s.research?.active?.members, s.research?.typeStacks, Object.entries(s.owned).map(([id, o]) => [id, o.level, o.shiny])]);
+    const owned = Object.entries(s.owned).map(([id, o]) => [id, o.level, o.itemId, o.shiny]);
+    const activeIncense = this.tab === 'bag' ? INCENSE_IDS.map((id) => (s.encounterBoosts?.[id] ?? 0) > this.ctl.world.now) : null;
+    const inventory = this.tab === 'up' || this.tab === 'bag' ? [s.ballStock, s.ball, s.lure, activeIncense, this.tab === 'bag' && !!s.research?.active, this.tab === 'bag' && s.gymBadges] : null;
+    const prices = this.tab === 'up' ? this.supplies.shopPrices() : null;
+    return JSON.stringify([this.tab, s.locationId, owned, s.party, s.items, !!s.research, s.repeatStage, s.dex, s.shinyDex, this.tab === 'dex' ? s.encounteredAt : null, s.bosses.b2.caught, inventory, prices, this.ctl.isBoss, !!this.ctl.world.gym, readyToEvolve]);
   }
 
   render(force = false): void {
-    evolvable(this.ctl);
-    this.renderDots();
-    const sig = this.signature();
-    if (!force && sig === this.sig) return;
+    const readyToEvolve = evolvable(this.ctl);
+    this.renderDots(readyToEvolve.length > 0);
+    const sig = this.signature(readyToEvolve);
+    if (!force && sig === this.sig) {
+      for (const update of this.liveUpdates) update();
+      return;
+    }
     this.sig = sig;
+    this.liveUpdates = [];
     const top = this.body.scrollTop;
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset : undefined;
     const focusedSpecies = focused?.dexSpecies ?? focused?.partySpecies;
     const bonusOpen = this.body.querySelector<HTMLDetailsElement>('.dex-bonuses')?.open;
     const content =
-      this.tab === 'party' ? this.partyTab() : this.tab === 'dex' ? this.dexTab() : this.tab === 'bag' ? this.bagTab() : this.upTab();
-    this.body.replaceChildren(content);
+      this.tab === 'party' ? this.partyTab(readyToEvolve) : this.tab === 'dex' ? this.dexTab() : this.tab === 'bag' ? this.bagTab() : this.upTab();
+    this.tabContent.replaceChildren(content);
     if (this.tab === 'dex') {
       const bonuses = this.body.querySelector<HTMLDetailsElement>('.dex-bonuses');
       if (bonuses && bonusOpen) bonuses.open = true;
@@ -105,16 +155,14 @@ export class Panel {
       const attr = this.tab === 'dex' ? 'data-dex-species' : 'data-party-species';
       this.body.querySelector<HTMLElement>(`[${attr}="${CSS.escape(focusedSpecies)}"]`)?.focus({ preventScroll: true });
     }
+    if (focused?.researchEntry !== undefined) this.body.querySelector<HTMLElement>('[data-research-entry]')?.focus({ preventScroll: true });
+    if (focused?.supplyControl) this.body.querySelector<HTMLElement>(`[data-supply-control="${CSS.escape(focused.supplyControl)}"]`)?.focus({ preventScroll: true });
     this.body.scrollTop = top;
   }
 
-  private renderDots(): void {
-    const s = this.ctl.world.save;
-    const partyDot = s.party.some((p) => p && canLevelUp(s, p).ok) || evolvable(this.ctl, false).length > 0;
-    const nb = nextBall(s);
-    const upDot = !!nb && nb.unlocked && s.coins >= nb.cost;
+  private renderDots(partyDot: boolean): void {
     for (const [id, b] of this.tabBtns) {
-      const want = (id === 'party' && partyDot) || (id === 'up' && upDot);
+      const want = id === 'party' && partyDot;
       const has = !!b.querySelector('.dot');
       if (want && !has) b.append(h('span', { class: 'dot', 'aria-label': '새 소식' }));
       if (!want && has) b.querySelector('.dot')?.remove();
@@ -132,25 +180,48 @@ export class Panel {
   }
 
   // ---------- 파티 ----------
-  private partyTab(): HTMLElement {
+  private partyTab(readyToEvolve: readonly string[]): HTMLElement {
     const w = this.ctl.world;
     const s = w.save;
-    const ids = Object.keys(s.owned).sort((a, b) => {
-      const pa = s.party.includes(a) ? 0 : 1;
-      const pb = s.party.includes(b) ? 0 : 1;
-      return pa - pb || (this.sp(a)?.dexNo ?? 0) - (this.sp(b)?.dexNo ?? 0);
-    });
+    const roster = sortedPartySpecies(w.px.pack.species, s, this.partySort.mode);
     const list = h('div', { class: 'list' });
-    for (const id of ids) {
-      const sp = this.sp(id);
-      if (!sp) continue;
+    if (s.research) {
+      const research = researchEntry(this.ctl);
+      list.append(research.entry);
+      this.liveUpdates.push(research.update);
+    }
+    for (const sp of roster) {
+      const id = sp.id;
       const level = s.owned[id]!.level;
+      const deployed = s.party.includes(id);
+      const evolutionLabel = readyToEvolve.includes(id) ? '진화 가능' : '';
+      const clock = deployed ? partyMoveClocks() : null;
+      if (clock) clock.el.id = `party-clock-${id}`;
+      const hp = partyMeter('체력');
+      const xp = partyMeter('경험치');
+      const stats = h('span', { class: 'pokemon-row-stats', id: `party-stats-${id}` }, hp.row, xp.row);
+      const nextLevelXp = level >= BALANCE.MAX_LEVEL ? null : xpToNextLevel(level);
+      const update = () => {
+        const { units, save } = this.ctl.world;
+        const unit = units.find((u) => u.side === 'ally' && u.speciesId === id);
+        if (clock && unit) clock.update(this.ctl.world, unit, sp);
+        const maxHp = unit?.maxHp ?? allyMaxHp(level, sp, researchStatMultiplier(save, sp));
+        hp.update(unit?.hp ?? maxHp, maxHp);
+        xp.update(save.owned[id]!.xp, nextLevelXp);
+      };
+      update();
+      this.liveUpdates.push(update);
       list.append(h('button', {
-        class: 'pokemon-row', 'data-party-species': id,
-        'aria-label': `${sp.name} · ${typeNames(sp)} · Lv${level} 상세 보기`,
+        class: 'pokemon-row', 'data-party-species': id, 'data-deployed': deployed,
+        'aria-label': `${sp.name} · ${typeNames(sp.types)} · Lv${level}${deployed ? ' · 출전 중' : ''}${evolutionLabel ? ` · ${evolutionLabel}` : ''} 상세 보기`,
+        'aria-describedby': clock ? `${stats.id} ${clock.el.id}` : stats.id,
         onclick: () => showPokemonDetail(this.ctl, id),
-      }, portrait(sp), h('span', { class: 'pokemon-row-name' }, h('b', {}, sp.name), h('span', {}, typeNames(sp))),
-      h('span', { class: 'pokemon-row-level' }, `Lv${level}`), h('span', { class: 'pokemon-chevron', 'aria-hidden': 'true' }, '›')));
+      }, portrait(sp, s.owned[id]?.shiny), h('span', { class: 'pokemon-row-heading' },
+        h('b', {}, sp.name), evolutionLabel ? h('span', { class: 'evo-badge' }, evolutionLabel) : null, typeIcons(sp.types),
+        deployed ? h('span', { class: 'pokemon-deployed' }, '출전 중') : null,
+        s.research?.active?.members.includes(id) ? h('span', { class: 'research-away' }, '조사 중') : null,
+        h('span', { class: 'pokemon-row-level' }, `Lv${level}`),
+        h('span', { class: 'pokemon-chevron', 'aria-hidden': 'true' }, '›')), stats, clock?.el));
     }
     return list;
   }
@@ -174,9 +245,10 @@ export class Panel {
       const owned = s.owned[sp.id];
       const level = owned ? ` · Lv${owned.level}` : '';
       grid.append(h('button', {
-        class: 'dex-cell', 'data-dex-species': sp.id, 'aria-label': `${sp.name} · ${typeNames(sp)}${level} 상세 보기`,
+        class: 'dex-cell', 'data-dex-species': sp.id, 'aria-label': `${sp.name} · ${typeNames(sp.types)}${level} 상세 보기`,
         onclick: () => showPokemonDetail(this.ctl, sp.id, 'dex'),
-      }, portrait(sp), h('span', {}, sp.name), h('span', { class: 'dex-type' }, typeNames(sp)),
+      }, portrait(sp, owned?.shiny ?? s.shinyDex?.includes(sp.id)), h('span', {}, sp.name), typeIcons(sp.types),
+      s.shinyDex?.includes(sp.id) ? h('span', { class: 'dex-level' }, '이로치 포획') : null,
       owned ? h('span', { class: 'dex-level' }, `Lv${owned.level}`) : null));
     }
     const checklist = encounterChecklist(s, here);
@@ -201,11 +273,61 @@ export class Panel {
   private bagTab(): HTMLElement {
     const w = this.ctl.world;
     const s = w.save;
-    const list = h('div', { class: 'list' });
+    const caseOpen = this.body.querySelector<HTMLDetailsElement>('.badge-case')?.open ?? false;
+    const list = h('div', { class: 'list' }, gymBadgeCase(w, caseOpen),
+      this.supplies.bag((update) => this.liveUpdates.push(update), () => this.select('up', false)));
     const entries = w.px.pack.items.filter((it) => (s.items[it.id] ?? 0) > 0);
-    if (!entries.length) return h('div', { class: 'empty-note' }, '아직 물건이 없어요. 포획하면 가끔 얻어요.');
+    const stamps = STAMP_TYPES.filter((type) => stampCount(s.items, type) > 0 ||
+      (type !== 'common' && (s.research?.stampsEarned[type] ?? 0) > 0));
+    if (s.research || stamps.length) {
+      const section = h('section', { class: 'bag-stamps', 'aria-label': '연구 도장' }, h('h4', {}, '연구 도장'));
+      if (stamps.length) {
+        const quantities = h('ul');
+        const goal = BALANCE.RESEARCH_EXCHANGE_COST;
+        for (const type of stamps) {
+          const face = h('span', { class: 'stamp-face', 'aria-hidden': 'true' }, type === 'common' ? '인' : typeIcons([type]));
+          const count = stampCount(s.items, type);
+          const label = stampName(type);
+          const entry = h('li', {}, h('div', { class: 'stamp-heading' }, face, label,
+            h('b', {}, type === 'common' || count >= goal ? `${fmt(count)}개` : `${fmt(count)}/${goal}`)));
+          if (type !== 'common') {
+            entry.append(h('progress', { max: goal, value: Math.min(count, goal), 'aria-label': `${label} 확정 관찰 진행도` }));
+            if (count < goal) entry.append(h('small', {}, `확정 관찰까지 ${goal - count}개`));
+            else if (s.research && !s.research.active) {
+              entry.append(h('button', { class: 'btn', 'aria-label': `${typeNames([type])} 관찰 파견 선택`,
+                onclick: () => showResearch(this.ctl, type, () => {
+                  this.render();
+                  this.tabBtns.get('bag')?.focus({ preventScroll: true });
+                }) }, '관찰 파견 선택'));
+            } else entry.append(h('small', {}, '확정 관찰 가능'));
+          }
+          quantities.append(entry);
+        }
+        section.append(quantities, h('p', {}, `관찰권이 있으면 도장 ${BALANCE.RESEARCH_STAMP_COST}개, 확정 관찰은 같은 타입 도장 ${BALANCE.RESEARCH_EXCHANGE_COST}개를 써요.`,
+          stamps.includes('common') ? ' 공용 도장은 관찰권과 함께 쓸 수 있어요.' : ''));
+      } else {
+        section.append(h('p', {}, '일반 의뢰를 마치면 해당 타입의 도장이 여기에 쌓여요.'));
+      }
+      list.append(section);
+    }
     for (const it of entries) {
       const n = s.items[it.id] ?? 0;
+      if (it.effect.kind === 'evolutionStone') {
+        const info = h('div', { class: 't' }, h('b', {}, `${it.name} ×${n}`), h('span', {}, it.desc));
+        for (const sp of w.px.pack.species) {
+          const rule = sp.stoneEvolutions?.find((r) => r.itemId === it.id);
+          if (!rule) continue;
+          const target = w.px.species.get(rule.to)!;
+          const source = (formRoot(w.px, sp.id) && ownedFamilyMember(w.px, s, sp.id)) || sp.id;
+          const check = canEvolve(w.px, s, source, this.ctl.isBoss, it.id, !!w.gym);
+          const state = !s.owned[source] ? ' · 미보유' : !check.ok && check.reason === 'formUnlocked' ? ' · 해금 완료' : '';
+          info.append(h('button', { class: 'btn', disabled: !check.ok, title: check.ok ? undefined : REASON[check.reason],
+            onclick: () => startEvolution(this.ctl, source, it.id) },
+            `${w.px.species.get(source)!.name} → ${target.name}${state}`));
+        }
+        list.append(h('div', { class: 'row bag-stone' }, h('div', { class: 'item-ico' }, ITEM_ICON[it.id]), info));
+        continue;
+      }
       const who = Object.entries(s.owned)
         .filter(([, o]) => o.itemId === it.id)
         .map(([id]) => this.sp(id)?.name ?? id);
@@ -219,48 +341,13 @@ export class Panel {
         ),
       );
     }
-    list.append(h('div', { class: 'note', style: 'padding:6px 2px' }, '파티에서 포켓몬을 선택해 물건을 하나씩 장착하세요.'));
     return list;
   }
 
-  // ---------- 강화 ----------
+  // ---------- 상점 ----------
   private upTab(): HTMLElement {
     const s = this.ctl.world.save;
-    const wrap = h('div');
-    const nb = nextBall(s);
-    const ballBtn = nb
-      ? h(
-          'button',
-          {
-            class: 'btn primary',
-            disabled: !nb.unlocked || s.coins < nb.cost,
-            onclick: () => {
-              const r = this.ctl.command({ type: 'upgradeBall' });
-              this.act(r, r.ok ? `${BALL_LABEL[nb.ball]}로 바꿨어요` : undefined);
-            },
-          },
-          `${nb.unlocked ? '' : '🔒 '}${fmt(nb.cost)}`,
-        )
-      : h('span', { class: 'tag' }, '최고 등급');
-    wrap.append(
-      h(
-        'div',
-        { class: 'toggle' },
-        h(
-          'div',
-          {},
-          `볼 · 지금 ${BALL_LABEL[s.ball]}`,
-          h(
-            'small',
-            {},
-            nb
-              ? `${BALL_LABEL[nb.ball]}: 포획률 ×${nb.ball === 'great' ? '1.5' : '2'} · ${nb.unlocked ? '구매 가능' : `보스 ${nb.ball === 'great' ? 1 : 2}을 포획하면 열려요`}`
-              : '더 좋은 볼은 없어요',
-          ),
-        ),
-        ballBtn,
-      ),
-    );
+    const wrap = this.supplies.shop(() => this.select('bag', false));
     const sw = (on: boolean, disabled: boolean, label: string, onclick: () => void) =>
       h('button', { class: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': label, disabled, onclick });
     wrap.append(
@@ -268,16 +355,10 @@ export class Panel {
         'div',
         { class: 'toggle' },
         h('div', {}, '단계 반복', h('small', {}, '10마리를 잡아도 이 단계에 머물러요')),
-        sw(s.repeatStage, false, '단계 반복', () => {
-          const r = this.ctl.command({ type: 'toggleRepeat' });
+        sw(s.repeatStage, false, '단계 반복', async () => {
+          const r = await this.ctl.execute({ type: 'toggleRepeat' });
           this.act(r, this.ctl.world.save.repeatStage ? '이 단계에 머물러요' : '단계 반복을 껐어요');
         }),
-      ),
-      h(
-        'div',
-        { class: 'toggle' },
-        h('div', {}, '기술 자동 사용', h('small', {}, s.bosses.b1.caught ? '기술을 PP가 있을 때 알아서 써요' : '🔒 보스 1을 포획하면 열려요')),
-        sw(s.autoSkill, !s.bosses.b1.caught, '기술 자동 사용', () => this.act(this.ctl.command({ type: 'toggleAutoSkill' }))),
       ),
     );
     return wrap;

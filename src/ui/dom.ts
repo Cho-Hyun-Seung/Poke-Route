@@ -39,4 +39,3 @@ export function ago(ms: number): string {
   if (ms < 86400_000) return `${Math.floor(ms / 3600000)}시간 전`;
   return `${Math.floor(ms / 86400000)}일 전`;
 }
-export const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));

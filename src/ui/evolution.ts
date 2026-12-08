@@ -2,13 +2,15 @@
 import type { Controller } from '../app/controller';
 import { knownSpeciesIds } from '../core/discovery';
 import { canEvolve } from '../core/evolution';
-import { allyMaxHp, allyOffense, attackIntervalMs } from '../core/formulas';
-import type { Species } from '../core/types';
+import { formRoot } from '../core/families';
+import { allyMaxHp, allyOffense, attackIntervalMs, researchStatMultiplier } from '../core/formulas';
+import type { SaveData, Species } from '../core/types';
 import { $, fmt, h } from './dom';
-import { typeNames } from './labels';
+import { REASON } from './labels';
 import { showModal } from './modal';
 import { getSpriteMeta, portrait } from './portraits';
 import { toast } from './toast';
+import { typeIcons } from './typeIcons';
 
 /** 받침 여부로 조사 고르기 */
 function josa(word: string, withFinal: string, without: string): string {
@@ -36,13 +38,15 @@ interface StatRow {
   fmt?: (n: number) => string;
   lowerBetter?: boolean;
 }
-function statRows(level: number, a: Species, b: Species): StatRow[] {
+function statRows(save: SaveData, level: number, a: Species, b: Species): StatRow[] {
+  const before = researchStatMultiplier(save, a);
+  const after = researchStatMultiplier(save, b);
   return [
-    { label: 'HP', a: allyMaxHp(level, a), b: allyMaxHp(level, b) },
-    { label: '공격', a: allyOffense(level, a.base.atk), b: allyOffense(level, b.base.atk), fmt: (n) => n.toFixed(1) },
-    { label: '특공', a: allyOffense(level, a.base.spAtk), b: allyOffense(level, b.base.spAtk), fmt: (n) => n.toFixed(1) },
-    { label: '방어', a: a.base.def, b: b.base.def },
-    { label: '공격 간격', a: attackIntervalMs(a), b: attackIntervalMs(b), fmt: (n) => `${(n / 1000).toFixed(2)}초`, lowerBetter: true },
+    { label: 'HP', a: allyMaxHp(level, a, before), b: allyMaxHp(level, b, after) },
+    { label: '공격', a: allyOffense(level, a.base.atk) * before, b: allyOffense(level, b.base.atk) * after, fmt: (n) => n.toFixed(1) },
+    { label: '특공', a: allyOffense(level, a.base.spAtk) * before, b: allyOffense(level, b.base.spAtk) * after, fmt: (n) => n.toFixed(1) },
+    { label: '방어', a: a.base.def * before, b: b.base.def * after },
+    { label: '공격 간격', a: attackIntervalMs(a, before), b: attackIntervalMs(b, after), fmt: (n) => `${(n / 1000).toFixed(2)}초`, lowerBetter: true },
   ];
 }
 function statTable(rows: StatRow[]): HTMLElement {
@@ -62,54 +66,55 @@ function statTable(rows: StatRow[]): HTMLElement {
 }
 
 /** 진화 버튼을 눌렀을 때의 전체 흐름 */
-export function startEvolution(ctl: Controller, speciesId: string, after?: () => void): void {
+export function startEvolution(ctl: Controller, speciesId: string, itemId?: string): void {
   const w = ctl.world;
-  const c = canEvolve(w.px, w.save, speciesId, ctl.isBoss);
+  const c = canEvolve(w.px, w.save, speciesId, ctl.isBoss, itemId, !!w.gym);
   if (!c.ok) {
-    const msg =
-      c.reason === 'inBoss' ? '보스전이 끝나면 진화할 수 있어요' : '아직 진화할 수 없어요';
-    toast(msg, 'err');
+    toast(REASON[c.reason] ?? '아직 진화할 수 없어요', 'err');
     return;
   }
   const o = w.save.owned[speciesId];
   if (!o) return;
   const { from, to } = c;
   const merged = !!w.save.owned[to.id];
-  const known = knownSpeciesIds(w.save).has(to.id);
-  const rows = statRows(o.level, from, to);
+  const stone = itemId ? w.px.items.get(itemId) : undefined;
+  const known = !!stone || knownSpeciesIds(w.save).has(to.id);
+  const rows = statRows(w.save, o.level, from, to);
   showModal(
     (close) =>
       h(
         'div',
         {},
         h('h2', {}, `${ga(from.name)} 진화하려고 해요`),
-        h('p', { class: 'sub' }, '현재 레벨과 별을 이어받아요.'),
+        h('p', { class: 'sub' }, stone
+          ? `${stone.name} 1개를 사용해 ${ro(to.name)} 진화해요. 현재 레벨과 경험치를 이어받아요.`
+          : '현재 레벨과 경험치를 이어받아요.'),
         h(
           'div',
           { class: 'evo-pair' },
-          h('div', {}, portrait(from), h('b', {}, from.name), h('span', {}, typeNames(from))),
+          h('div', {}, portrait(from, o.shiny), h('b', {}, from.name), typeIcons(from.types)),
           h('div', { class: 'evo-arrow' }, '➜'),
-          h('div', {}, known ? portrait(to) : h('i', { class: 'dex-unknown-mark', 'aria-hidden': 'true' }), h('b', {}, known ? to.name : '???'), h('span', {}, known ? typeNames(to) : '미발견')),
+          h('div', {}, known ? portrait(to, o.shiny) : h('i', { class: 'dex-unknown-mark', 'aria-hidden': 'true' }), h('b', {}, known ? to.name : '???'), known ? typeIcons(to.types) : h('span', {}, '미발견')),
         ),
         known ? statTable(rows) : null,
-        merged ? h('div', { class: 'callout info' }, `이미 ${ga(to.name)} 있어서 하나로 합쳐져요(중복 +1, 별·레벨은 높은 쪽).`) : null,
+        merged ? h('div', { class: 'callout info' }, `이미 보유한 ${ro(to.name)} 합쳐져요. 높은 쪽 레벨에서 양쪽의 남은 경험치와 포획 한 번분을 더해요.`) : null,
         h(
           'button',
           {
             class: 'cta',
-            onclick: () => {
+            onclick: async () => {
               close();
+              if (w !== ctl.world) return;
               const wasNew = !w.save.dex.includes(to.id);
-              const r = ctl.command({ type: 'evolve', speciesId });
+              const r = await ctl.execute({ type: 'evolve', speciesId, itemId });
               if (!r.ok) {
-                toast('진화하지 못했어요', 'err');
+                toast(REASON[r.reason] ?? '진화하지 못했어요', 'err');
                 return;
               }
               const uid = findUid(ctl, to.id);
               playEvolution(from, to, rows, wasNew, () => {
                 window.dispatchEvent(new CustomEvent('wr:evolved', { detail: { uid } }));
-                after?.();
-              });
+              }, o.shiny);
             },
           },
           '진화시키기',
@@ -146,10 +151,10 @@ interface Sheet {
   ms: number;
 }
 
-async function sheetFor(sp: Species): Promise<Sheet> {
+async function sheetFor(sp: Species, shiny: boolean): Promise<Sheet> {
   const meta = getSpriteMeta();
   const s = meta?.sheets[String(sp.dexNo)];
-  const file = s?.files.idle;
+  const file = s?.[shiny ? 'shiny' : 'files']?.idle;
   return { img: file ? await loadImage(`/${file}`) : null, cols: meta?.clips.idle ?? 8, ms: s?.idleMs ?? 1250 };
 }
 
@@ -159,11 +164,12 @@ export async function playEvolution(
   rows: StatRow[],
   isNew: boolean,
   done: () => void,
+  shiny = false,
 ): Promise<void> {
   const meta = getSpriteMeta();
   const FW = meta?.frameWidth ?? 144;
   const FH = meta?.frameHeight ?? 120;
-  const [A, Bs] = await Promise.all([sheetFor(from), sheetFor(to)]);
+  const [A, Bs] = await Promise.all([sheetFor(from, shiny), sheetFor(to, shiny)]);
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   const W = FW * FRAME_SCALE;
@@ -259,7 +265,7 @@ export async function playEvolution(
     result.hidden = false;
     result.replaceChildren(
       ...(isNew ? [h('div', { class: 'evo-new' }, `NEW · 도감에 ${to.name} 등록`)] : []),
-      h('div', { class: 'evo-types' }, `${typeNames(from)} → ${typeNames(to)}`),
+      h('div', { class: 'evo-types' }, typeIcons(from.types), ' → ', typeIcons(to.types)),
       statTable(rows),
       h('button', { class: 'cta', onclick: finish }, '확인'),
     );
@@ -364,15 +370,17 @@ export function evolvable(ctl: Controller, notify = true): string[] {
   const w = ctl.world;
   const out: string[] = [];
   for (const id of Object.keys(w.save.owned)) {
-    const c = canEvolve(w.px, w.save, id);
-    if (!c.ok) {
+    const sp = w.px.species.get(id);
+    const ready = sp && (canEvolve(w.px, w.save, id, ctl.isBoss, undefined, !!w.gym).ok
+      || (formRoot(w.px, id) ?? sp).stoneEvolutions?.some(({ itemId }) => canEvolve(w.px, w.save, id, ctl.isBoss, itemId, !!w.gym).ok));
+    if (!ready) {
       notified.delete(id);
       continue;
     }
     out.push(id);
     if (notify && !notified.has(id)) {
       notified.add(id);
-      toast(`${ga(c.from.name)} 진화할 수 있어요! 상세 보기에서 진화시킬 수 있어요`);
+      toast(`${ga(sp.name)} 진화할 수 있어요! 상세 보기에서 진화시킬 수 있어요`);
     }
   }
   return out;

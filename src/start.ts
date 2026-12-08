@@ -1,3 +1,4 @@
+import './app/browserValidation';
 import { registerSW } from 'virtual:pwa-register';
 import './styles.css';
 import './ui/title.css';
@@ -5,10 +6,23 @@ import { Session } from './app/session';
 import { LOCAL_KEY, type LoadResult } from './net/saveStore';
 import { loadActivePack } from './packData';
 import { $ } from './ui/dom';
+import { animateTitleWildlife } from './ui/titleWildlife';
+import { paintTitleLight } from './ui/titleLight';
+import { watchTitlePeriod } from './ui/titleTime';
 
 const button = $('title-start') as HTMLButtonElement;
 const label = $('title-action');
 const message = $('boot-msg');
+const title = $('boot');
+const light = title.querySelector<HTMLCanvasElement>('.title-light')!;
+const wildlife = title.querySelector<HTMLCanvasElement>('.title-wildlife')!;
+let stopWildlife: (() => void) | undefined;
+const stopClock = watchTitlePeriod((period) => {
+  stopWildlife?.();
+  title.dataset.period = period.id;
+  paintTitleLight(light, period.id);
+  stopWildlife = animateTitleWildlife(wildlife, period.cast);
+});
 
 function showError(error: unknown): void {
   console.error(error);
@@ -33,7 +47,7 @@ async function openTitle(): Promise<void> {
     const place = pack.journey.locations.find((entry) => entry.id === placeId);
     label.textContent = save ? '이어하기' : '게임 시작';
     message.textContent = save
-      ? [place?.name, `단계 ${save.stage}`, `도감 ${save.dex.length}종`].filter(Boolean).join(' · ')
+      ? [save.trainerName, place?.name, `단계 ${save.stage}`, `도감 ${save.dex.length}종`].filter(Boolean).join(' · ')
       : `${place!.name}에서 출발`;
   }
 
@@ -55,6 +69,8 @@ async function openTitle(): Promise<void> {
   window.addEventListener('keydown', onEnter);
   button.addEventListener('click', async () => {
     button.disabled = true;
+    stopClock();
+    stopWildlife?.();
     window.removeEventListener('storage', onStorage);
     window.removeEventListener('keydown', onEnter);
     label.textContent = '준비 중…';

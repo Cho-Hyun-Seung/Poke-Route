@@ -12,7 +12,7 @@
   background: #315647;
   text-align: center;
 }
-.title-art {
+.title-art, .title-light, .title-wildlife {
   position: absolute;
   z-index: -2;
   inset: 0;
@@ -21,6 +21,38 @@
   object-fit: cover;
   object-position: 58% 52%;
   image-rendering: pixelated;
+}
+.title-art { z-index: -5; filter: var(--land-light, none); }
+.title-screen::before {
+  content: ''; position: absolute; inset: 0; z-index: -4; pointer-events: none;
+  background: var(--sky-light, transparent); mix-blend-mode: var(--light-blend, multiply);
+}
+.title-light { z-index: -3; pointer-events: none; }
+.title-wildlife { pointer-events: none; filter: var(--wild-light, none); }
+.title-screen[data-period='dawn'] {
+  --land-light: grayscale(.75) saturate(.72) brightness(.89);
+  --sky-light: linear-gradient(#65638d, #b19cb9 24%, #f8c9b4 40%, #9f9eaf 56%, #999aaf);
+  --wild-light: saturate(.78) brightness(.84);
+}
+.title-screen[data-period='morning'] {
+  --land-light: saturate(.91) brightness(1.02);
+  --sky-light: linear-gradient(#a7d7ef, #c7e6df 26%, #ffedbf 45%, transparent 68%);
+  --light-blend: soft-light;
+  --wild-light: saturate(.94);
+}
+.title-screen[data-period='day'] {
+  --land-light: hue-rotate(12deg) saturate(1.07) contrast(1.04);
+  --sky-light: linear-gradient(#65baff, #98d1ff 24%, #d7edf3 40%, transparent 62%);
+  --light-blend: soft-light;
+}
+.title-screen[data-period='evening'] {
+  --sky-light: linear-gradient(#eeb0a6, #ffc08d 30%, #ffd095 44%, #ebba98 68%, #cea69d);
+  --wild-light: sepia(.17) saturate(1.04) brightness(.92);
+}
+.title-screen[data-period='night'] {
+  --land-light: grayscale(.82) brightness(.84);
+  --sky-light: linear-gradient(#303659, #43567f 25%, #7089a1 43%, #57758a 60%, #536b83);
+  --wild-light: saturate(.66) brightness(.73);
 }
 .title-screen::after {
   content: '';
@@ -87,7 +119,7 @@
 .title-screen ~ .rotate { display: none; }
 @media (max-width: 600px) {
   .title-screen { padding-top: max(15vh, env(safe-area-inset-top)); }
-  .title-art { object-position: 50% 52%; }
+  .title-art, .title-light, .title-wildlife { object-position: 50% 52%; }
   #game-title { font-size: clamp(48px, 13.5vw, 76px); }
   .title-start { min-height: 54px; min-width: min(100%, 204px); font-size: 18px; }
 }
@@ -96,4 +128,7 @@
   #game-title { font-size: clamp(40px, 16vh, 76px); }
   .title-menu { gap: 8px; }
   .title-start { min-height: 46px; padding-block: 8px; font-size: 17px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .title-menu { align-self: flex-end; width: auto; margin-right: 3vw; }
 }

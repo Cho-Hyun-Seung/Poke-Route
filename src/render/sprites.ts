@@ -8,7 +8,7 @@ export interface SpriteMeta {
   origin: { x: number; y: number };
   directions: string[];
   clips: Record<Clip, number>;
-  sheets: Record<string, { idleMs: number; moveMs: number; files: Partial<Record<Clip, string>> }>;
+  sheets: Record<string, { idleMs: number; moveMs: number; files: Partial<Record<Clip, string>>; shiny?: Partial<Record<Clip, string>> }>;
 }
 
 export const ATTACK_MS = 700;
@@ -21,19 +21,20 @@ export function dirRow(dx: number, dy: number): number {
   return OCT2ROW[o] ?? 0;
 }
 
-export const texKey = (clip: Clip, dexNo: number) => `${clip}_${dexNo}`;
-export const animKey = (clip: Clip, dexNo: number, row: number) => `${clip}_${dexNo}_${row}`;
+export const texKey = (clip: Clip, dexNo: number, shiny = false) => `${shiny ? 'shiny_' : ''}${clip}_${dexNo}`;
+export const animKey = (clip: Clip, dexNo: number, row: number, shiny = false) => `${texKey(clip, dexNo, shiny)}_${row}`;
 
-export function createAnims(scene: Phaser.Scene, meta: SpriteMeta): void {
+export function createAnims(scene: Phaser.Scene, meta: SpriteMeta, shinyDex?: number): void {
   for (const [n, s] of Object.entries(meta.sheets)) {
     const dex = Number(n);
+    if (shinyDex !== undefined && shinyDex !== dex) continue;
     for (const clip of ['idle', 'move', 'attack'] as Clip[]) {
-      const key = texKey(clip, dex);
+      const key = texKey(clip, dex, shinyDex !== undefined);
       if (!scene.textures.exists(key)) continue;
       const cols = meta.clips[clip];
       const ms = clip === 'idle' ? s.idleMs : clip === 'move' ? s.moveMs : ATTACK_MS;
       for (let row = 0; row < meta.directions.length; row++) {
-        const k = animKey(clip, dex, row);
+        const k = animKey(clip, dex, row, shinyDex !== undefined);
         if (scene.anims.exists(k)) continue;
         scene.anims.create({
           key: k,

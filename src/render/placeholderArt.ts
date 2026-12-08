@@ -62,22 +62,20 @@ export function makePlaceholderTextures(scene: Phaser.Scene, pack: Pack): void {
   g.fillRect(0, 18, 20, 4);
   g.generateTexture('trainer', 20, 32);
   drawCenterTexture(g);
-  // 볼 6×6(×2)
-  g.clear();
-  g.fillStyle(0x1b1b1f);
-  g.fillCircle(6, 6, 6);
-  g.fillStyle(0xe5544b);
-  g.slice(6, 6, 5, Math.PI, 0, false);
-  g.fillPath();
-  g.fillStyle(0xf4f4f4);
-  g.slice(6, 6, 5, 0, Math.PI, false);
-  g.fillPath();
-  g.fillStyle(0x1b1b1f);
-  g.fillRect(1, 5, 10, 2);
-  g.fillRect(4, 4, 4, 4);
-  g.fillStyle(0xffffff);
-  g.fillRect(5, 5, 2, 2);
-  g.generateTexture('ball', 12, 12);
+  for (const [kind, top] of [['poke', 0xe5544b], ['great', 0x3677cf], ['ultra', 0x333540]] as const) {
+    g.clear();
+    g.fillStyle(0x1b1b1f).fillCircle(6, 6, 6);
+    g.fillStyle(0xf4f4f4).fillCircle(6, 6, 5);
+    g.fillStyle(top).beginPath().slice(6, 6, 5, Math.PI, 0, false).fillPath();
+    if (kind !== 'poke') {
+      g.fillStyle(kind === 'great' ? 0xed5a51 : 0xffd856);
+      g.fillRect(3, 2, 2, 3).fillRect(7, 2, 2, 3);
+      if (kind === 'ultra') g.fillRect(5, 3, 2, 1);
+    }
+    g.fillStyle(0x1b1b1f).fillRect(1, 5, 10, 2).fillRect(4, 4, 4, 4);
+    g.fillStyle(0xffffff).fillRect(5, 5, 2, 2);
+    g.generateTexture(`ball_${kind}`, 12, 12);
+  }
   // 2px 입자
   g.clear();
   g.fillStyle(0xffffff);
