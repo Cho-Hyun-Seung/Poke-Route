@@ -59,14 +59,14 @@ html{scrollbar-color:#3d3d47 #111114}
 
 /* 게임 루트: 논리 360×640 */
 .game{position:relative;width:360px;height:640px;margin:0 auto;display:grid;
-  grid-template-rows:48px 32px 368px 80px 112px;grid-template-areas:"hud" "prog" "field" "party" "panel";overflow:hidden;background:var(--bg)}
+  grid-template-rows:48px 32px 368px 104px 88px;grid-template-areas:"hud" "prog" "field" "party" "panel";overflow:hidden;background:var(--bg)}
 .mode-web .game{width:1140px;height:auto;min-height:640px;grid-template-columns:300px 360px 1fr;
-  grid-template-rows:48px 32px 448px 80px;grid-template-areas:"side hud panel" "side prog panel" "side field panel" "side party panel";column-gap:0}
+  grid-template-rows:48px 32px 448px 104px;grid-template-areas:"side hud panel" "side prog panel" "side field panel" "side party panel";column-gap:0}
 @media (max-width:1180px){.mode-web .game{width:100%;grid-template-columns:260px 360px 1fr}}
 @media (max-width:420px){
   .mode-mobile .stage{padding-inline:0}
   .mode-mobile .device{padding-inline:0}
-  .mode-mobile .game{width:min(360px,100%);height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:48px 32px auto 80px 112px}
+  .mode-mobile .game{width:min(360px,100%);height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:48px 32px auto 104px 88px}
   .mode-mobile .field canvas{height:auto;aspect-ratio:360/368}
 }
 
@@ -103,16 +103,18 @@ html{scrollbar-color:#3d3d47 #111114}
 
 /* 파티 바 */
 .party{grid-area:party;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#1a1a1f;border-top:1px solid #000}
-.slot{position:relative;display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto 8px 26px;column-gap:4px;row-gap:2px;padding:3px 4px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.slot{position:relative;display:grid;grid-template-columns:36px 1fr;grid-template-rows:26px 8px 1fr;column-gap:4px;row-gap:2px;padding:3px 4px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
 .slot .pt{grid-row:1/3;width:36px;height:36px;border-radius:4px;background:#14141a;image-rendering:pixelated}
 .slot .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .nm b{color:var(--text-2);font-weight:400;margin-left:2px}
 .hpb{height:6px;align-self:center;border-radius:2px;background:#000;overflow:hidden}
 .hpb i{display:block;height:100%;background:var(--hp);transition:width .2s}
-.skill{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px;height:26px;padding:0 6px;border-radius:5px;border:1px solid #2f5d8c;background:#1e3550;font-size:11px}
-.skill .pips{display:flex;gap:2px}.skill .pips i{width:5px;height:8px;border-radius:1px;background:var(--pp)}.skill .pips i.e{background:#2b3a4c}
-.skill:disabled{border-color:var(--line);background:#24242a;color:var(--text-3);cursor:default}
-.skill.queued{background:#2f6fb0;border-color:#a9d4ff}
+.skills{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 10px}
+.slot .skills{flex-direction:column;justify-content:center;gap:4px}
+.skill{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-size:10px}
+.slot .skill b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.skill i{flex:none;width:10px;height:10px;border:1px solid var(--pp);border-radius:50%;background:conic-gradient(var(--pp) var(--sweep,0deg),transparent 0)}
+
 .slot.empty{place-items:center;display:grid;grid-template-columns:1fr;color:var(--text-3);font-size:11px;border-style:dashed}
 .slot.exhausted{opacity:.5}
 .slot .rest{position:absolute;right:4px;top:3px;font-size:10px;color:var(--text-2)}
@@ -136,7 +138,6 @@ html{scrollbar-color:#3d3d47 #111114}
 .row canvas{width:36px;height:36px;image-rendering:pixelated;background:#14141a;border-radius:4px}
 .row .t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .row .t b{font-size:12px}.row .t span{font-size:10px;color:var(--text-2)}
-.stars{color:var(--accent);letter-spacing:-1px;font-size:10px}
 .btn{height:26px;padding:0 8px;border-radius:5px;border:1px solid var(--line);background:var(--surface-2);font-size:11px;white-space:nowrap}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:#ffe39c;font-weight:700}
 .btn:disabled{opacity:.45;cursor:default}
@@ -294,11 +295,11 @@ const DIRS = ["down","down-right","right","up-right","up","up-left","left","down
 const OCT2ROW = [2,1,0,7,6,5,4,3];
 const FW=144, FH=120, OX=72, OY=78;
 const SPECIES = {
-  16:{n:"구구",types:["normal","flying"],skill:"바람일으키기",pp:3,unlock:9},
-  19:{n:"꼬렛",types:["normal"],skill:"필살앞니",pp:3,unlock:10},
-  10:{n:"캐터피",types:["bug"],skill:"실뿜기",pp:3,unlock:5},
-  13:{n:"뿔충이",types:["bug","poison"],skill:"실뿜기",pp:3,unlock:5},
-  25:{n:"피카츄",types:["electric"],skill:"전기자석파",pp:3,unlock:8,rare:true},
+  16:{n:"구구",types:["normal","flying"],basic:"몸통박치기",basicMs:1500,skill:"바람일으키기",skillMs:2500,regenMs:18000,pp:3,unlock:9},
+  19:{n:"꼬렛",types:["normal"],basic:"몸통박치기",basicMs:1500,skill:"필살앞니",skillMs:4200,regenMs:20000,pp:3,unlock:10},
+  10:{n:"캐터피",types:["bug"],basic:"몸통박치기",basicMs:1500,skill:"실뿜기",skillMs:5500,regenMs:20000,pp:3,unlock:5},
+  13:{n:"뿔충이",types:["bug","poison"],basic:"독침",basicMs:1100,skill:"실뿜기",skillMs:5500,regenMs:20000,pp:3,unlock:5},
+  25:{n:"피카츄",types:["electric"],basic:"전기쇼크",basicMs:1900,skill:"전기자석파",skillMs:6500,regenMs:20000,pp:3,unlock:8,rare:true},
   41:{n:"주뱃"},74:{n:"꼬마돌"},46:{n:"파라스"},35:{n:"삐삐",rare:true},50:{n:"디그다"},66:{n:"알통몬"},95:{n:"롱스톤",rare:true}
 };
 const ZONES=[
@@ -330,8 +331,9 @@ function mkPortrait(id,size=36){const c=document.createElement("canvas");c.width
 
 // ---------- 상태 ----------
 const S={mode:"mobile",scene:"field",coins:1284,stage:7,caps:4,envN:0,envLeft:899,tab:"party",expanded:false,
-  owned:{16:{lv:9,st:2},19:{lv:8,st:2},10:{lv:6,st:1},13:{lv:5,st:1}},
+  owned:{16:{lv:9,xp:0},19:{lv:8,xp:0},10:{lv:6,xp:0},13:{lv:5,xp:0}},
   party:[16,19,10], focus:null,focusT:0, boss:null, auto:false, repeat:false};
+const BATTLE_XP=10, CAPTURE_XP=10;
 const W=360,H=368;
 const cv=document.getElementById("cv"); const ctx=cv.getContext("2d");
 const DPR=Math.max(1,Math.round(window.devicePixelRatio||1));
@@ -356,7 +358,7 @@ function spawnWild(){
 function makeAllies(){
   units=units.filter(u=>u.side!=="ally");
   S.party.forEach((id,i)=>{ if(id==null) return; const [x,y]=IDLE[i];
-    units.push({uid:uid++,side:"ally",slot:i,id,x,y,row:2,clip:"idle",t:0,hp:60,max:60,cd:rnd(0,800),pp:2,queued:false,state:"idle",rest:0}); });
+    units.push({uid:uid++,side:"ally",slot:i,id,x,y,row:2,clip:"idle",t:0,hp:60,max:60,basicCd:0,skillCd:0,pp:SPECIES[id].pp,ppTimer:0,state:"idle",rest:0}); });
 }
 function resetField(){
   units=[];fx=[];spawnTimers=[]; makeAllies();
@@ -393,12 +395,21 @@ function step(dt){
       else {
         let tgt=units.find(w=>w.uid===S.focus&&S.focusT>0&&w.state!=="capturing"&&w.state!=="fleeing");
         if(!tgt) tgt=wilds.slice().sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
-        u.cd-=dt;
+        const sp=SPECIES[u.id];
+        u.basicCd=Math.max(0,u.basicCd-dt);
+        u.skillCd=Math.max(0,u.skillCd-dt);
+        if(u.pp<sp.pp){
+          u.ppTimer+=dt;
+          if(u.ppTimer>=sp.regenMs){u.pp++;u.ppTimer=u.pp===sp.pp?0:u.ppTimer-sp.regenMs;}
+        }
         if(!tgt){const [ix,iy]=IDLE[u.slot];const dx=ix-u.x,dy=iy-u.y,d=Math.hypot(dx,dy); if(d>2){vx=dx/d*30*dt/1000;vy=dy/d*30*dt/1000;}}
         else { const range=tgt.side==="boss"?34:22; const dx=tgt.x-u.x,dy=tgt.y-u.y,d=Math.hypot(dx,dy);
           if(d>range){vx=dx/d*40*dt/1000;vy=dy/d*40*dt/1000;}
           else { u.row=dirRow(dx,dy);
-            if(u.cd<=0){ u.cd=1100; u.clip="attack"; u.t=0; const big=u.queued; u.queued=false; if(big)u.pp--;
+            const big=S.owned[u.id].lv>=sp.unlock && u.pp>0 && u.skillCd===0;
+            if(big||u.basicCd===0){
+              if(big){u.skillCd=sp.skillMs;u.pp--;}else{u.basicCd=sp.basicMs;}
+              u.clip="attack"; u.t=0;
               const dmg=Math.round((big?26:9)*rnd(.9,1.1)*(tgt.side==="boss"?20:1)); tgt.hp=Math.max(0,tgt.hp-dmg);
               if(tgt.side==="wild"){tgt.aggro=u.uid;}
               popup(tgt.x,tgt.y-(tgt.side==="boss"?64:34),dmg.toLocaleString(),big?"#ffe089":"#fff");
@@ -422,31 +433,54 @@ function step(dt){
     spawnTimers=spawnTimers.map(t=>t-dt); const done=spawnTimers.filter(t=>t<=0).length; spawnTimers=spawnTimers.filter(t=>t>0); for(let i=0;i<done;i++) spawnWild();}
   if(S.pendingBoss!=null){const w=S.pendingBoss;S.pendingBoss=null;endBoss(w);return;}
   for(const f of fx) f.t+=dt; fx=fx.filter(f=>f.t<f.life);
+  renderClocks();
   if(S.boss) renderBossHud();
 }
 function exhaust(a){a.state="retreat"; toast(`${SPECIES[a.id].n}가 지쳤어요`); renderParty();}
 function startCapture(w){w.state="capturing";w.cap=0;w.tap=false;w.p=SPECIES[w.id].rare?.45:.6;
   popup(w.x,w.y-44,`포획 ${Math.round(w.p*100)}%`,"#a9d4ff");}
+function grantXp(o, amount){
+  const before=o.lv;
+  o.xp+=amount;
+  while(o.lv<50&&o.xp>=o.lv*10){o.xp-=o.lv*10;o.lv++;}
+  if(o.lv===50)o.xp=0;
+  return o.lv>before;
+}
+function captureGrowth(id, count=1, bonus=0){
+  const existing=S.owned[id];
+  const o=existing??(S.owned[id]={lv:1,xp:0});
+  return grantXp(o,(count-(existing?0:1)+bonus)*CAPTURE_XP);
+}
+function partyGrowth(battles=1){
+  return S.party.filter(id=>id!=null&&grantXp(S.owned[id],battles*BATTLE_XP));
+}
 function endCapture(w){
   const p=Math.min(.95,w.p+(w.tap?.1:0)); const ok=Math.random()<p; const sp=SPECIES[w.id];
-  if(ok){ const isNew=!S.owned[w.id]; if(isNew){S.owned[w.id]={lv:1,st:1}; toast(`새로운 종! ${sp.n} 도감 등록`);}
-    const c=Math.round(25*(1+.02*Object.keys(S.owned).length)); S.coins+=c; popup(w.x,w.y-30,`+${c}`,"#ffd75e");
+  const grown=new Set();
+  if(ok){ const isNew=!S.owned[w.id]; const maxed=S.owned[w.id]?.lv===50;
+    if(captureGrowth(w.id))grown.add(w.id);
+    if(isNew)toast(`새로운 종! ${sp.n} 도감 등록`);
+    if(!isNew&&!maxed)popup(w.x,w.y-44,`재포획 경험치 +${CAPTURE_XP}`,"#a9d4ff");
+    const c=Math.round(25*(1+.02*Object.keys(S.owned).length)*(maxed?3:1)); S.coins+=c; popup(w.x,w.y-30,`+${c}`,"#ffd75e");
     for(let i=0;i<8;i++) fx.push({k:"star",x:w.x,y:w.y-6,vx:rnd(-40,40),vy:rnd(-60,-20),t:0,life:600});
     S.caps++; log(`<b>${sp.n}</b> 포획 성공 +${c}`);
     if(S.caps>=10){ if(S.stage===10){S.caps=10;} else {S.caps=0;S.stage++;toast(`단계 ${S.stage} 도달`);} }
-    units=units.filter(u=>u!==w); renderAll();
-  } else { w.state="fleeing"; w.fade=500; const c=Math.round(25*.3); S.coins+=c; popup(w.x,w.y-30,`도망 +${c}`,"#b9b6aa"); log(`${sp.n}가 볼에서 빠져나갔어요`); renderAll(); }
+    units=units.filter(u=>u!==w);
+  } else { w.state="fleeing"; w.fade=500; const c=Math.round(25*.3); S.coins+=c; popup(w.x,w.y-30,`도망 +${c}`,"#b9b6aa"); log(`${sp.n}가 볼에서 빠져나갔어요`); }
+  for(const id of partyGrowth())grown.add(id);
+  for(const id of grown)toast(`${SPECIES[id].n} Lv.${S.owned[id].lv} 달성!`);
+  renderAll();
 }
 function endBoss(win){
   const bu=units.find(u=>u.side==="boss"); const left=bu?bu.hp:0;
-  openModal(win?`<h2>보스 포획!</h2><p class="sub">피카츄가 파티에 합류했어요 · 별 +1</p>
+  if(win){captureGrowth(25,1,1);partyGrowth();S.stage=11;S.caps=0;}
+  openModal(win?`<h2>보스 포획!</h2><p class="sub">피카츄 Lv.${S.owned[25].lv} · 파티에 편성할 수 있어요.</p>
     <div class="stats"><div class="stat coin"><b>+${(25*20).toLocaleString()}</b><span>코인</span></div><div class="stat"><b>11</b><span>다음 단계</span></div><div class="stat"><b>회복의 방울</b><span>보상 물건</span></div></div>
-    <div class="callout">이제 기술을 자동으로 쓸 수 있어요 — 강화 탭에서 켜고 끌 수 있어요.</div><button class="cta" data-close>2구간으로</button>`
+    <div class="callout">강화 탭에서 슈퍼볼을 살 수 있어요.</div><button class="cta" data-close>2구간으로</button>`
    :`<h2>보스가 버텼어요</h2><p class="sub">남은 HP는 그대로 이어져요. 5분 뒤 다시 도전할 수 있어요.</p>
     <div class="capbar" style="margin-bottom:4px"><i style="width:${Math.round(left/3328*100)}%;background:linear-gradient(90deg,#ff8a7a,#d8392c)"></i></div>
     <div class="caplbl"><span>남은 HP</span><span>재도전 05:00</span></div>
-    <div class="callout">피카츄는 땅 타입 기술에 약해요. 레벨업하거나 편성을 바꿔 보세요.</div><button class="cta" data-close>필드로</button>`);
-  if(win){S.owned[25]={lv:1,st:2};S.stage=11;S.caps=0;}
+    <div class="callout">피카츄의 약점 <img src="../public/types/ground.png" width="16" height="16" alt="땅 타입" style="vertical-align:middle;image-rendering:pixelated"><br>야생전에서 파티를 키우거나 편성을 바꿔 보세요.</div><button class="cta" data-close>필드로</button>`);
   setScene("field"); resetField(); renderAll();
 }
 
@@ -530,6 +564,26 @@ function renderHUD(){
   $("envStrip").innerHTML=Array.from({length:12},(_,i)=>`<i title="${TIMES[i%4][1]} · ${WEATHERS[i%3][1]}" class="${i===S.envN%12?"now":""}" style="background:${TIMES[i%4][2]};${i%3===2?"background-image:repeating-linear-gradient(110deg,#fff5 0 1px,transparent 1px 4px)":i%3===1?"opacity:.7":""}"></i>`).join("");
   $("hint").style.display=S.scene==="boss"?"none":"";
 }
+function moveClocks(sp,slot,level){
+  const learned=level>=sp.unlock?["basic","skill"]:["basic"];
+  return '<span class="skills">'+learned.map(key=>
+    `<span class="skill" data-clock="${slot}" data-move="${key}"><i></i><b>${sp[key]}</b><span></span></span>`
+  ).join("")+'</span>';
+}
+function renderClocks(){
+  for(const el of document.querySelectorAll("[data-clock]")){
+    const u=units.find(a=>a.side==="ally"&&a.slot===Number(el.dataset.clock));
+    if(!u) continue;
+    const sp=SPECIES[u.id],key=el.dataset.move;
+    let remaining=u[key+"Cd"],total=sp[key+"Ms"],label="";
+    if(u.state==="rest"||u.state==="retreat") label=u.state==="rest"?"회복 중":"센터 이동";
+    const pp=!label&&key==="skill"&&!remaining&&!u.pp;
+    if(pp){total=sp.regenMs;remaining=total-u.ppTimer;}
+    const angle=label?0:360*(1-remaining/total);
+    el.style.setProperty("--sweep",angle+"deg");
+    el.lastElementChild.textContent=label||(remaining?(pp?"PP ":"")+(Math.ceil(remaining/100)/10).toFixed(1)+"초":"준비");
+  }
+}
 function renderParty(){
   const el=$("party"); el.innerHTML="";
   S.party.forEach((id,i)=>{
@@ -538,29 +592,26 @@ function renderParty(){
     const d=document.createElement("div"); d.className="slot"+(u&&(u.state==="rest"||u.state==="retreat")?" exhausted":"");
     const pt=mkPortrait(id); pt.className="pt";
     const hp=u?u.hp/u.max:1; const col=hp>.5?"var(--hp)":hp>.2?"var(--hp-mid)":"var(--hp-low)";
-    const unlocked=o.lv>=sp.unlock; const pp=u?u.pp:sp.pp;
     d.innerHTML=`<div class="nm">${sp.n}<b>Lv${o.lv}</b></div><div class="hpb"><i style="width:${hp*100}%;background:${col}"></i></div>
-      <button class="skill${u&&u.queued?" queued":""}" ${!unlocked||pp<1||(u&&u.state!=="idle")?"disabled":""} aria-label="${sp.skill} 사용">
-      <span>${unlocked?sp.skill:`🔒 Lv${sp.unlock}`}</span><span class="pips">${unlocked?Array.from({length:sp.pp},(_,k)=>`<i class="${k<pp?"":"e"}"></i>`).join(""):""}</span></button>
+      ${moveClocks(sp,i,o.lv)}
       ${u&&u.state==="rest"?`<span class="rest">휴식 ${Math.ceil(u.rest/1000)}s</span>`:""}`;
     d.prepend(pt);
-    d.querySelector(".skill").onclick=()=>{if(u){u.queued=!u.queued;renderParty();}};
     el.append(d);
   });
+  renderClocks();
 }
 function renderTab(){
   const b=$("tabbody"); document.querySelectorAll(".tabs button").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===S.tab));
   if(S.tab==="party"){
-    b.innerHTML=`<div class="list">${Object.entries(S.owned).map(([id,o])=>{const sp=SPECIES[id];const cap=o.st*10;const cost=Math.round(10*1.12**o.lv);const inP=S.party.includes(+id);
-      return `<div class="row" data-id="${id}"><span class="pt"></span><div class="t"><b>${sp.n} <span class="stars">${"★".repeat(o.st)}${"☆".repeat(5-o.st)}</span> ${inP?'<span class="tag">출전</span>':""}</b><span>Lv${o.lv}/${cap} · ${sp.skill??""} ${o.lv>=(sp.unlock??99)?"개방":`Lv${sp.unlock} 개방`}</span></div>
-      <div style="display:flex;gap:4px"><button class="btn" data-party="${id}">${inP?"해제":"출전"}</button><button class="btn primary" data-lv="${id}" ${o.lv>=cap||S.coins<cost?"disabled":""}>Lv↑ ${cost}</button></div></div>`}).join("")}</div>`;
+    b.innerHTML=`<div class="list">${Object.entries(S.owned).map(([id,o])=>{const sp=SPECIES[id];const cap=50;const inP=S.party.includes(+id);
+      return `<div class="row" data-id="${id}"><span class="pt"></span><div class="t"><b>${sp.n} ${inP?'<span class="tag">출전</span>':""}</b><span>Lv.${o.lv} · ${o.lv>=cap?"최고 레벨":`경험치 ${o.xp}/${o.lv*10}`}${o.lv>=sp.unlock?` · ${sp.skill}`:""}</span></div>
+      <button class="btn" data-party="${id}">${inP?"해제":"출전"}</button>${inP?moveClocks(sp,S.party.indexOf(+id),o.lv):""}</div>`}).join("")}</div>`;
     b.querySelectorAll(".row").forEach(r=>{const c=mkPortrait(+r.dataset.id);r.querySelector(".pt").replaceWith(c);});
-    b.querySelectorAll("[data-lv]").forEach(x=>x.onclick=()=>{const o=S.owned[x.dataset.lv];const cost=Math.round(10*1.12**o.lv);if(S.coins>=cost){S.coins-=cost;o.lv++;renderAll();}});
     b.querySelectorAll("[data-party]").forEach(x=>x.onclick=()=>{const id=+x.dataset.party;const i=S.party.indexOf(id);
       if(i>=0)S.party[i]=null;else{const e=S.party.indexOf(null);if(e<0){toast("출전 슬롯이 가득 찼어요");return;}S.party[e]=id;} makeAllies();renderAll();});
   } else if(S.tab==="dex"){
     b.innerHTML=ZONES.map((z,zi)=>{const got=z.ids.filter(i=>S.owned[i]).length;return `<div class="dex-zone"><h2><span>${z.name} · ${z.hab}</span><span>${got}/${z.ids.length}${got===z.ids.length?" · 피해 +10%":""}</span></h2>
-      <div class="dex-grid">${z.ids.map(i=>`<div class="dex-cell ${S.owned[i]?"":"unk"}" data-id="${i}"><span class="pt"></span><span>${S.owned[i]?SPECIES[i].n:"???"}</span>${S.owned[i]?`<span class="stars">${"★".repeat(S.owned[i].st)}</span>`:""}</div>`).join("")}</div></div>`}).join("");
+      <div class="dex-grid">${z.ids.map(i=>`<div class="dex-cell ${S.owned[i]?"":"unk"}" data-id="${i}"><span class="pt"></span><span>${S.owned[i]?SPECIES[i].n:"???"}</span>${S.owned[i]?`<span>Lv.${S.owned[i].lv}</span>`:""}</div>`).join("")}</div></div>`}).join("");
     b.querySelectorAll(".dex-cell").forEach(r=>{r.querySelector(".pt").replaceWith(mkPortrait(+r.dataset.id));});
   } else if(S.tab==="bag"){
     b.innerHTML=`<div class="list">
@@ -569,8 +620,7 @@ function renderTab(){
       <div class="row" style="opacity:.5"><span style="font-size:22px;text-align:center">❔</span><div class="t"><b>???</b><span>포획 시 2% 확률로 얻어요</span></div><span></span></div></div>`;
   } else {
     b.innerHTML=`<div class="toggle"><div>볼 업그레이드 · 슈퍼볼<small>포획률 ×1.5 · 보스 1 포획 후 열림</small></div><button class="btn primary" disabled>🔒 2,000</button></div>
-      <div class="toggle"><div>단계 반복<small>10마리를 잡아도 이 단계에 머물러요</small></div><button class="sw" role="switch" aria-checked="${S.repeat}" id="swRepeat" aria-label="단계 반복"></button></div>
-      <div class="toggle"><div>기술 자동 사용<small>🔒 보스 1을 포획하면 열려요</small></div><button class="sw" role="switch" aria-checked="false" disabled aria-label="기술 자동 사용"></button></div>`;
+      <div class="toggle"><div>단계 반복<small>10마리를 잡아도 이 단계에 머물러요</small></div><button class="sw" role="switch" aria-checked="${S.repeat}" id="swRepeat" aria-label="단계 반복"></button></div>`;
     $("swRepeat").onclick=()=>{S.repeat=!S.repeat;renderTab();toast(S.repeat?"이 단계에 머물러요":"단계 반복 꺼짐");};
   }
 }
@@ -606,10 +656,13 @@ function openModal(h){
 function offline(hours){
   const capped=hours>24, eff=Math.min(hours,24);
   const segs=Math.ceil(eff*4); const startN=S.envN;
-  const battles=Math.round(eff*60*5.2), cap=Math.round(battles*.58), fled=battles-cap, coins=Math.round(cap*26.4+fled*7.9);
+  const battles=S.party.some(id=>id!=null)?Math.round(eff*60*5.2):0, cap=Math.round(battles*.58), fled=battles-cap, coins=Math.round(cap*26.4+fled*7.9);
   const st0=S.stage, st1=Math.min(10,S.stage+Math.floor((S.caps+cap)/10));
   const dist={10:Math.round(cap*.47),13:cap-Math.round(cap*.47)};
-  const isNew=!S.owned[13]?[13]:[];
+  const caught=Object.entries(dist).filter(([,n])=>n>0);
+  const isNew=caught.filter(([id])=>!S.owned[id]).map(([id])=>Number(id));
+  const grown=new Set(caught.filter(([id,n])=>captureGrowth(id,n)).map(([id])=>Number(id)));
+  for(const id of partyGrowth(battles))grown.add(id);
   const run=Array.from({length:segs},(_,i)=>{const n=startN+i;return `<i style="background:${TIMES[n%4][2]};${n%3===2?"background-image:repeating-linear-gradient(110deg,#fff6 0 1px,transparent 1px 3px)":""}"></i>`}).join("");
   const hm=h=>`${Math.floor(h)}시간${h%1?` ${Math.round(h%1*60)}분`:""}`;
   openModal(`<div style="font-size:20px">💤</div><h2>다녀오셨어요!</h2>
@@ -625,12 +678,12 @@ function offline(hours){
       <div class="stat coin"><b>+${coins.toLocaleString()}</b><span>코인</span></div>
     </div>
     <div class="stats" style="grid-template-columns:1fr"><div class="stat"><b>단계 ${st0} → ${st1}</b><span>${st1===10?"10단계 보스 앞에서 대기 중 · 일반 포획만 계속했어요":"진행"}</span></div></div>
-    <div class="caught">${Object.entries(dist).map(([id,n])=>`<div data-id="${id}">${isNew.includes(+id)?'<span class="new">NEW</span>':""}<span class="pt"></span>${SPECIES[id].n}<b>×${n}</b></div>`).join("")}
-      <div style="opacity:.6"><span style="height:40px;display:grid;place-items:center;font-size:18px">★</span>별 상승<b>2종</b></div></div>
-    <p class="note" style="margin:-4px 0 10px">보상을 기록하려면 필드로 돌아가 저장하세요.</p>
+    <div class="caught">${caught.map(([id,n])=>`<div data-id="${id}">${isNew.includes(+id)?'<span class="new">NEW</span>':""}<span class="pt"></span>${SPECIES[id].n}<b>×${n}</b></div>`).join("")}
+      </div>${grown.size?`<p class="note">레벨업 · ${[...grown].map(id=>`${SPECIES[id].n} Lv.${S.owned[id].lv}`).join(", ")}</p>`:""}
+    <p class="note" style="margin:-4px 0 10px">플레이 중 30초마다 저장돼요. 바로 기록하려면 저장 버튼을 누르세요.</p>
     <button class="cta" data-close>필드로 돌아가기</button>`);
   $("modal").querySelectorAll(".caught [data-id]").forEach(d=>d.querySelector(".pt").replaceWith(mkPortrait(+d.dataset.id)));
-  S.coins+=coins; S.envN+=segs; S.envLeft=Math.round(rnd(60,899)); if(isNew.length)S.owned[13]=S.owned[13]||{lv:1,st:1};
+  S.coins+=coins; S.envN+=segs; S.envLeft=Math.round(rnd(60,899));
   S.stage=st1; S.caps=st1===10?10:(S.caps+cap)%10; renderAll(); resetField();
   // 오프라인 복귀 연출: 아군 Zz
   units.filter(u=>u.side==="ally").forEach(u=>popup(u.x,u.y-40,"Zz","#fff"));
