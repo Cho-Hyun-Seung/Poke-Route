@@ -1,0 +1,76 @@
+name: pokepoke
+services:
+  mongo:
+    image: mongo:8.0.38
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_root
+    secrets: [mongo_root, mongo_uri]
+    volumes:
+      - mongo_data:/data/db
+      - ./deploy/init-mongo.js:/docker-entrypoint-initdb.d/10-pokepoke.js:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--nodb", "--eval", "const uri = require('fs').readFileSync('/run/secrets/mongo_uri','utf8').trim(); quit(connect(uri).runCommand({ ping: 1 }).ok ? 0 : 1)"]
+      interval: 15s
+      timeout: 6s
+      retries: 6
+      start_period: 30s
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: "8787"
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN in .env}
+      MONGODB_URI_FILE: /run/secrets/mongo_uri
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      TRUST_PROXY_HOPS: "1"
+    secrets: [mongo_uri]
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks: [application, database]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+      start_period: 15s
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      application: {}
+      proxy:
+        aliases: [pokepoke-web]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/index.html"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  mongo_data:
+networks:
+  application: {}
+  database:
+    internal: true
+  proxy:
+    external: true
+    name: pokepoke-edge
+secrets:
+  mongo_root:
+    file: ./.secrets/mongo-root
+  mongo_uri:
+    file: ./.secrets/mongo-uri

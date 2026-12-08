@@ -18,10 +18,17 @@
     "predev": "node tools/sync-assets.mjs",
     "prebuild": "node tools/sync-assets.mjs",
     "test:bundle": "VITE_PACK=placeholder npm run build -- --outDir node_modules/.cache/wild-route-placeholder && tsx tools/check-bundle.ts",
-    "mock-api": "tsx tools/mock-api.ts"
+    "mock-api": "tsx tools/mock-api.ts",
+    "server": "node --import tsx server/index.ts",
+    "test:backend": "node --import tsx --test server/qa.integration.test.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "fastify": "^5.12.8",
+    "google-auth-library": "^11.3.4",
+    "mongodb": "^7.9.1",
     "phaser": "^3.90.0",
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,7 +40,6 @@
     "globals": "^17.14.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.1",
-    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.0",

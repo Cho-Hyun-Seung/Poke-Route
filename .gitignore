@@ -3,3 +3,8 @@ dist/
 dev-dist/
 public/sprites/
 .env*.local
+.env
+.secrets/
+# 운영 nginx 설정은 로컬에만 둔다. 저장소에는 *.example만 올린다.
+deploy/nginx/*
+!deploy/nginx/*.example

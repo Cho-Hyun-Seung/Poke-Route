@@ -1,0 +1,45 @@
+map $upstream_http_content_security_policy $pokepoke_csp {
+    default $upstream_http_content_security_policy;
+    "" "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://lh3.googleusercontent.com; font-src 'self'; worker-src 'self' blob:";
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name game.example.com;
+    return 308 https://game.example.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name game.example.com;
+    ssl_certificate /etc/nginx/ssl/origin.pem;
+    ssl_certificate_key /etc/nginx/ssl/origin.key;
+    include /etc/nginx/conf.d/pokepoke-cloudflare.inc;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Content-Security-Policy $pokepoke_csp always;
+
+    location / {
+        client_max_body_size 0;
+        proxy_request_buffering off;
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        set $frontend pokepoke-web:8080;
+        proxy_pass http://$frontend$request_uri;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Forwarded "";
+        proxy_set_header Connection "";
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header Referrer-Policy;
+        proxy_hide_header Content-Security-Policy;
+        proxy_next_upstream off;
+    }
+}

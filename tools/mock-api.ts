@@ -1,144 +1,211 @@
-// 백엔드 명세서 9장: 개발용 목 서버. 메모리에만 저장한다. 프로덕션에 배포하지 않는다.
-// 실행: npm run mock-api  →  VITE_API_PROXY=http://localhost:8787 npm run dev
+// 로컬 개발 서버. 인증과 저장소는 메모리, 게임 규칙과 요청 검증은 운영 서비스와 공유한다.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { saveV2Schema } from '../src/core/save';
+import { pathToFileURL } from 'node:url';
+import { ObjectId } from 'mongodb';
+import { ApiResponse } from '../server/common/dto/ApiResponse';
+import { BusinessException } from '../server/common/exception/BusinessException';
+import { ErrorCode } from '../server/common/exception/ErrorCode';
+import type { User } from '../server/domain/auth/repository/SessionRepository';
+import { GameService } from '../server/domain/game/service/GameService';
+import {
+  makeSlot,
+  recentReceipts,
+  toStored,
+  type GameReceipt,
+  type SaveSnapshot,
+} from '../server/domain/save/repository/SaveRepository';
+import { SaveService } from '../server/domain/save/service/SaveService';
 import type { SaveData } from '../src/core/types';
-import { loadPack } from './load-packs';
 
-const PORT = Number(process.env.PORT ?? 8787);
-const SKEW_MS = 5 * 60_000;
-const MAX_SAVE = 64 * 1024;
-const pack = loadPack('kanto');
-const speciesById = new Map(pack.species.map((s) => [s.id, s]));
-const itemIds = new Set(pack.items.map((i) => i.id));
-
-interface User { id: string; displayName: string; email: string | null; avatarUrl: string | null }
-interface Row { save: SaveData; revision: number; savedAt: string }
 const users = new Map<string, User>();
-const sessions = new Map<string, string>(); // tokenHash → userId
-const saves = new Map<string, Row>();
+const sessions = new Map<string, string>();
+const saves = new Map<string, SaveSnapshot>();
+const attempts = new Map<string, number[]>();
+const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
-const hash = (t: string) => createHash('sha256').update(t).digest('hex');
-
-function send(res: ServerResponse, status: number, body?: unknown, headers: Record<string, string> = {}): void {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
-  res.end(body === undefined ? '' : JSON.stringify(body));
+function owner(token: string) {
+  const user = users.get(sessions.get(hash(token)) ?? '');
+  if (!user) throw new BusinessException(ErrorCode.UNAUTHENTICATED);
+  return user;
 }
-const err = (res: ServerResponse, status: number, code: string, message: string, extra: object = {}) =>
-  send(res, status, { error: { code, message }, ...extra });
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
+function snapshot(token: string): SaveSnapshot {
+  const user = owner(token);
+  return (
+    saves.get(user.id) ?? {
+      userId: new ObjectId(user.id),
+      slot: null,
+      gameId: null,
+      generation: null,
+      importUsed: false,
+      receipts: [],
+    }
+  );
+}
+
+const repository = {
+  async readForWrite(token: string) {
+    return snapshot(token);
+  },
+  async getSave(token: string) {
+    const current = snapshot(token);
+    if (!current.slot || !current.gameId)
+      throw new BusinessException(ErrorCode.NOT_FOUND, {
+        data: current.generation ? { generation: current.generation } : null,
+      });
+    return toStored(current.slot, current.gameId);
+  },
+  async commitIfUnchanged(
+    token: string,
+    observed: SaveSnapshot,
+    data: SaveData,
+    savedAt: Date,
+    gameId: string,
+    receipt?: GameReceipt,
+  ) {
+    const current = snapshot(token);
+    if (current.generation !== observed.generation || current.slot?.writeId !== observed.slot?.writeId)
+      return false;
+    saves.set(current.userId.toHexString(), {
+      ...current,
+      gameId,
+      importUsed: true,
+      slot: makeSlot(data, (current.slot?.revision ?? 0) + 1, savedAt),
+      receipts: receipt ? recentReceipts(current.receipts, receipt) : current.receipts,
+    });
+    return true;
+  },
+  async clearSave(token: string, observed: SaveSnapshot) {
+    const current = snapshot(token);
+    if (current.generation !== observed.generation || current.slot?.writeId !== observed.slot?.writeId)
+      return false;
+    saves.set(current.userId.toHexString(), {
+      ...current,
+      slot: null,
+      gameId: null,
+      receipts: [],
+      generation: randomUUID(),
+      importUsed: true,
+    });
+    return true;
+  },
+};
+const game = new GameService(repository);
+const saveService = new SaveService(repository, game);
+
+function limit(key: string, max: number) {
+  const now = Date.now();
+  const recent = (attempts.get(key) ?? []).filter((at) => at > now - 60_000);
+  if (recent.length >= max) {
+    throw new BusinessException(ErrorCode.RATE_LIMITED, {
+      retryAfter: Math.ceil((Math.min(...recent) + 60_000 - now) / 1000),
+    });
+  }
+  attempts.set(key, [...recent, now]);
+}
+
+async function readJson(request: IncomingMessage, optional = false): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
-  for await (const c of req) {
-    size += (c as Buffer).length;
-    if (size > 128 * 1024) throw new Error('too_large');
-    chunks.push(c as Buffer);
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 128 * 1024) throw new BusinessException(ErrorCode.TOO_LARGE);
+    chunks.push(chunk);
   }
-  const t = Buffer.concat(chunks).toString('utf8');
-  return t ? JSON.parse(t) : {};
-}
-
-function cookie(req: IncomingMessage, name: string): string | null {
-  const m = (req.headers.cookie ?? '').split(/;\s*/).find((c) => c.startsWith(`${name}=`));
-  return m ? decodeURIComponent(m.slice(name.length + 1)) : null;
-}
-function currentUser(req: IncomingMessage): User | null {
-  const t = cookie(req, 'wr_session');
-  const uid = t ? sessions.get(hash(t)) : undefined;
-  return uid ? (users.get(uid) ?? null) : null;
-}
-
-function checkSave(s: SaveData): string | null {
-  const ids = [...s.party.filter((p): p is string => !!p), ...s.dex, ...Object.keys(s.owned), ...Object.keys(s.pity)];
-  for (const id of ids) if (!speciesById.has(id)) return `없는 종 ${id}`;
-  for (const id of Object.keys(s.items)) if (!itemIds.has(id)) return `없는 물건 ${id}`;
-  for (const [id, owned] of Object.entries(s.owned)) {
-    if (owned.itemId && !itemIds.has(owned.itemId)) return `없는 물건 ${owned.itemId}`;
-    const species = speciesById.get(id)!;
-    if (owned.allowedMoves?.some((move) => !species.moves.includes(move))) return `${id}의 기술 목록 오류`;
-  }
-  if (s.stage > s.maxStage) return 'stage > maxStage';
-  const party = s.party.filter((p): p is string => !!p);
-  if (new Set(party).size !== party.length) return '파티 중복';
-  if (party.some((p) => !s.owned[p])) return '보유하지 않은 종이 파티에 있음';
-  return null;
-}
-
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', 'http://x');
-  const path = url.pathname.replace(/\/$/, '');
-  const method = req.method ?? 'GET';
-  if (method !== 'GET' && req.headers['x-requested-with'] !== 'wildroute') return err(res, 403, 'csrf', 'X-Requested-With 필요');
+  if (optional && size === 0) return undefined;
   try {
-    if (path === '/api/health') return send(res, 200, { ok: true, time: Date.now() });
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new BusinessException(ErrorCode.BAD_REQUEST);
+  }
+}
 
-    if (path === '/api/auth/dev' && method === 'POST') {
-      const body = (await readJson(req)) as { name?: string };
-      const name = (body.name ?? '테스터').slice(0, 30);
-      let u = [...users.values()].find((x) => x.displayName === name);
-      if (!u) {
-        u = { id: randomUUID(), displayName: name, email: `${encodeURIComponent(name)}@example.test`, avatarUrl: null };
-        users.set(u.id, u);
+function json(res: ServerResponse, status: number, body: ApiResponse<unknown>) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(body));
+}
+
+export const mockApi = createServer(async (req, res) => {
+  const path = new URL(req.url ?? '/', 'http://localhost').pathname;
+  const route = req.method + ' ' + path;
+  const token = (req.headers.cookie ?? '').match(/(?:^|;\s*)wr_session=([\w-]+)/)?.[1] ?? '';
+  const success = (data: unknown) => json(res, 200, ApiResponse.success(data));
+  const noContent = () => {
+    res.writeHead(204);
+    res.end();
+  };
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'wildroute')
+      throw new BusinessException(ErrorCode.CSRF);
+    if (route === 'GET /api/health') return success({ ok: true, time: Date.now() });
+    /** POST /api/auth/dev — 개발 이름으로 로컬 테스트 계정에 로그인한다. */
+    if (route === 'POST /api/auth/dev') {
+      const body = (await readJson(req)) as { name?: unknown } | null;
+      if (typeof body !== 'object' || !body || (body.name !== undefined && typeof body.name !== 'string'))
+        throw new BusinessException(ErrorCode.BAD_REQUEST);
+      const name = String(body.name ?? '테스터').slice(0, 30);
+      let user = [...users.values()].find((p) => p.displayName === name);
+      if (!user) {
+        user = {
+          id: new ObjectId().toHexString(),
+          displayName: name,
+          email: `${encodeURIComponent(name)}@example.test`,
+          avatarUrl: null,
+        };
+        users.set(user.id, user);
       }
-      const token = randomBytes(32).toString('base64url');
-      sessions.set(hash(token), u.id);
-      return send(res, 200, { user: u }, { 'Set-Cookie': `wr_session=${token}; HttpOnly; SameSite=Lax; Path=/api; Max-Age=2592000` });
+      const fresh = randomBytes(32).toString('base64url');
+      sessions.set(hash(fresh), user.id);
+      res.setHeader('Set-Cookie', `wr_session=${fresh}; HttpOnly; SameSite=Lax; Path=/api; Max-Age=2592000`);
+      return success({ user });
     }
-    if (path === '/api/auth/google' && method === 'POST')
-      return err(res, 401, 'invalid_token', '목 서버는 구글 토큰을 검증하지 않아요. /api/auth/dev를 쓰세요');
-    if (path === '/api/auth/logout' && method === 'POST') {
-      const t = cookie(req, 'wr_session');
-      if (t) sessions.delete(hash(t));
-      res.writeHead(204, { 'Set-Cookie': 'wr_session=; Path=/api; Max-Age=0' });
-      return res.end();
+    if (route === 'POST /api/auth/google') throw new BusinessException(ErrorCode.INVALID_TOKEN);
+    if (route === 'POST /api/auth/logout') {
+      sessions.delete(hash(token));
+      res.setHeader('Set-Cookie', 'wr_session=; Path=/api; Max-Age=0');
+      return noContent();
     }
-
-    const user = currentUser(req);
-    if (path === '/api/auth/me') return user ? send(res, 200, { user }) : err(res, 401, 'unauthenticated', '로그인이 필요해요');
-    if (!user) return err(res, 401, 'unauthenticated', '로그인이 필요해요');
-
-    if (path === '/api/saves/main') {
-      const row = saves.get(user.id);
-      if (method === 'GET') return row ? send(res, 200, { ...row, serverTime: Date.now() }) : err(res, 404, 'not_found', '저장 없음');
-      if (method === 'DELETE') {
+    const user = owner(token);
+    switch (route) {
+      case 'GET /api/auth/me':
+        return success({ user });
+      case 'GET /api/saves/main':
+        return success(await saveService.readMain(token));
+      case 'PUT /api/saves/main':
+        limit('save:' + user.id, 6);
+        return success(await game.checkpoint(token, await readJson(req)));
+      case 'POST /api/game/start':
+      case 'POST /api/game/actions':
+        limit('game:' + user.id, 120);
+        return success(
+          await (path.endsWith('/start')
+            ? game.start(token, await readJson(req))
+            : game.action(token, await readJson(req))),
+        );
+      case 'DELETE /api/saves/main':
+        await saveService.clearMain(token, await readJson(req, true));
+        return noContent();
+      case 'DELETE /api/account':
         saves.delete(user.id);
-        res.writeHead(204);
-        return res.end();
-      }
-      if (method === 'PUT') {
-        const body = (await readJson(req)) as { save?: unknown; baseRevision?: number | null };
-        if (JSON.stringify(body.save ?? null).length > MAX_SAVE) return err(res, 413, 'too_large', '세이브가 너무 커요');
-        const parsed = saveV2Schema.safeParse(body.save);
-        if (!parsed.success) return err(res, 422, 'invalid_save', parsed.error.issues.map((i) => i.path.join('.')).join(', '));
-        const save = parsed.data as SaveData;
-        const why = checkSave(save);
-        if (why) return err(res, 422, 'invalid_save', why);
-        const now = Date.now();
-        if (save.lastSeen > now + SKEW_MS) return err(res, 422, 'clock_skew', '기기 시계가 미래예요');
-        const cur = row?.revision ?? null;
-        if ((body.baseRevision ?? null) !== cur)
-          return err(res, 409, 'conflict', '다른 기기에서 더 최근에 저장했어요', { current: row });
-        if (row && row.save.worldStartedAt !== save.worldStartedAt)
-          return err(res, 409, 'world_mismatch', '다른 세계의 세이브예요. 초기화 후 저장하세요');
-        if (row && save.lastSeen < row.save.lastSeen) save.lastSeen = row.save.lastSeen;
-        const next: Row = { save, revision: (cur ?? 0) + 1, savedAt: new Date(now).toISOString() };
-        saves.set(user.id, next);
-        return send(res, 200, { revision: next.revision, savedAt: next.savedAt, lastSeen: save.lastSeen });
-      }
+        users.delete(user.id);
+        attempts.delete('save:' + user.id);
+        attempts.delete('game:' + user.id);
+        for (const [key, id] of sessions) if (id === user.id) sessions.delete(key);
+        res.setHeader('Set-Cookie', 'wr_session=; Path=/api; Max-Age=0');
+        return noContent();
+      default:
+        throw new BusinessException(ErrorCode.NOT_FOUND);
     }
-    if (path === '/api/account' && method === 'DELETE') {
-      saves.delete(user.id);
-      for (const [k, v] of sessions) if (v === user.id) sessions.delete(k);
-      users.delete(user.id);
-      res.writeHead(204);
-      return res.end();
-    }
-    return err(res, 404, 'not_found', '없는 경로');
-  } catch (e) {
-    if (e instanceof Error && e.message === 'too_large') return err(res, 413, 'too_large', '본문이 너무 커요');
-    return err(res, 400, 'bad_request', '요청을 읽지 못했어요');
+  } catch (cause) {
+    const error =
+      cause instanceof BusinessException ? cause : new BusinessException(ErrorCode.INTERNAL_ERROR);
+    if (error.retryAfter !== undefined) res.setHeader('Retry-After', error.retryAfter);
+    json(res, error.errorCode.status, ApiResponse.failure(error.errorCode.code, error.message, error.data));
   }
 });
-server.listen(PORT, '127.0.0.1', () => console.log(`mock-api: http://127.0.0.1:${PORT}/api`));
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const port = Number(process.env.PORT ?? 8787);
+  mockApi.listen(port, '127.0.0.1', () => console.log(`mock-api: http://127.0.0.1:${port}/api`));
+}

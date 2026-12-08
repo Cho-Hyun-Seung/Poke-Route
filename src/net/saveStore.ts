@@ -1,24 +1,29 @@
-// 저장소: 게스트는 이 기기(localStorage), 로그인하면 계정(서버). 저장은 사용자가 버튼을 눌렀을 때만.
-import { parseSave, parseSaveJson } from '../core/save';
+// 저장소: 게스트는 이 기기(localStorage), 로그인하면 계정(서버). 기기 저장과 계정 진행 조회.
+import { parseSaveJson } from '../core/save';
 import type { SaveData } from '../core/types';
-import { api, ApiError } from './api';
+import { api } from './api';
+import { loadAccountGame } from './accountGame';
 
 export interface StoredSave {
   save: SaveData;
+  gameId?: string;
   revision: number;
   savedAt: number;
 }
-export type LoadResult = { stored: StoredSave | null; corrupt: boolean };
+export type LoadResult = { stored: StoredSave | null; corrupt: boolean; generation?: string };
+export type GamePosition = { gameId: string; baseRevision: number };
 export type PutResult =
   | { ok: true; revision: number; savedAt: number; lastSeen?: number }
   | { ok: false; reason: 'conflict'; current: StoredSave }
-  | { ok: false; reason: 'network' | 'auth' | 'invalid' | 'server' | 'quota' };
+  | { ok: false; reason: 'account_save_changed'; cause: 'world_mismatch' | 'slot_deleted' }
+  | { ok: false; reason: 'rate_limited'; retryAfterMs: number }
+  | { ok: false; reason: 'network' | 'auth' | 'invalid' | 'server' | 'quota' | 'import_unavailable' };
 
 export interface SaveStore {
   kind: 'local' | 'cloud';
   load(): Promise<LoadResult>;
-  put(save: SaveData, baseRevision: number | null): Promise<PutResult>;
-  clear(): Promise<void>;
+  put?: (save: SaveData, baseRevision: number | null) => Promise<PutResult>;
+  clear(position?: GamePosition): Promise<void>;
 }
 
 export const LOCAL_KEY = 'wildroute_save_v1';
@@ -49,7 +54,7 @@ function withLocalLock<T>(work: () => T): Promise<T> {
   return Promise.resolve(work());
 }
 
-export const localStore: SaveStore = {
+export const localStore: SaveStore & Required<Pick<SaveStore, 'put'>> = {
   kind: 'local',
   async load() {
     const s = ls();
@@ -84,49 +89,10 @@ export const localStore: SaveStore = {
   },
 };
 
-interface ServerSave {
-  save: unknown;
-  revision: number;
-  savedAt: string;
-}
-function fromServer(r: ServerSave): StoredSave | null {
-  const save = parseSave(r.save);
-  return save ? { save, revision: r.revision, savedAt: Date.parse(r.savedAt) } : null;
-}
-
-export const cloudStore: SaveStore = {
+export const cloudStore = {
   kind: 'cloud',
-  async load() {
-    try {
-      const r = await api<ServerSave>('/saves/main');
-      const stored = fromServer(r);
-      return { stored, corrupt: stored === null };
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 404) return { stored: null, corrupt: false };
-      throw e;
-    }
+  load: loadAccountGame,
+  async clear(position: GamePosition) {
+    await api('/saves/main', { method: 'DELETE', json: position });
   },
-  async put(save, baseRevision) {
-    try {
-      const r = await api<{ revision: number; savedAt: string; lastSeen?: number }>('/saves/main', {
-        method: 'PUT',
-        json: { save, baseRevision },
-      });
-      return { ok: true, revision: r.revision, savedAt: Date.parse(r.savedAt), lastSeen: r.lastSeen };
-    } catch (e) {
-      if (!(e instanceof ApiError)) return { ok: false, reason: 'server' };
-      if (e.status === 0) return { ok: false, reason: 'network' };
-      if (e.status === 401) return { ok: false, reason: 'auth' };
-      if (e.status === 409) {
-        const cur = (e.body as { current?: ServerSave } | null)?.current;
-        const stored = cur ? fromServer(cur) : null;
-        if (stored) return { ok: false, reason: 'conflict', current: stored };
-      }
-      if (e.status === 422) return { ok: false, reason: 'invalid' };
-      return { ok: false, reason: 'server' };
-    }
-  },
-  async clear() {
-    await api('/saves/main', { method: 'DELETE' });
-  },
-};
+} satisfies SaveStore;

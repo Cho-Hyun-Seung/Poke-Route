@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+dev-dist
+.env
+.env.*
+.secrets
+coverage
+public/sprites
+server/*.test.ts
