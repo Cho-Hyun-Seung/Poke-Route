@@ -10,6 +10,7 @@
    "pp": 35
   },
   "power": 35,
+  "cooldownMs": 1500,
   "maxPp": 0,
   "ppRegenSec": 0,
   "range": 14
@@ -25,6 +26,7 @@
    "pp": 35
   },
   "power": 40,
+  "cooldownMs": 1200,
   "maxPp": 0,
   "ppRegenSec": 0,
   "range": 14
@@ -40,6 +42,7 @@
    "pp": 35
   },
   "power": 40,
+  "cooldownMs": 1400,
   "maxPp": 0,
   "ppRegenSec": 0,
   "range": 14
@@ -55,6 +58,7 @@
    "pp": 20
   },
   "power": 40,
+  "cooldownMs": 1700,
   "maxPp": 0,
   "ppRegenSec": 0,
   "range": 14
@@ -70,8 +74,9 @@
    "pp": 35
   },
   "power": 15,
-  "maxPp": 0,
-  "ppRegenSec": 0,
+  "cooldownMs": 1100,
+  "maxPp": 4,
+  "ppRegenSec": 15,
   "range": 36
  },
  {
@@ -85,8 +90,9 @@
    "pp": 30
   },
   "power": 40,
-  "maxPp": 0,
-  "ppRegenSec": 0,
+  "cooldownMs": 1900,
+  "maxPp": 3,
+  "ppRegenSec": 18,
   "range": 40
  },
  {
@@ -100,6 +106,7 @@
    "pp": 15
   },
   "power": 20,
+  "cooldownMs": 1800,
   "maxPp": 0,
   "ppRegenSec": 0,
   "range": 14,
@@ -116,6 +123,7 @@
    "pp": 35
   },
   "power": 40,
+  "cooldownMs": 2500,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 40
@@ -131,6 +139,7 @@
    "pp": 15
   },
   "power": 80,
+  "cooldownMs": 4200,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 14
@@ -146,6 +155,7 @@
    "pp": 25
   },
   "power": 50,
+  "cooldownMs": 2400,
   "maxPp": 3,
   "ppRegenSec": 15,
   "range": 14
@@ -161,6 +171,7 @@
    "pp": 15
   },
   "power": 50,
+  "cooldownMs": 3500,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 40,
@@ -177,6 +188,7 @@
    "pp": 10
   },
   "power": 60,
+  "cooldownMs": 5200,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 14
@@ -192,6 +204,7 @@
    "pp": 20
   },
   "power": 15,
+  "cooldownMs": 6000,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 14,
@@ -212,6 +225,7 @@
    "pp": 20
   },
   "power": 0,
+  "cooldownMs": 6500,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 48,
@@ -234,6 +248,7 @@
    "pp": 30
   },
   "power": 0,
+  "cooldownMs": 7000,
   "maxPp": 2,
   "ppRegenSec": 25,
   "range": 32,
@@ -254,6 +269,7 @@
    "pp": 20
   },
   "power": 0,
+  "cooldownMs": 5700,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 40,
@@ -273,6 +289,7 @@
    "pp": 40
   },
   "power": 0,
+  "cooldownMs": 5500,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -293,6 +310,7 @@
    "pp": 5
   },
   "power": 0,
+  "cooldownMs": 8500,
   "maxPp": 2,
   "ppRegenSec": 30,
   "healPct": 0.3,
@@ -309,6 +327,7 @@
    "pp": 30
   },
   "power": 0,
+  "cooldownMs": 4500,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -330,6 +349,7 @@
    "pp": 40
   },
   "power": 0,
+  "cooldownMs": 4700,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -351,6 +371,7 @@
    "pp": 30
   },
   "power": 0,
+  "cooldownMs": 4800,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -372,6 +393,7 @@
    "pp": 15
   },
   "power": 0,
+  "cooldownMs": 5600,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -393,6 +415,7 @@
    "pp": 10
   },
   "power": 0,
+  "cooldownMs": 6200,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -414,6 +437,7 @@
    "pp": 40
   },
   "power": 0,
+  "cooldownMs": 6300,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -435,6 +459,7 @@
    "pp": 30
   },
   "power": 0,
+  "cooldownMs": 8000,
   "maxPp": 2,
   "ppRegenSec": 24,
   "modifier": {
@@ -454,6 +479,7 @@
    "pp": 40
   },
   "power": 0,
+  "cooldownMs": 7500,
   "maxPp": 2,
   "ppRegenSec": 24,
   "modifier": {
@@ -473,6 +499,7 @@
    "pp": 30
   },
   "power": 40,
+  "cooldownMs": 1000,
   "maxPp": 4,
   "ppRegenSec": 14,
   "range": 20
@@ -488,6 +515,7 @@
    "pp": 35
   },
   "power": 60,
+  "cooldownMs": 2900,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 18
@@ -503,6 +531,7 @@
    "pp": 10
   },
   "power": 100,
+  "cooldownMs": 6800,
   "maxPp": 2,
   "ppRegenSec": 28,
   "range": 28,
@@ -519,6 +548,7 @@
    "pp": 20
   },
   "power": 70,
+  "cooldownMs": 3200,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 14
@@ -534,6 +564,7 @@
    "pp": 5
   },
   "power": 60,
+  "cooldownMs": 5400,
   "maxPp": 2,
   "ppRegenSec": 26,
   "range": 36,
@@ -550,6 +581,7 @@
    "pp": 10
   },
   "power": 70,
+  "cooldownMs": 3800,
   "maxPp": 2,
   "ppRegenSec": 20,
   "range": 14
@@ -565,6 +597,7 @@
    "pp": 20
   },
   "power": 50,
+  "cooldownMs": 2800,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 36
@@ -580,6 +613,7 @@
    "pp": 15
   },
   "power": 50,
+  "cooldownMs": 3400,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 14
@@ -595,6 +629,7 @@
    "pp": 15
   },
   "power": 95,
+  "cooldownMs": 5000,
   "maxPp": 2,
   "ppRegenSec": 25,
   "range": 40
@@ -610,6 +645,7 @@
    "pp": 10
   },
   "power": 35,
+  "cooldownMs": 2200,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 25
@@ -625,6 +661,7 @@
    "pp": 25
   },
   "power": 55,
+  "cooldownMs": 3600,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 36,
@@ -641,6 +678,7 @@
    "pp": 25
   },
   "power": 40,
+  "cooldownMs": 2300,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 40
@@ -656,6 +694,7 @@
    "pp": 15
   },
   "power": 95,
+  "cooldownMs": 5300,
   "maxPp": 2,
   "ppRegenSec": 25,
   "range": 40
@@ -671,6 +710,7 @@
    "pp": 30
   },
   "power": 20,
+  "cooldownMs": 3100,
   "maxPp": 3,
   "ppRegenSec": 20,
   "range": 32,
@@ -687,6 +727,7 @@
    "pp": 25
   },
   "power": 40,
+  "cooldownMs": 2100,
   "maxPp": 3,
   "ppRegenSec": 18,
   "range": 40
@@ -702,6 +743,7 @@
    "pp": 40
   },
   "power": 0,
+  "cooldownMs": 7800,
   "maxPp": 2,
   "ppRegenSec": 24,
   "modifier": {
@@ -709,5 +751,85 @@
    "multiplier": 1.25,
    "durationSec": 8
   }
+ },
+ {
+  "id": "peck",
+  "name": "쪼기",
+  "type": "flying",
+  "kind": "attack",
+  "source": {
+   "power": 35,
+   "accuracy": 100,
+   "pp": 35
+  },
+  "power": 35,
+  "cooldownMs": 1300,
+  "maxPp": 0,
+  "ppRegenSec": 0,
+  "range": 14
+ },
+ {
+  "id": "drill_peck",
+  "name": "회전부리",
+  "type": "flying",
+  "kind": "attack",
+  "source": {
+   "power": 80,
+   "accuracy": 100,
+   "pp": 20
+  },
+  "power": 80,
+  "cooldownMs": 4100,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 18
+ },
+ {
+  "id": "spark",
+  "name": "스파크",
+  "type": "electric",
+  "kind": "attack",
+  "source": {
+   "power": 65,
+   "accuracy": 100,
+   "pp": 20
+  },
+  "power": 65,
+  "cooldownMs": 3200,
+  "maxPp": 3,
+  "ppRegenSec": 20,
+  "range": 18
+ },
+ {
+  "id": "horn_attack",
+  "name": "뿔찌르기",
+  "type": "normal",
+  "kind": "attack",
+  "source": {
+   "power": 65,
+   "accuracy": 100,
+   "pp": 25
+  },
+  "power": 65,
+  "cooldownMs": 2100,
+  "maxPp": 3,
+  "ppRegenSec": 18,
+  "range": 16
+ },
+ {
+  "id": "hydro_pump",
+  "name": "하이드로펌프",
+  "type": "water",
+  "kind": "attack",
+  "source": {
+   "power": 120,
+   "accuracy": 80,
+   "pp": 5
+  },
+  "power": 120,
+  "cooldownMs": 6200,
+  "maxPp": 2,
+  "ppRegenSec": 30,
+  "range": 42
  }
 ]

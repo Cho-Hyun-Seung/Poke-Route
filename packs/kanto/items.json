@@ -51,5 +51,37 @@
    "kind": "coinOnCatch",
    "mult": 1.5
   }
+ },
+ {
+  "id": "water_stone",
+  "name": "물의돌",
+  "desc": "진화할 포켓몬에게 사용하면 1개를 소모해요.",
+  "effect": {
+   "kind": "evolutionStone"
+  }
+ },
+ {
+  "id": "thunder_stone",
+  "name": "천둥의돌",
+  "desc": "진화할 포켓몬에게 사용하면 1개를 소모해요.",
+  "effect": {
+   "kind": "evolutionStone"
+  }
+ },
+ {
+  "id": "fire_stone",
+  "name": "불꽃의돌",
+  "desc": "진화할 포켓몬에게 사용하면 1개를 소모해요.",
+  "effect": {
+   "kind": "evolutionStone"
+  }
+ },
+ {
+  "id": "moon_stone",
+  "name": "달의돌",
+  "desc": "진화할 포켓몬에게 사용하면 1개를 소모해요.",
+  "effect": {
+   "kind": "evolutionStone"
+  }
  }
 ]
