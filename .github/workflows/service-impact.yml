@@ -1,0 +1,195 @@
+name: 서비스 영향 판정
+
+on:
+  workflow_call:
+  workflow_run:
+    workflows: [PR 코드 분석]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  target:
+    runs-on: ubuntu-latest
+    if: >-
+      ${{ github.event_name == 'pull_request' ||
+          (github.event.workflow_run.event == 'pull_request' &&
+           github.event.workflow_run.path == '.github/workflows/pr-analysis.yml') }}
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pr: ${{ steps.target.outputs.pr }}
+      head: ${{ steps.target.outputs.head }}
+      base: ${{ steps.target.outputs.base }}
+      merge: ${{ steps.target.outputs.merge }}
+    steps:
+      - id: target
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const {workflow_run: run, pull_request: pull} = context.payload;
+            const headRepo = run?.head_repository ?? pull?.head.repo;
+            if (!headRepo) return;
+            const branch = run?.head_branch ?? pull.head.ref;
+            const head = run?.head_sha ?? pull.head.sha;
+            const {data: prs} = await github.rest.pulls.list({
+              owner, repo, state: 'open', base: 'main', head: headRepo.owner.login + ':' + branch
+            });
+            const match = prs.find(p => p.head.repo?.id === headRepo.id && p.head.sha === head);
+            if (!match) return;
+            const {data: pr} = await github.rest.pulls.get({owner, repo, pull_number: match.number});
+            if (!run) {
+              try {
+                await github.rest.repos.getContent({owner, repo, ref: pr.base.sha, path: '.github/workflows/service-impact.yml'});
+                return; // The protected base owns subsequent reviews.
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+            if (pr.head.sha !== head || !pr.merge_commit_sha) return;
+            core.setOutput('pr', pr.number);
+            core.setOutput('head', head);
+            core.setOutput('base', pr.base.sha);
+            core.setOutput('merge', pr.merge_commit_sha);
+
+  assess:
+    needs: target
+    if: needs.target.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    env:
+      MERGE: ${{ needs.target.outputs.merge }}
+      BASE: ${{ needs.target.outputs.base }}
+      EXTERNAL_ASSESSMENT: ${{ vars.SERVICE_IMPACT_ASSESSMENT }}
+    outputs:
+      decision: ${{ steps.finish.outputs.decision }}
+    steps:
+      # workflow_run checks out the protected default branch. Never execute the
+      # candidate's source, setup scripts or tests in this reviewer.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: policy
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.MERGE }}
+          path: candidate
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id || github.run_id }}
+          path: reports
+          pattern: '{codeql-javascript-typescript,grype-npm,grype-web,grype-api}'
+      - id: prepare
+        env:
+          HEAD_SHA: ${{ needs.target.outputs.head }}
+        run: |
+          trust=unverified
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]] &&
+             [[ "$(git -C candidate rev-parse HEAD^1)" == "$BASE" && "$(git -C candidate rev-parse HEAD^2)" == "$HEAD_SHA" ]] &&
+             git -C candidate diff --quiet "$BASE" HEAD -- .github/workflows/pr-analysis.yml .github/actions/publish-sarif .github/workflows/service-impact.yml .github/ci/impact; then
+            trust=trusted
+          fi
+          echo "trust=$trust" >> "$GITHUB_OUTPUT"
+          echo "needs_model=$(python3 policy/.github/ci/impact/review.py prepare . candidate "$MERGE" "$trust")" >> "$GITHUB_OUTPUT"
+      - name: Codex로 서비스 영향 검토
+        if: steps.prepare.outputs.needs_model == 'true' && env.HAS_CREDENTIAL == 'true'
+        env:
+          HAS_CREDENTIAL: ${{ secrets.OPENAI_API_KEY != '' }}
+        uses: openai/codex-action@7c536bb5d85a1862fb9196883f1e73ac7f857114 # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          working-directory: policy
+          prompt-file: ${{ github.workspace }}/policy/.github/ci/impact/prompt.md
+          output-file: ${{ github.workspace }}/assessment.json
+          permission-profile: ':read-only'
+          codex-args: >-
+            ["--output-schema", "${{ github.workspace }}/policy/.github/ci/impact/schema.json"]
+          allow-users: '*'
+      - id: finish
+        if: ${{ !cancelled() }}
+        env:
+          TRUST: ${{ steps.prepare.outputs.trust }}
+        run: |
+          python3 policy/.github/ci/impact/review.py finish . candidate "$MERGE" "$TRUST" > decision.json
+          echo "decision=$(jq -c . decision.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: service-impact-evidence-${{ github.run_attempt }}
+          path: |
+            decision.json
+            inventory.json
+            assessment.json
+            review-context.json
+
+  publish:
+    needs: [target, assess]
+    if: ${{ !cancelled() && needs.target.outputs.pr != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      statuses: write
+      actions: read
+    concurrency:
+      group: service-impact-publication-${{ needs.target.outputs.pr }}
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR: ${{ needs.target.outputs.pr }}
+          HEAD_SHA: ${{ needs.target.outputs.head }}
+          BASE_SHA: ${{ needs.target.outputs.base }}
+          MERGE: ${{ needs.target.outputs.merge }}
+          SCAN_RUN: ${{ github.event.workflow_run.id || github.run_id }}
+          ASSESS_JOB: ${{ needs.assess.result }}
+          DECISION: ${{ needs.assess.outputs.decision }}
+          EXTERNAL_ASSESSMENT: ${{ vars.SERVICE_IMPACT_ASSESSMENT }}
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const params = {owner, repo, pull_number: Number(process.env.PR)};
+            const {data: pr} = await github.rest.pulls.get(params);
+            const head = process.env.HEAD_SHA, merge = process.env.MERGE;
+            if (pr.state !== 'open' || pr.head.sha !== head || pr.base.sha !== process.env.BASE_SHA || pr.merge_commit_sha !== merge) return;
+            const scans = await github.rest.actions.listWorkflowRuns({
+              owner, repo, workflow_id: 'pr-analysis.yml', head_sha: head, event: 'pull_request', per_page: 1
+            });
+            if (String(scans.data.workflow_runs[0]?.id) !== process.env.SCAN_RUN) return;
+            const hold = {state:'hold', reason:'분석 자료 또는 검토 실행을 확인할 수 없어 병합을 보류합니다.', evidence:[]};
+            let decision = process.env.ASSESS_JOB === 'success' && process.env.DECISION ? JSON.parse(process.env.DECISION) : hold;
+            if (decision.state === 'approve' && !context.payload.workflow_run) {
+              const external = JSON.parse(process.env.EXTERNAL_ASSESSMENT || '{}');
+              if (external.merge !== merge || decision.origin !== '병합 커밋과 보고서에 귀속된 외부 검토') decision = hold;
+            }
+            const states = {
+              approve: ['승인', 'success', 'APPROVE'],
+              reject: ['거절', 'failure', 'REQUEST_CHANGES'],
+              hold: ['보류', 'pending', 'COMMENT']
+            };
+            const [label, state, event] = states[decision.state] ?? states.hold;
+            const url = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
+            const snapshot = '<!-- service-impact ' + head + ' ' + merge + ' ' + decision.state + ' -->';
+            const escape = value => String(value).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[x]);
+            const body = [snapshot, '## 서비스 영향 판정 · ' + label, '', decision.origin ?? '검토 실행 확인', '', '<pre>' + escape(decision.reason).slice(0,3500) + '</pre>',
+              ...decision.evidence.slice(0,12).map(ref => '- <code>' + escape(ref) + '</code>'), '', '[판정 근거 및 실행 기록](' + url + ')'].join('\n');
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {...params, per_page:100});
+            const last = reviews.filter(r => r.user?.login === 'github-actions[bot]' && r.body?.includes('<!-- service-impact ')).at(-1);
+            // Fail closed even if posting the formal review fails.
+            const status = async (s) => {
+              for (const sha of new Set([head, merge])) {
+                await github.rest.repos.createCommitStatus({owner, repo, sha, state:s, context:'Service impact',
+                  description:'병합 결과물의 서비스 영향 · ' + label, target_url:url});
+              }
+            };
+            await status(state === 'success' ? 'pending' : state);
+            if (!last?.body.includes(snapshot) || last.state === 'DISMISSED') {
+              await github.rest.pulls.createReview({...params, commit_id:head, event, body});
+            }
+            if (state === 'success') await status(state);

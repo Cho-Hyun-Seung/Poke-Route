@@ -1,0 +1,11 @@
+[
+  {
+    "category": "codeql-javascript-typescript",
+    "rule": "js/missing-rate-limiting",
+    "file": "server/common/http/requestHooks.ts",
+    "reviewed_commit": "0f1ea64ec9f1e437db842092fb3d2f90bce756b3",
+    "runtime_paths": ["server", "src", "deploy", "Dockerfile", "compose.yaml", "package.json", "package-lock.json"],
+    "evidence": ["server/common/http/requestHooks.ts:77", "server/domain/auth/repository/SessionRepository.ts:107", "server/common/http/requestHooks.ts:86"],
+    "reason": "배포 API는 일반 요청 한도를 판정하기 전에 세션 인증용 MongoDB 작업을 수행합니다. 따라서 최종 응답이 429인 요청도 인증 DB 작업을 소비합니다. 로그인 핸들러의 별도 IP 한도와 구분한 가용성 영향입니다."
+  }
+]

@@ -95,11 +95,15 @@ jobs:
         env:
           GRYPE: ${{ steps.grype.outputs.cmd }}
         run: |
-          "$GRYPE" "sbom:$RUNNER_TEMP/reports/sbom.syft.json" --fail-on high -o sarif --file "$RUNNER_TEMP/reports/grype.sarif"
+          status=0
+          "$GRYPE" "sbom:$RUNNER_TEMP/reports/sbom.syft.json" --fail-on high -o sarif --file "$RUNNER_TEMP/reports/grype.sarif" || status=$?
+          echo "exit-code=$status" >> "$GITHUB_OUTPUT"
+          exit "$status"
       - uses: ./.github/actions/publish-sarif
         if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
         with:
           category: grype-${{ matrix.target }}
+          scan-exit: ${{ steps.scan.outputs.exit-code }}
 
   comment:
     name: PR 코멘트
@@ -112,3 +116,18 @@ jobs:
       contents: read
       pull-requests: write
     uses: ./.github/workflows/pr-analysis-comment.yml
+
+  # The initial policy PR can publish a rejection or a hold before workflow_run
+  # is available on main. Approvals only come from the default-branch workflow.
+  impact:
+    name: 서비스 영향 리뷰
+    needs: [lint, sast, dependencies]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      actions: read
+      contents: read
+      statuses: write
+      pull-requests: write
+    uses: ./.github/workflows/service-impact.yml

@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["assessments"],
+  "properties": {
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ids", "impact", "reason", "evidence"],
+        "properties": {
+          "ids": {"type": "array", "items": {"type": "string"}},
+          "impact": {"type": "string", "enum": ["affected", "not_affected", "unknown"]},
+          "reason": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}
