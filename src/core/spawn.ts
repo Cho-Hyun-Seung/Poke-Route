@@ -1,6 +1,7 @@
 import { BALANCE as B } from '../config/balance';
 import { LAYOUT } from '../config/layout';
 import { recordEncounter } from './discovery';
+import { keepOutsideCenter } from './fieldMovement';
 import { effectiveSlots, environmentAt, lureTypesAt, pickWeighted, totalWeight } from './environment';
 import { currentLocation } from './journey';
 import { makeWild, type World } from './state';
@@ -34,9 +35,9 @@ export function spawnOne(w: World): void {
   if (total <= 0) return;
   const slot = pickWeighted(slots, w.rng.next() * total);
   const g = LAYOUT.GRASS[w.rng.int(LAYOUT.GRASS.length)] ?? LAYOUT.GRASS[0];
-  const x = g.x + w.rng.next() * g.w;
-  const y = g.y + w.rng.next() * g.h;
-  const u = makeWild(w, slot.speciesId, slot.level, w.save.stage, x, y);
+  const point = { x: g.x + w.rng.next() * g.w, y: g.y + w.rng.next() * g.h };
+  keepOutsideCenter(point);
+  const u = makeWild(w, slot.speciesId, slot.level, w.save.stage, point.x, point.y);
   u.timerMs = Math.round(w.rng.range(B.WANDER_PAUSE_MS[0], B.WANDER_PAUSE_MS[1]));
   const shinyChance = (boosts?.shiny_incense ?? 0) > w.now ? B.SHINY_CHANCE_MULT : 1;
   if (w.rng.int(B.SHINY_ODDS) < shinyChance) u.shiny = true;

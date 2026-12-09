@@ -1,5 +1,6 @@
 import { BALANCE as B } from '../config/balance';
 import { LAYOUT } from '../config/layout';
+import { CENTER_EXIT } from './fieldMovement';
 import {
   allyMaxHp,
   allyMoveSpeed,
@@ -123,7 +124,7 @@ export function refreshAllyStats(w: World, u: Unit): void {
 }
 
 export function makeAlly(w: World, slot: 0 | 1 | 2, speciesId: string, atIdle = false): Unit {
-  const pos = atIdle ? LAYOUT.ALLY_IDLE[slot] : LAYOUT.TRAINER;
+  const pos = atIdle ? LAYOUT.ALLY_IDLE[slot] : CENTER_EXIT;
   const u = baseUnit(w.nextUid++, 'ally', speciesId, pos.x, pos.y);
   u.slot = slot;
   applyAllyStats(w, u);

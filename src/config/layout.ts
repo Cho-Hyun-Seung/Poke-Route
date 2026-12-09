@@ -3,6 +3,8 @@ export interface Rect { x: number; y: number; w: number; h: number }
 
 export const LOGICAL = { w: 180, h: 320 } as const;
 export const RENDER_SCALE = 2;
+/** 회복센터 텍스처 크기와 문 위치(렌더 px). 문 아래를 TRAINER에 맞춘다. */
+export const CENTER = { w: 64, h: 60, doorX: 32, doorY: 58 } as const;
 
 export const LAYOUT = {
   HUD: { x: 0, y: 0, w: 180, h: 24 },
@@ -15,9 +17,9 @@ export const LAYOUT = {
   ],
   TRAINER: { x: 20, y: 208 },
   ALLY_IDLE: [
-    { x: 36, y: 212 },
-    { x: 48, y: 204 },
-    { x: 60, y: 212 },
+    { x: 48, y: 212 },
+    { x: 60, y: 204 },
+    { x: 72, y: 212 },
   ],
   BOSS_SPAWN: { x: 90, y: 120 },
   PARTY_BAR: { x: 0, y: 224, w: 180, h: 52 },

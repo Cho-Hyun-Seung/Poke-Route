@@ -2,6 +2,7 @@ import { BALANCE as B } from '../config/balance';
 import { LAYOUT } from '../config/layout';
 import { casterArea, castMove, dist, needsModifier, resolveBurrow, speedFactor, tickBind } from './combat';
 import { wildChaseSpeed } from './formulas';
+import { keepOutsideCenter, moveToward } from './fieldMovement';
 import { getMove, getSpecies } from './pack';
 import { findUnit, hasStatus, isExhausted, isTargetable, itemEffect, type World } from './state';
 import { movePp, moveUnlock, regenPp, selectedMoves, tickMoveCooldowns } from './moveset';
@@ -15,27 +16,7 @@ export function clampToField(u: Unit): void {
   if (u.x > F.x + F.w) u.x = F.x + F.w;
   if (u.y < F.y) u.y = F.y;
   if (u.y > F.y + F.h) u.y = F.y + F.h;
-}
-
-/** 목표 지점으로 이동. 도착하면 true. */
-export function moveToward(u: Unit, tx: number, ty: number, speed: number, dt: number, stopAt = 0): boolean {
-  const dx = tx - u.x;
-  const dy = ty - u.y;
-  const d = Math.hypot(dx, dy);
-  if (d <= stopAt + B.ARRIVE_PX * 0.5) return true;
-  const step = (speed * dt) / 1000;
-  if (step <= 0) return false;
-  u.faceX = dx;
-  u.faceY = dy;
-  if (step >= d - stopAt) {
-    const k = (d - stopAt) / d;
-    u.x += dx * k;
-    u.y += dy * k;
-    return true;
-  }
-  u.x += (dx / d) * step;
-  u.y += (dy / d) * step;
-  return false;
+  keepOutsideCenter(u, isExhausted(u));
 }
 
 // ---------- 아군 ----------
@@ -142,6 +123,10 @@ export function allyTick(w: World, u: Unit, dt: number): void {
     if (u.restMs <= 0) {
       u.restMs = 0;
       u.hp = u.maxHp;
+      // 동시에 회복해도 문 아래에 겹쳐 서지 않도록 각자 필드 쪽 대기 위치에서 복귀한다.
+      const exit = LAYOUT.ALLY_IDLE[u.slot ?? 0];
+      u.x = u.prevX = exit.x;
+      u.y = u.prevY = exit.y;
       u.state = 'idle';
       u.timerMs = 0;
       w.events.push({ t: 'returned', uid: u.uid });
@@ -251,6 +236,7 @@ export function wildTick(w: World, u: Unit, dt: number): void {
   if (!u.wanderTo) {
     const m = B.FIELD_MARGIN_PX;
     u.wanderTo = { x: F.x + m + w.rng.next() * (F.w - 2 * m), y: F.y + m + w.rng.next() * (F.h - 2 * m) };
+    keepOutsideCenter(u.wanderTo);
   }
   if (moveToward(u, u.wanderTo.x, u.wanderTo.y, u.moveSpeed * speedFactor(u), dt)) {
     u.wanderTo = undefined;

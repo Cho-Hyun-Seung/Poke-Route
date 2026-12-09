@@ -1,5 +1,5 @@
 import { BALANCE as B } from '../config/balance';
-import { moveToward } from './ai';
+import { moveToward } from './fieldMovement';
 import { removeUnit } from './capture';
 import { dist, exhaust, statFactor } from './combat';
 import { recordEncounter } from './discovery';
