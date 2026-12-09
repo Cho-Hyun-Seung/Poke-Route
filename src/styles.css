@@ -45,13 +45,20 @@ img.pix, canvas { image-rendering: pixelated; }
   grid-template-areas: "hud" "prog" "field" "party" "panel"; background: var(--bg); overflow: hidden; }
 .side { display: none; }
 body.layout-mobile #app { flex: none; }
-body.layout-tablet #app { width: auto; grid-template-columns: 360px minmax(320px, 480px);
+body:not(.layout-mobile) #app { flex: none; width: calc(100% / var(--zoom, 1)); }
+body.layout-tablet #app { grid-template-columns: 360px minmax(0, 1fr);
   grid-template-rows: 48px 32px 368px 104px 1fr; grid-template-areas: "hud panel" "prog panel" "field panel" "party panel" "foot panel"; }
-body.layout-web #app { width: auto; grid-template-columns: 280px 360px minmax(320px, 480px);
-  grid-template-rows: 48px 32px 368px 104px 1fr;
+body.layout-web #app { container: web-game / size;
+  grid-template-columns: minmax(280px, 7fr) min-content minmax(320px, 12fr);
+  grid-template-rows: 48px 32px min-content 104px 1fr;
   grid-template-areas: "side hud panel" "side prog panel" "side field panel" "side party panel" "side foot panel"; }
 body.layout-web .side { display: flex; }
-body:not(.layout-mobile) #app { border-left: 1px solid #000; border-right: 1px solid #000; }
+.layout-web .field { width: 360px; aspect-ratio: 360 / 368; }
+body.layout-web #phaser canvas { width: 100%; height: auto; }
+/* 세 열과 하단 조작부가 모두 들어갈 때만 필드를 정수 배로 확대한다. */
+@container web-game (min-width: 1320px) and (min-height: 960px) {
+  .layout-web .field { width: 720px; }
+}
 .foot { grid-area: foot; display: none; padding: 10px; color: var(--text-3); font-size: 10px; font-family: var(--font-s); }
 body:not(.layout-mobile) .foot { display: block; }
 
