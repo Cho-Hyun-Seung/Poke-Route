@@ -12,8 +12,22 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { '@pack': resolve(import.meta.dirname, 'packs', pack) } },
     define: { __PACK_ID__: JSON.stringify(pack) },
     server: {
-      host: true,
-      proxy: apiTarget ? { '/api': { target: apiTarget, changeOrigin: true } } : undefined,
+      host: 'localhost',
+      fs: {
+        allow: [import.meta.dirname],
+        // Vite replaces its default deny list when this option is set.
+        deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '**/.secrets/**'],
+      },
+      proxy: apiTarget ? {
+        '/api': {
+          target: apiTarget,
+          changeOrigin: true,
+          // 휴대폰용으로 서버를 열어도 개발 계정 API는 로컬 연결만 전달한다.
+          bypass(req) {
+            if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')) return false;
+          },
+        },
+      } : undefined,
     },
     build: { target: 'es2022', chunkSizeWarningLimit: 2000 },
     plugins: [

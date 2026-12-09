@@ -71,6 +71,6 @@ networks:
     name: pokepoke-edge
 secrets:
   mongo_root:
-    file: ./.secrets/mongo-root
+    file: "${HOME:?HOME is required}/dev-code/poke-route/mongo-root"
   mongo_uri:
-    file: ./.secrets/mongo-uri
+    file: "${HOME:?HOME is required}/dev-code/poke-route/mongo-uri"

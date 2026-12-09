@@ -52,7 +52,7 @@ npm install
 npm run dev
 ```
 
-브라우저에서 http://localhost:5173 을 엽니다. 휴대폰으로 하려면 같은 Wi-Fi에서 `PC의 IP 주소:5173`으로 접속하세요.
+브라우저에서 http://localhost:5173 을 엽니다. 같은 Wi-Fi의 휴대폰에서 게스트로 테스트할 때는 `npm run dev -- --host`로 실행하고 `PC의 IP 주소:5173`으로 접속하세요. 개발용 API 프록시는 로컬 연결만 전달합니다.
 
 > 서버 없이도 게스트로 바로 플레이할 수 있습니다. 진행은 이 기기에 저장됩니다.
 
@@ -190,11 +190,13 @@ VITE_API_PROXY=http://127.0.0.1:8787 npm run dev   # 메인 화면 → 기존 �
 ```bash
 cp .env.example .env                                     # APP_ORIGIN, GOOGLE_CLIENT_ID 채우기
 cp deploy/nginx/web.conf.example deploy/nginx/web.conf   # web 이미지에 들어가는 설정
-./deploy/init-secrets.sh                                 # 처음 한 번, 비밀 파일 생성
+./deploy/init-secrets.sh                                 # ~/dev-code/poke-route/에 MongoDB 비밀 파일 생성
 docker compose up -d --build --wait                      # 빌드 후 실행
 ```
 
 호스트 nginx를 쓴다면 `deploy/nginx/site.conf.example`과 `pokepoke-cloudflare.inc.example`도 복사해 도메인을 바꿔 설치합니다. `.env`와 `deploy/nginx/`의 실제 설정 파일은 `.gitignore`에 들어 있습니다.
+
+기존 MongoDB 볼륨을 사용하는 경우 `.secrets/`의 `mongo-root`와 `mongo-uri`를 같은 값으로 `~/dev-code/poke-route/`에 준비하세요. 디렉터리 권한은 `700`입니다. Compose 재기동 후 새 마운트와 서비스 상태를 확인하고 기존 사본을 제거하세요.
 
 Google 로그인을 쓰려면 웹 OAuth 클라이언트에 `APP_ORIGIN` 주소를 등록하고 `.env`의 `GOOGLE_CLIENT_ID`를 설정한 뒤 다시 빌드합니다. 개발용 Vite에는 `VITE_GOOGLE_CLIENT_ID`와 `VITE_API_PROXY`를 설정합니다. 자세한 내용은 [백엔드 명세서](./docs/백엔드%20명세서.md)를 참고하세요.
 
