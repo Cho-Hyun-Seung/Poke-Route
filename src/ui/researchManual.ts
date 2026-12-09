@@ -48,8 +48,8 @@ export function createManualResearch(ctl: Controller, initialType?: TypeName) {
     const choice = (item: ResearchOffer) => h('button', {
       class: 'research-choice', 'data-research-key': `manual-offer-${item.id}`,
       'aria-pressed': String(offerId === item.id), onclick: () => choose(item.id),
-    }, typeIcons([item.targetType]), `${typeNames([item.targetType])} · ${item.count}마리 · 목표 Lv.${item.levelGoal}`);
-    const regular = h('section', { class: 'research-section' }, h('h3', {}, `일반 의뢰 · 대기 ${board.offers.length}건`));
+    }, typeIcons([item.targetType]), `${typeNames([item.targetType])} 타입 포함 ${item.count}마리, 목표 Lv.${item.levelGoal}`);
+    const regular = h('section', { class: 'research-section' }, h('h3', {}, `대기 중인 일반 의뢰 ${board.offers.length}건`));
     if (board.offers.length) {
       const firstOffers = board.offers.slice(0, visibleOffers);
       if (!expanded && offer && !firstOffers.includes(offer)) firstOffers[visibleOffers - 1] = offer;
@@ -92,8 +92,8 @@ export function createManualResearch(ctl: Controller, initialType?: TypeName) {
     const payment = special && observationPayment(save.items, special, invitations, true);
     let submitLabel = '일반 의뢰 시작';
     if (offer) {
-      form.append(h('p', {}, `${duration} 후 각 경험치 +${B.RESEARCH_XP} · ${stampName(target)} +1`),
-        h('p', {}, `${typeNames([target])} 타입 1마리 이상 · 레벨 합 ${levels}/${offer.levelGoal}. 목표에 도달하면 컨디션이 남은 멤버에게 경험치 +${B.RESEARCH_BONUS_XP}`));
+      form.append(h('p', {}, `${duration} 후 각 경험치 +${B.RESEARCH_XP}, ${stampName(target)} +1`),
+        h('p', {}, `${typeNames([target])} 타입 1마리 이상, 레벨 합 ${levels}/${offer.levelGoal}. 목표에 도달하면 컨디션이 남은 멤버에게 경험치 +${B.RESEARCH_BONUS_XP}`));
     } else {
       const stamp = payment?.stamp ?? target;
       const cost = invitations > 0 ? B.RESEARCH_STAMP_COST : B.RESEARCH_EXCHANGE_COST;
@@ -101,9 +101,9 @@ export function createManualResearch(ctl: Controller, initialType?: TypeName) {
       const costLabel = invitations ? `관찰권 1장 + ${price}` : price;
       submitLabel = `${costLabel}로 관찰 시작`;
       form.append(h('p', {}, `${duration} 후 ${typeNames([target])} 타입 능력치 +${B.RESEARCH_STAT_BONUS * 100}% (영구 누적)`),
-        h('p', {}, `파견 비용 · ${costLabel}`),
-        h('p', {}, `보유 · 관찰권 ${fmt(invitations)}장 · ${stampName(stamp)} ${fmt(stampCount(save.items, stamp))}개`),
-        h('p', {}, `게시판 빈자리 ${B.RESEARCH_MAX_OFFERS - board.offers.length}칸 · 특별 관찰에 1칸 필요`));
+        h('p', {}, `파견 비용 ${costLabel}`),
+        h('p', {}, `보유 관찰권 ${fmt(invitations)}장, ${stampName(stamp)} ${fmt(stampCount(save.items, stamp))}개`),
+        h('p', {}, `게시판 빈자리 ${B.RESEARCH_MAX_OFFERS - board.offers.length}칸, 특별 관찰에 1칸 필요`));
       const places = px.pack.journey.locations.filter((place) => place.slots.length && save.visitedLocations.includes(place.id));
       if (!places.some((place) => place.id === locationId)) locationId = places[0]?.id ?? '';
       const select = h('select', { class: 'btn', disabled: !places.length, 'data-research-key': 'manual-place',
@@ -126,9 +126,9 @@ export function createManualResearch(ctl: Controller, initialType?: TypeName) {
           refresh();
         } });
       list.append(h('label', {}, input, h('span', {}, sp.name, h('small', {},
-        `Lv.${save.owned[sp.id]!.level} · 컨디션 ${researchCondition(save, sp.id)}/${B.RESEARCH_CONDITION_MAX}`)), typeIcons(sp.types)));
+        `Lv.${save.owned[sp.id]!.level}, 컨디션 ${researchCondition(save, sp.id)}/${B.RESEARCH_CONDITION_MAX}`)), typeIcons(sp.types)));
     }
-    form.append(h('h4', {}, `대기 포켓몬 · ${members.length}/${needed}마리 선택`), list);
+    form.append(h('h4', {}, `대기 포켓몬 ${members.length}/${needed}마리 선택`), list);
 
     let reason = '';
     if (ctl.catchingUp) reason = REASON.busy!;

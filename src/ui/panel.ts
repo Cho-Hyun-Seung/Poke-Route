@@ -209,7 +209,7 @@ export class Panel {
       this.liveUpdates.push(update);
       list.append(h('button', {
         class: 'pokemon-row', 'data-party-species': id, 'data-deployed': deployed,
-        'aria-label': `${sp.name} · ${typeNames(sp.types)} · Lv${level}${deployed ? ' · 출전 중' : ''}${evolutionLabel ? ` · ${evolutionLabel}` : ''} 상세 보기`,
+        'aria-label': `${sp.name}, ${typeNames(sp.types)}, Lv${level}${deployed ? ', 출전 중' : ''}${evolutionLabel ? `, ${evolutionLabel}` : ''} 상세 보기`,
         'aria-describedby': stats.id,
         onclick: () => showPokemonDetail(this.ctl, id),
       }, portrait(sp, s.owned[id]?.shiny), h('span', { class: 'pokemon-row-heading' },
@@ -239,9 +239,9 @@ export class Panel {
       }
 
       const owned = s.owned[sp.id];
-      const level = owned ? ` · Lv${owned.level}` : '';
+      const level = owned ? `, Lv${owned.level}` : '';
       grid.append(h('button', {
-        class: 'dex-cell', 'data-dex-species': sp.id, 'aria-label': `${sp.name} · ${typeNames(sp.types)}${level} 상세 보기`,
+        class: 'dex-cell', 'data-dex-species': sp.id, 'aria-label': `${sp.name}, ${typeNames(sp.types)}${level} 상세 보기`,
         onclick: () => showPokemonDetail(this.ctl, sp.id, 'dex'),
       }, portrait(sp, owned?.shiny ?? s.shinyDex?.includes(sp.id)), h('span', {}, sp.name), typeIcons(sp.types),
       s.shinyDex?.includes(sp.id) ? h('span', { class: 'dex-level' }, '이로치 포획') : null,
@@ -264,10 +264,10 @@ export class Panel {
       const got = ids.filter((id) => s.dex.includes(id)).length;
       bonuses.append(h('h4', {},
         h('span', {}, `${z.stages[0]}~${z.stages[1]}단계`),
-        h('span', { class: complete ? 'done' : '' }, `등록 ${got}/${ids.length}${complete ? ' · 피해 +10%' : ''}`)));
+        h('span', { class: complete ? 'done' : '' }, `등록 ${got}/${ids.length}${complete ? ', 피해 +10%' : ''}`)));
     }
     wrap.append(h('h4', {}, h('b', {}, '포켓몬 도감'),
-      h('span', {}, `발견 ${known.size}/${species.length} · 보유 ${Object.keys(s.owned).length}`)),
+      h('span', {}, `발견 ${known.size}/${species.length}, 보유 ${Object.keys(s.owned).length}`)),
       localRecord,
       grid, bonuses);
     return wrap;
@@ -324,7 +324,7 @@ export class Panel {
           const target = w.px.species.get(rule.to)!;
           const source = (formRoot(w.px, sp.id) && ownedFamilyMember(w.px, s, sp.id)) || sp.id;
           const check = canEvolve(w.px, s, source, this.ctl.isBoss, it.id, !!w.gym);
-          const state = !s.owned[source] ? ' · 미보유' : !check.ok && check.reason === 'formUnlocked' ? ' · 해금 완료' : '';
+          const state = !s.owned[source] ? ' (미보유)' : !check.ok && check.reason === 'formUnlocked' ? ' (해금 완료)' : '';
           info.append(h('button', { class: 'btn', disabled: !check.ok, title: check.ok ? undefined : REASON[check.reason],
             onclick: () => startEvolution(this.ctl, source, it.id) },
             `${w.px.species.get(source)!.name} → ${target.name}${state}`));
@@ -340,7 +340,7 @@ export class Panel {
           'div',
           { class: 'row' },
           h('div', { class: 'item-ico' }, ITEM_ICON[it.id] ?? '❔'),
-          h('div', { class: 't' }, h('b', {}, `${it.name} ×${n}`), h('span', {}, `${it.desc} · 장착: ${who.length ? who.join(', ') : '없음'}`)),
+          h('div', { class: 't' }, h('b', {}, `${it.name} ×${n}`), h('span', {}, `${it.desc} (장착: ${who.length ? who.join(', ') : '없음'})`)),
           h('button', { class: 'btn', onclick: () => this.select('party', false) }, '장착'),
         ),
       );

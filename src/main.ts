@@ -341,7 +341,7 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     panel.render(true);
     if (rep?.shinyCaptures && (rep.awayMs < BALANCE.CATCHUP_LIMIT_MS || rep.gymResult)) {
       const caught = Object.entries(rep.shinyCaptures).map(([id, n]) => `${ctl.world.px.species.get(id)?.name ?? id} ×${n}`);
-      toast(`자리 비운 동안 이로치 포획 · ${caught.join(', ')}`);
+      toast(`자리 비운 동안 잡은 이로치 (${caught.join(', ')})`);
     }
     if (rep?.researchResults?.length && ctl.world.save.research && (rep.awayMs < BALANCE.CATCHUP_LIMIT_MS || rep.gymResult)) {
       toast(offlineResearchReward(rep.researchResults, ctl.world.save.research));
@@ -367,14 +367,14 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
           if (e.shinySpecies) toast(`이로치 ${nameOf(e.shinySpecies)} 등장! 쓰러뜨리면 반드시 잡을 수 있어요.`);
           break;
         case 'captureEnd':
-          if (e.shiny && e.success) toast(`이로치 ${nameOf(e.speciesId)} 포획! · ${nameOf(e.companion ?? e.speciesId)} 상세에서 색상 선택`);
+          if (e.shiny && e.success) toast(`이로치 ${nameOf(e.speciesId)} 포획! ${nameOf(e.companion ?? e.speciesId)} 상세에서 색상 선택`);
           else if (e.success && e.isNew) toast(`${nameOf(e.speciesId)} 첫 포획!`);
           break;
         case 'levelUp': {
           const px = ctl.world.px;
           const sp = getSpecies(px, e.speciesId);
           const learned = sp.moves.filter((id) => moveUnlock(sp, id) === e.level).map((id) => getMove(px, id).name);
-          toast(`${sp.name} Lv.${e.level} 달성!${learned.length ? ` · ${learned.join(', ')} 습득` : ''}`);
+          toast(`${sp.name} Lv.${e.level} 달성!${learned.length ? ` ${learned.join(', ')} 습득` : ''}`);
           break;
         }
         case 'gift': {
@@ -394,7 +394,7 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
           break;
         case 'habitatChange':
           hud.render();
-          if (!isModalOpen()) toast(`도착 · ${currentLocation(ctl.world).name}`);
+          if (!isModalOpen()) toast(`${currentLocation(ctl.world).name} 도착`);
           break;
         case 'gymEnd':
           gymResult(ctl, e, () => panel.openBadgeCase());
@@ -460,7 +460,7 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     if (r.kind === 'ally' && r.ok) showPokemonDetail(ctl, r.speciesId);
     if (r.kind === 'capture' && r.ok) toast('나이스 타이밍! 포획률 +10%');
     if (r.kind === 'focus' && r.ok) {
-      toast(`집중 공격 · ${nameOf(r.speciesId)}`);
+      toast(`${nameOf(r.speciesId)} 집중 공격`);
       hud.setTapHintSeen(true);
       seen('tapHint');
     }

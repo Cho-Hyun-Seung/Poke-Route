@@ -42,7 +42,7 @@ export function cooldownClock(move: Move, showName = false) {
     if (el.dataset.state !== state) el.dataset.state = state;
     if (text.textContent !== label) {
       text.textContent = label;
-      el.title = `${move.name} · ${label}`;
+      el.title = `${move.name} ${label}`;
     }
   }
   return { el, update };

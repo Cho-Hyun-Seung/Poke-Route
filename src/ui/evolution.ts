@@ -271,7 +271,7 @@ export async function playEvolution(
     line.textContent = `축하해요! ${eun(from.name)} ${ro(to.name)} 진화했어요!`;
     result.hidden = false;
     result.replaceChildren(
-      ...(isNew ? [h('div', { class: 'evo-new' }, `NEW · 도감에 ${to.name} 등록`)] : []),
+      ...(isNew ? [h('div', { class: 'evo-new' }, `${to.name} 도감 등록!`)] : []),
       h('div', { class: 'evo-types' }, typeIcons(from.types), ' → ', typeIcons(to.types)),
       statTable(rows),
       h('button', { class: 'cta', onclick: finish }, '확인'),

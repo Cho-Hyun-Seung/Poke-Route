@@ -31,7 +31,7 @@ export class Side {
       h('div', { class: 'card log-card' }, h('h3', {}, '활동 기록'), this.log),
     );
     $('foot').append(
-      h('span', {}, 'Ctrl+S 저장 · M 지도 열기 · B 보스 도전 · Esc 닫기'),
+      h('span', {}, 'Ctrl+S 저장, M 지도 열기, B 보스 도전, Esc 닫기'),
     );
   }
 
@@ -48,7 +48,7 @@ export class Side {
           const wt = B.WEATHER_CYCLE[i % 3] as Weather;
           return h('i', {
             class: `${i === env.n % 12 ? 'now' : ''} ${wt === 'rain' ? 'rain-pat' : ''}`,
-            title: `${TIME_LABEL[t]} · ${WEATHER_LABEL[wt]}`,
+            title: `${TIME_LABEL[t]}, ${WEATHER_LABEL[wt]}`,
             style: `background:${TIME_COLOR[t]};${wt === 'cloudy' ? 'opacity:.7' : ''}`,
           });
         }),
@@ -62,13 +62,13 @@ export class Side {
       if (ss.user) {
         this.account.replaceChildren(
           ss.user.avatarUrl ? h('img', { src: ss.user.avatarUrl, alt: '', referrerpolicy: 'no-referrer' }) : h('span', {}, '👤'),
-          h('div', { class: 'who' }, h('b', {}, ss.user.displayName), h('span', { class: 'note' }, `☁️ 계정 저장 · ${saved}`)),
+          h('div', { class: 'who' }, h('b', {}, ss.user.displayName), h('span', { class: 'note' }, `☁️ 계정 저장, ${saved}`)),
           h('button', { class: 'btn', onclick: () => this.hooks.onLogout() }, '로그아웃'),
         );
       } else {
         this.account.replaceChildren(
           h('span', {}, '💾'),
-          h('div', { class: 'who' }, h('b', {}, '게스트'), h('span', { class: 'note' }, `이 기기에 저장 · ${saved}`)),
+          h('div', { class: 'who' }, h('b', {}, '게스트'), h('span', { class: 'note' }, `이 기기에 저장, ${saved}`)),
           h('button', { class: 'btn primary', onclick: () => this.hooks.onLogin() }, '로그인'),
         );
       }
@@ -85,8 +85,8 @@ export class Side {
     const name = (id: string) => px.species.get(id)?.name ?? id;
     for (const e of events) {
       if (e.t === 'discovery') this.push(`${px.locations.get(e.locationId)!.name}에서 ${name(e.speciesId)} 발견`);
-      else if (e.t === 'captureEnd') this.push(e.success ? h('span', {}, h('b', {}, `${e.shiny ? '이로치 ' : ''}${name(e.speciesId)}`), ` 포획 · ${e.coins} 코인${e.xp ? ` · 재포획 경험치 +${e.xp}` : ''}`) : `${name(e.speciesId)}가 볼에서 빠져나갔어요`);
-      else if (e.t === 'habitatChange') this.push(`도착 · ${px.locations.get(e.habitatId)!.name}`);
+      else if (e.t === 'captureEnd') this.push(e.success ? h('span', {}, h('b', {}, `${e.shiny ? '이로치 ' : ''}${name(e.speciesId)}`), ` 포획, ${e.coins} 코인${e.xp ? `, 재포획 경험치 +${e.xp}` : ''}`) : `${name(e.speciesId)}가 볼에서 빠져나갔어요`);
+      else if (e.t === 'habitatChange') this.push(`${px.locations.get(e.habitatId)!.name} 도착`);
       else if (e.t === 'stageUp') this.push(h('b', {}, `단계 ${e.stage} 도달`));
       else if (e.t === 'levelUp') this.push(`${name(e.speciesId)} Lv.${e.level} 달성`);
       else if (e.t === 'researchComplete') this.push(researchReward(e.result));

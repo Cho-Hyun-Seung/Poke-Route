@@ -24,7 +24,7 @@ export class PartyBar {
         if (slot.key !== key) {
           slot.key = key;
           slot.root.className = 'slot empty';
-          slot.root.replaceChildren(h('button', { class: 'slot-empty', disabled: !!w.gym, onclick: this.openParty }, w.gym ? '빈 슬롯 · 고정' : '+ 출전 슬롯'));
+          slot.root.replaceChildren(h('button', { class: 'slot-empty', disabled: !!w.gym, onclick: this.openParty }, w.gym ? '빈 슬롯 (고정)' : '+ 출전 슬롯'));
         }
         continue;
       }
@@ -36,7 +36,7 @@ export class PartyBar {
         slot.clock.el.id = `slot-clock-${i}`;
         slot.root.replaceChildren(h('button', {
           class: 'slot-summary', 'data-slot-species': id, 'aria-describedby': slot.clock.el.id,
-          'aria-label': `${sp.name} · ${typeNames(sp.types)} · Lv${unit.level} 상세 보기`,
+          'aria-label': `${sp.name}, ${typeNames(sp.types)}, Lv${unit.level} 상세 보기`,
           onclick: () => showPokemonDetail(this.ctl, id),
         }, portrait(sp, shiny), h('b', {}, sp.name), h('span', { class: 'slot-meta' }, typeIcons(sp.types), `Lv${unit.level}`)),
         slot.clock.el);

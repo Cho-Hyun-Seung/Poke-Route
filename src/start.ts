@@ -57,7 +57,7 @@ async function openTitle(): Promise<void> {
     const place = pack.journey.locations.find((entry) => entry.id === placeId);
     label.textContent = save ? '이어하기' : '게임 시작';
     message.textContent = save
-      ? [save.trainerName, place?.name, `단계 ${save.stage}`, `도감 ${save.dex.length}종`].filter(Boolean).join(' · ')
+      ? [save.trainerName, place?.name, `단계 ${save.stage}`, `도감 ${save.dex.length}종`].filter(Boolean).join(', ')
       : `${place!.name}에서 출발`;
   }
 

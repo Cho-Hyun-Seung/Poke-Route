@@ -241,7 +241,7 @@ export const packSchema = z
     for (const z2 of p.zones) for (const a of z2.areas) for (let s = a.stages[0]; s <= a.stages[1]; s++) covered.push(s);
     covered.sort((a, b) => a - b);
     if (covered.length !== 30 || covered.some((s, i) => s !== i + 1))
-      ctx.addIssue({ code: 'custom', message: '1~30단계를 중복·누락 없이 덮어야 함' });
+      ctx.addIssue({ code: 'custom', message: '1~30단계를 중복이나 누락 없이 덮어야 함' });
   });
 
 export function parsePack(raw: unknown): Pack {

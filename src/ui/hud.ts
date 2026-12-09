@@ -84,13 +84,13 @@ export class Hud {
     if (destinationKey !== this.destinationKey) {
       this.destinationKey = destinationKey;
       this.placeName.textContent = hab.name;
-      this.place.setAttribute('aria-label', `${hab.name} · 지도 열기`);
-      this.place.title = `현재 위치 · ${hab.name} / 지도 열기`;
+      this.place.setAttribute('aria-label', `${hab.name} 지도 열기`);
+      this.place.title = `${hab.name} 지도 열기`;
       this.place.disabled = inBattle;
       const next = nextJourneyStop(w);
       this.travelHint.hidden = !next || inBattle || (!!hab.gym && !hasBadge);
       if (next && !this.travelHint.hidden) {
-        this.travelHint.replaceChildren(h('span', {}, `${hab.slots.length ? '다음 단계' : '다음 길'} · ${next.name}`), h('b', {}, '지도 열기'));
+        this.travelHint.replaceChildren(h('span', {}, `${hab.slots.length ? '다음 단계' : '다음 길'} ${next.name}`), h('b', {}, '지도 열기'));
       }
       $('hint').hidden = this.tapHintSeen || !hab.slots.length || this.ctl.isBoss;
     }
@@ -123,7 +123,7 @@ export class Hud {
       this.saveBtn.setAttribute('aria-label', label);
       this.saveBtn.className = `save-btn${dirty && !ss.saving ? ' dirty' : ''}${ss.saving ? ' saving' : ''}${justSaved ? ' done' : ''}`;
       (this.saveBtn as HTMLButtonElement).disabled = boss || ss.saving || retrySeconds > 0;
-      this.saveBtn.title = `${cloud ? '계정' : '이 기기'}에 30초마다 자동 저장 · ${ss.lastSavedAt ? `마지막 저장 ${ago(now - ss.lastSavedAt)}` : '아직 저장하지 않았어요'}`;
+      this.saveBtn.title = `${cloud ? '계정' : '이 기기'}에 30초마다 자동 저장. ${ss.lastSavedAt ? `마지막 저장 ${ago(now - ss.lastSavedAt)}` : '아직 저장하지 않았어요'}`;
       if (ss.autoSaveIssue === 'conflict') this.saveBtn.title = '자동 저장이 멈췄어요. 눌러서 이어갈 진행을 선택하세요.';
       if (ss.autoSaveIssue === 'account_save_changed') this.saveBtn.title = '자동 저장이 멈췄어요. 게임을 다시 열면 계정 기록을 확인해요. 이 버튼은 저장을 다시 시도해요.';
       if (ss.autoSaveIssue === 'auth') this.saveBtn.title = '계정 저장은 다시 로그인하세요. 지금 누르면 이 기기에 저장해요.';
@@ -132,14 +132,14 @@ export class Hud {
 
     // 진행
     this.progFill.style.width = `calc(${(s.stageCaptures / B.STAGE_CAPTURES) * 100}% - 4px)`;
-    this.progTxt.textContent = `단계 ${s.stage} · 포획 ${s.stageCaptures}/${B.STAGE_CAPTURES}`;
+    this.progTxt.textContent = `${s.stage}단계 포획 ${s.stageCaptures}/${B.STAGE_CAPTURES}`;
     const z = zoneOf(w.px, s.stage);
     const rec = s.bosses[z.bossId];
     const c = canChallenge(w);
     const b = this.bossBtn;
-    b.title = `보스 도전 장소 · ${bossLocation(w).name}`;
+    b.title = `${bossLocation(w).name}에서 보스 도전`;
     if (hab.gym) {
-      b.title = hasBadge ? '배지 획득 · 출전 파티 확인' : '출전 파티 확인';
+      b.title = hasBadge ? '배지 획득 후 출전 파티 확인' : '출전 파티 확인';
       b.disabled = inBattle;
       b.className = inBattle ? 'boss-btn' : 'boss-btn ready';
       b.textContent = w.gym ? '출전 파티 고정' : hasBadge ? '체육관 재도전' : '체육관 도전';
@@ -166,7 +166,7 @@ export class Hud {
     } else {
       b.disabled = true;
       b.className = 'boss-btn';
-      b.textContent = `보스 · ${Math.ceil(s.stage / 10) * 10}단계`;
+      b.textContent = `${Math.ceil(s.stage / 10) * 10}단계 보스`;
     }
 
     // 보스 HUD
@@ -187,7 +187,7 @@ export class Hud {
       this.bossHud.replaceChildren(
         h('div', { class: 'row' }, h('b', {}, `보스 ${sp?.name ?? ''} Lv${z.bossLevel}`), h('span', { class: left <= 10 ? 'warn' : '' }, `0:${String(left).padStart(2, '0')}`)),
         h('div', { class: 'hpbar' }, h('i', { style: `width:${bu ? (bu.hp / bu.maxHp) * 100 : 0}%` })),
-        h('div', { class: 'row' }, h('span', {}, `${fmt(bu?.hp ?? 0)} / ${fmt(bu?.maxHp ?? 0)}`), h('span', {}, sp ? `${w.px.moves.get(sp.moves[0])?.name ?? ''} · 2초마다` : '')),
+        h('div', { class: 'row' }, h('span', {}, `${fmt(bu?.hp ?? 0)} / ${fmt(bu?.maxHp ?? 0)}`), h('span', {}, sp ? `${w.px.moves.get(sp.moves[0])?.name ?? ''} (2초마다)` : '')),
       );
     } else this.bossHud.hidden = true;
   }

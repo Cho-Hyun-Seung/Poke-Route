@@ -22,8 +22,8 @@ export function researchEntry(ctl: Controller) {
     const state = ctl.world.save.research!;
     const run = state.active;
     const queued = `대기 ${state.offers.length}건`;
-    const label = run ? `${state.auto ? '자동 파견 중' : '파견 중'} · ${run.members.map((id) => ctl.world.px.species.get(id)?.name ?? id).join('·')} · ${mmss(run.startedAt + B.RESEARCH_DURATION_MS - state.clockMs)} 남음`
-      : `${state.auto ? '자동 파견 대기' : '수동 파견'} · ${queued} · 도장 ${fmt(totalStamps(ctl.world.save.items))}개`;
+    const label = run ? `${state.auto ? '자동 파견 중' : '파견 중'}, ${run.members.map((id) => ctl.world.px.species.get(id)?.name ?? id).join(', ')}, ${mmss(run.startedAt + B.RESEARCH_DURATION_MS - state.clockMs)} 남음`
+      : `${state.auto ? '자동 파견 대기' : '수동 파견'}, ${queued}, 도장 ${fmt(totalStamps(ctl.world.save.items))}개`;
     if (status.textContent !== label) status.textContent = label;
   };
   update();
@@ -43,7 +43,7 @@ function notebook(state: ResearchState, px: PackIndex): HTMLElement[] {
   for (const note of state.observations) {
     const sp = px.species.get(note.member);
     records.append(h('div', { class: 'research-record' }, sp ? portrait(sp) : null, h('div', {},
-      h('b', {}, `${sp?.name ?? note.member} · ${px.locations.get(note.locationId)?.name ?? note.locationId}`),
+      h('b', {}, `${sp?.name ?? note.member}, ${px.locations.get(note.locationId)?.name ?? note.locationId}`),
       h('p', {}, typeIcons([note.targetType]), ` 관찰 ${fmt(note.count)}회`),
       note.clueType ? h('p', {}, '미발견 종의 흔적 ', typeIcons([note.clueType])) : null)));
   }
@@ -57,11 +57,11 @@ function lastResult(last: ResearchResult, px: PackIndex): HTMLElement {
   const regular = last.kind === 'regular';
   const stampReward = `${stampName(last.stampType ?? 'common')} +1`;
   return h('div', { class: 'research-result', role: 'status' },
-    h('b', {}, '최근 완료'), h('span', {}, last.members.map((id) => px.species.get(id)?.name ?? id).join(' · ')),
+    h('b', {}, '최근 완료'), h('span', {}, last.members.map((id) => px.species.get(id)?.name ?? id).join(', ')),
     h('p', {}, regular ? (last.baseOnly?.length
-      ? last.members.map((id) => `${px.species.get(id)?.name ?? id} +${researchXp(last, id)}`).join(' · ') + ` 경험치 · ${stampReward}`
-      : `각 경험치 +${last.xp} · ${stampReward}`) : px.locations.get(last.locationId ?? '')?.name ?? '',
-      regular ? null : h('span', {}, ' · ', typeIcons([last.targetType]), ` 능력치 +${bonusPercent}%`)),
+      ? last.members.map((id) => `${px.species.get(id)?.name ?? id} +${researchXp(last, id)}`).join(', ') + ` 경험치, ${stampReward}`
+      : `각 경험치 +${last.xp}, ${stampReward}`) : px.locations.get(last.locationId ?? '')?.name ?? '',
+      regular ? null : h('span', {}, ', ', typeIcons([last.targetType]), ` 능력치 +${bonusPercent}%`)),
     last.invitation ? h('p', {}, typeIcons([last.targetType]), ' 특별 관찰 의뢰 발견!') : null,
     last.clueType ? h('p', {}, '미발견 종의 흔적 ', typeIcons([last.clueType])) : null);
 }
@@ -73,7 +73,7 @@ function waitingReason(ctl: Controller, state: ResearchState, benchSize: number,
   if (Object.keys(ctl.world.save.owned).length < 2) return '조사대를 보내려면 본대에 남을 포켓몬이 한 마리 필요해요.';
   const offer = state.offers[0];
   if (offer) {
-    return `편성 대기 중 · 가장 오래된 의뢰는 ${typeNames([offer.targetType])} 타입을 포함해 ${offer.count}마리가 필요해요. 조건이 맞는 의뢰부터 출발해요.`;
+    return `편성 대기 중. 가장 오래된 의뢰는 ${typeNames([offer.targetType])} 타입을 포함해 ${offer.count}마리가 필요해요. 조건이 맞는 의뢰부터 출발해요.`;
   }
   if (state.specialType) {
     const type = state.specialType;
@@ -115,7 +115,7 @@ function queuedResearch(state: ResearchState): HTMLElement {
     h('p', {}, state.auto ? '다음 의뢰를 직접 고르려면 파견 현황에서 자동 파견을 끄세요. 지금 조사대는 귀환할 때까지 계속 조사해요.'
       : '조사대가 돌아오면 직접 파견할 수 있어요.'),
     h('ul', { class: 'research-queue-list' }, ...[...groups.values()].map(({ offer, total }) =>
-      h('li', {}, typeIcons([offer.targetType]), h('span', {}, `${typeNames([offer.targetType])} · ${offer.count}마리 · 목표 Lv.${offer.levelGoal}`), h('b', {}, `${total}건`)))));
+      h('li', {}, typeIcons([offer.targetType]), h('span', {}, `${typeNames([offer.targetType])} 타입 포함 ${offer.count}마리, 목표 Lv.${offer.levelGoal}`), h('b', {}, `${total}건`)))));
 }
 
 export function showResearch(ctl: Controller, targetType?: TypeName, onClose?: () => void): void {

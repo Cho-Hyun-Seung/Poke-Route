@@ -16,7 +16,7 @@ export const TYPE_KO: Record<TypeName, string> = {
 
 export const stampName = (type: TypeName | 'common'): string => `${type === 'common' ? '공용' : TYPE_KO[type]} 연구 도장`;
 
-export const typeNames = (types: readonly TypeName[]): string => types.map((type) => TYPE_KO[type]).join('·');
+export const typeNames = (types: readonly TypeName[]): string => types.map((type) => TYPE_KO[type]).join(', ');
 export const RARITY_LABEL: Record<Rarity, string> = { common: '흔함', uncommon: '드묾', rare: '희귀' };
 
 export const TIME_LABEL: Record<TimeOfDay, string> = { morning: '🌅 아침', day: '☀️ 낮', evening: '🌇 저녁', night: '🌙 밤' };

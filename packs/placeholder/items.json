@@ -37,7 +37,7 @@
  {
   "id": "quick_feather",
   "name": "빠른 깃털",
-  "desc": "공격·이동 속도 ×1.2",
+  "desc": "공격 및 이동 속도 ×1.2",
   "effect": {
    "kind": "speed",
    "mult": 1.2

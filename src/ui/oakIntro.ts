@@ -102,7 +102,7 @@ export function chooseOakStarter(pack: Pack): Promise<StarterSelection> {
       return h('div', { class: 'oak-partner', 'data-partner': choice.id },
         h('span', { class: 'oak-sprite-bed' }, h('img', { src: choice.image, alt: '' })),
         h('div', {},
-          h('strong', {}, received ? `첫 파트너 · ${choice.species.name}` : choice.species.name),
+          h('strong', {}, received ? `첫 파트너 ${choice.species.name}` : choice.species.name),
           typeIcons(choice.species.types),
         ),
       );

@@ -30,7 +30,7 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
   showModal(
     (close) => {
       const sightings = r.newSightings.length
-        ? h('p', { class: 'note' }, `${hab.name} 첫 발견 · ${r.newSightings.map(name).join(', ')}`) : null;
+        ? h('p', { class: 'note' }, `${hab.name}에서 처음 발견한 ${r.newSightings.map(name).join(', ')}`) : null;
       const research = w.save.research ? h('div', { class: 'callout info' },
         offlineResearchReward(r.researchResults ?? [], w.save.research)) : null;
       if (r.battles === 0) {
@@ -42,7 +42,7 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
           h('h2', {}, '다녀오셨어요!'),
           h('p', { class: 'sub' }, !hab.slots.length ? `${hab.name}에서 쉬었어요. 지도에서 사냥할 곳을 선택하세요.` : emptyParty ? '파티가 비어 있어 사냥하지 못했어요.' : `${hab.name}에서 사냥 중이에요. 자리를 비운 동안 끝난 전투가 없어요.`),
           sightings, research,
-          h('p', { class: 'note' }, `자리 비움 ${hm(r.awayMs)} · 반영 ${hm(r.elapsedMs)}`),
+          h('p', { class: 'note' }, `자리 비움 ${hm(r.awayMs)}, 반영 ${hm(r.elapsedMs)}`),
           emptyParty
             ? h('button', { class: 'cta', onclick: () => (close(), onParty()) }, '파티 편성')
             : h('button', { class: 'cta', onclick: close }, '필드로 돌아가기'),
@@ -89,13 +89,13 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
           'div',
           { class: 'legend' },
           ...(['morning', 'day', 'evening', 'night'] as TimeOfDay[]).map((t) => h('span', { style: `--c:${TIME_COLOR[t]}` }, TIME_WORD[t])),
-          h('span', {}, `· 환경 ${segs.length}구간`),
+          h('span', {}, `환경 ${segs.length}구간`),
         ),
         h(
           'div',
           { class: 'stats' },
           h('div', { class: 'stat' }, h('b', {}, fmt(r.battles)), h('span', {}, '전투')),
-          h('div', { class: 'stat' }, h('b', {}, fmt(captures)), h('span', {}, `포획 · 도망 ${fmt(r.fled)}`)),
+          h('div', { class: 'stat' }, h('b', {}, fmt(captures)), h('span', {}, `포획, 도망 ${fmt(r.fled)}`)),
           h('div', { class: 'stat coin' }, h('b', {}, `+${fmt(r.coins)}`), h('span', {}, '코인')),
         ),
         h(
@@ -105,14 +105,14 @@ export function offlineModal(ctl: Controller, r: OfflineReport, startedAt: numbe
             'div',
             { class: 'stat' },
             h('b', {}, r.stageFrom === r.stageTo ? `단계 ${r.stageTo}` : `단계 ${r.stageFrom} → ${r.stageTo}`),
-            h('span', {}, gate ? `${r.stageTo}단계 보스 앞에서 대기 중 · 일반 포획만 계속했어요` : '진행'),
+            h('span', {}, gate ? `${r.stageTo}단계 보스 앞에서 대기 중. 일반 포획만 계속했어요` : '진행'),
           ),
         ),
         caught,
-        r.shinyCaptures ? h('div', { class: 'callout info' }, `이로치 포획 · ${Object.entries(r.shinyCaptures).map(([id, n]) => `${name(id)} ×${fmt(n)}`).join(', ')}`) : null,
-        growth.length ? h('p', { class: 'note' }, `레벨업 · ${growth.join(', ')}`) : null,
+        r.shinyCaptures ? h('div', { class: 'callout info' }, `포획한 이로치 ${Object.entries(r.shinyCaptures).map(([id, n]) => `${name(id)} ×${fmt(n)}`).join(', ')}`) : null,
+        growth.length ? h('p', { class: 'note' }, `레벨업 ${growth.join(', ')}`) : null,
         sightings,
-        loot.length ? h('p', { class: 'note' }, `획득한 물건 · ${loot.join(', ')}`) : null,
+        loot.length ? h('p', { class: 'note' }, `획득한 물건 ${loot.join(', ')}`) : null,
         research,
         h('p', { class: 'note', style: 'margin:-4px 0 10px' }, ctl.accountPlay
           ? '계정에 방치 보상을 반영했어요.' : '보상도 다음 자동 저장에 반영돼요.'),
@@ -140,7 +140,7 @@ export function bossResultModal(ctl: Controller, bossId: string, caught: boolean
             {},
             sp ? portrait(sp) : null,
             h('h2', {}, '보스 포획!'),
-            member ? h('p', { class: 'sub' }, `${w.px.species.get(member)!.name} Lv.${s.owned[member]!.level} · 파티에 편성할 수 있어요.`) : null,
+            member ? h('p', { class: 'sub' }, `파티에 편성 가능 — ${w.px.species.get(member)!.name} Lv.${s.owned[member]!.level}`) : null,
             h(
               'div',
               { class: 'stats' },
@@ -232,7 +232,7 @@ export function settingsModal(ctl: Controller, ss: Session, hooks: SettingsHooks
         ? h(
             'div',
             { class: 'settings-row' },
-            h('div', {}, ss.user.displayName, h('small', {}, `${ss.user.email ?? ''} · 계정에 저장`)),
+            h('div', {}, ss.user.displayName, h('small', {}, [ss.user.email, '계정에 저장'].filter(Boolean).join(', '))),
             h('button', { class: 'btn', onclick: () => (close(), hooks.onLogout()) }, '로그아웃'),
           )
         : h(
@@ -247,7 +247,7 @@ export function settingsModal(ctl: Controller, ss: Session, hooks: SettingsHooks
         'div',
         {},
         h('h2', {}, '설정'),
-        h('p', { class: 'sub' }, `${ss.store.kind === 'cloud' ? '☁️ 계정' : '💾 이 기기'} · ${saved}`),
+        h('p', { class: 'sub' }, `${ss.store.kind === 'cloud' ? '☁️ 계정' : '💾 이 기기'}, ${saved}`),
         account,
         h(
           'div',
@@ -258,12 +258,12 @@ export function settingsModal(ctl: Controller, ss: Session, hooks: SettingsHooks
         h(
           'div',
           { class: 'settings-row' },
-          h('div', {}, '방치 보상', h('small', {}, `마지막 저장부터 최대 ${hm(B.OFFLINE_CAP_MS)} · 자동 사냥 효율 100% · 희귀종 포획과 물건 획득 가능`)),
+          h('div', {}, '방치 보상', h('small', {}, `마지막 저장부터 최대 ${hm(B.OFFLINE_CAP_MS)}, 자동 사냥 효율 100%, 희귀종 포획과 물건 획득 가능`)),
         ),
         h(
           'div',
           { class: 'settings-row' },
-          h('div', {}, '지표 복사', h('small', {}, '포획·도망·플레이 시간·기기 정보')),
+          h('div', {}, '지표 복사', h('small', {}, '포획 수, 도망 수, 플레이 시간, 기기 정보')),
           h('button', { class: 'btn', onclick: () => copyMetrics(ctl) }, '복사'),
         ),
         h(
@@ -315,8 +315,8 @@ export function confirmDiscard(title: string, body: string, ok: string, onOk: ()
 
 function summary(s: SaveData, px: Controller['world']['px'], when: string): HTMLElement[] {
   return [
-    h('b', {}, `단계 ${s.stage} · 발견 ${knownSpeciesIds(s).size}종`),
-    h('span', {}, `${px.locations.get(s.locationId)?.name ?? habitatOf(px, s.stage).name} · ${fmt(s.coins)} 코인`),
+    h('b', {}, `단계 ${s.stage}, 발견 ${knownSpeciesIds(s).size}종`),
+    h('span', {}, `${px.locations.get(s.locationId)?.name ?? habitatOf(px, s.stage).name}, ${fmt(s.coins)} 코인`),
     h('span', {}, when),
   ];
 }

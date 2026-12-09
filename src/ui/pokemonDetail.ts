@@ -28,14 +28,14 @@ function moveEffect(m: Move): string {
     const { stat, multiplier, durationSec } = m.modifier;
     const target = m.kind === 'buff' ? '우리 팀 전체' : `자신의 반경 ${m.radius}px 안의 적`;
     const change = multiplier > 1 ? '증가' : '감소';
-    return `${target} · ${durationSec}초간 ${STAT_NAME[stat]} ${Math.round(Math.abs(multiplier - 1) * 100)}% ${change}`;
+    return `${target}, ${durationSec}초간 ${STAT_NAME[stat]} ${Math.round(Math.abs(multiplier - 1) * 100)}% ${change}`;
   }
-  if (m.kind === 'heal') return `우리 팀 전체 · HP ${Math.round((m.healPct ?? 0) * 100)}% 회복`;
+  if (m.kind === 'heal') return `우리 팀 전체 HP ${Math.round((m.healPct ?? 0) * 100)}% 회복`;
   const effect = m.status ? `${STATUS_NAME[m.status.kind]} ${m.status.durationSec}초` : '';
   const target = casterArea(m) ? `자신의 반경 ${m.radius}px 안의 적` : m.radius ? `대상 주변 ${m.radius}px` : '적 하나';
   return [target, m.power > 0 ? `위력 ${m.power}` : '', effect,
     m.kind === 'drain' ? `피해의 ${Math.round((m.drainPct ?? 0) * 100)}% 흡수` : '',
-    m.kind === 'bind' ? `${m.ticks}회 타격` : ''].filter(Boolean).join(' · ');
+    m.kind === 'bind' ? `${m.ticks}회 타격` : ''].filter(Boolean).join(', ');
 }
 
 function discoveryNotes(ctl: Controller, sp: Species): HTMLElement {
@@ -44,7 +44,7 @@ function discoveryNotes(ctl: Controller, sp: Species): HTMLElement {
   const best = Object.entries(sp.encounterFactors?.time ?? {}).sort((a, b) => b[1] - a[1])[0];
   const pre = px.pack.species.find((other) => evolutionTargets(other).includes(sp.id));
   return h('section', { class: 'detail-section' }, h('h3', {}, '발견한 장소'),
-    h('p', {}, where.length ? where.map((place) => place.name).join(' · ') : '아직 야생에서 만난 장소가 없어요.'),
+    h('p', {}, where.length ? where.map((place) => place.name).join(', ') : '아직 야생에서 만난 장소가 없어요.'),
     where.length && best ? h('p', {}, `${TIME_WORD[best[0] as keyof typeof TIME_WORD]}에 더 자주 보여요.`) : null,
     pre && knownSpeciesIds(save).has(pre.id) ? h('p', {}, `${pre.name}에서 진화한 포켓몬이에요.`) : null);
 }
@@ -108,9 +108,9 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
         heading.firstElementChild?.replaceWith(portrait(sp, shiny));
         shownShiny = shiny;
       }
-      status.textContent = owned ? `Lv${owned.level} · ${researching ? '조사 중' : slot >= 0 ? '출전 중' : '보유 중'}`
-        : s.dex.includes(id) ? '도감 등록' : '발견 · 미보유';
-      if (s.shinyDex?.includes(id)) status.textContent += ' · 이로치 포획';
+      status.textContent = owned ? `Lv${owned.level}, ${researching ? '조사 중' : slot >= 0 ? '출전 중' : '보유 중'}`
+        : s.dex.includes(id) ? '도감 등록' : '발견 (미보유)';
+      if (s.shinyDex?.includes(id)) status.textContent += ', 이로치 포획';
       const learned = learnedMoves(sp, owned?.level ?? 0);
       const selected = configured.filter((moveId) => learned.includes(moveId));
       let hint = '';
@@ -130,7 +130,7 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
         const info = h('div', { class: 'move-info' });
         const pp = h('span');
         const tier = m.id === sp.moves[0] ? '기본기' : '습득';
-        const duration = h('span', { title: `기준 ${m.cooldownMs / 1000}초 · 스피드와 상태 반영` });
+        const duration = h('span', { title: `기준 ${m.cooldownMs / 1000}초, 스피드와 상태 반영` });
         info.append(typeIcons([m.type]), h('span', {}, tier, pp), duration);
         live.push(() => {
           const interval = unit ? effectiveInterval(unit) : attackIntervalMs(sp, speedMultOf(w, owned?.itemId) * multiplier);
@@ -138,7 +138,7 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
           const label = `쿨타임 ${ms / 1000}초`;
           if (duration.textContent !== label) duration.textContent = label;
         });
-        const updatePp = () => { pp.textContent = m.id !== sp.moves[0] ? ` · PP ${movePp(sp, unit, m)}/${m.maxPp}` : ''; };
+        const updatePp = () => { pp.textContent = m.id !== sp.moves[0] ? ` PP ${movePp(sp, unit, m)}/${m.maxPp}` : ''; };
         live.push(updatePp);
         row.append(info, h('p', { class: 'move-effect' }, moveEffect(m)));
         const full = !enabled && selected.length >= MAX_ALLOWED_MOVES;
@@ -175,7 +175,7 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
           hp.textContent = `HP ${fmt(unit?.hp ?? max)}/${fmt(max)}`;
         });
         const manage = h('section', { class: 'detail-section' }, h('h3', {}, '육성 및 편성'), hp);
-        if (multiplier > 1) manage.append(h('p', {}, `특별 관찰 · 능력치 +${Math.round((multiplier - 1) * 100)}%`));
+        if (multiplier > 1) manage.append(h('p', {}, `특별 관찰로 능력치 +${Math.round((multiplier - 1) * 100)}%`));
         if (owned.level >= B.MAX_LEVEL) {
           manage.append(h('p', { class: 'detail-xp' }, '최고 레벨'));
         } else {
@@ -239,7 +239,7 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
             choices.append(h('button', { class: 'btn evo', disabled: !check.ok, 'data-focus-key': itemId,
               title: check.ok ? undefined : REASON[check.reason],
               onclick: () => { close(); startEvolution(ctl, id, itemId); } },
-              `${stone.name} → ${target.name} · 보유 ${s.items[itemId] ?? 0}개`));
+              `${stone.name} → ${target.name}, 보유 ${s.items[itemId] ?? 0}개`));
           }
           manage.append(choices);
         }
