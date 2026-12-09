@@ -94,6 +94,10 @@ def decide(items, assessments, repo, trusted):
             raise ValueError("확인할 수 있는 소스 또는 보고서 근거 누락")
         if impact != "unknown" and not any(re.fullmatch(r".+:[1-9][0-9]*", r) for r in evidence):
             raise ValueError("서비스 영향 경로를 확인할 소스 또는 배포 설정 위치 누락")
+        if impact != "unknown":
+            package_reports = {row["evidence"] for row in records if row.get("category", "").startswith("grype-")}
+            if not package_reports.issubset(evidence):
+                raise ValueError("패키지 영향 판정의 스캔 근거 누락")
         if impact == "affected":
             return "reject", reason, evidence
         unknown |= impact == "unknown"
@@ -129,6 +133,7 @@ def main():
             return
         if match:
             assessments = [match]
+            (root / "assessment.json").write_text(json.dumps({"assessments": assessments}, ensure_ascii=False))
             origin = "기검토 근거와 현재 서비스 코드 대조"
         elif external:
             assessments = supplied["assessments"]

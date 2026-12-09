@@ -4,7 +4,7 @@ on:
   workflow_call:
   workflow_run:
     workflows: [PR 코드 분석]
-    types: [completed]
+    types: [requested, in_progress, completed]
 
 permissions: {}
 
@@ -56,7 +56,9 @@ jobs:
 
   assess:
     needs: target
-    if: needs.target.outputs.pr != ''
+    if: >-
+      ${{ needs.target.outputs.pr != '' &&
+          (github.event_name != 'workflow_run' || github.event.action == 'completed') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -161,7 +163,21 @@ jobs:
             const scans = await github.rest.actions.listWorkflowRuns({
               owner, repo, workflow_id: 'pr-analysis.yml', head_sha: head, event: 'pull_request', per_page: 1
             });
-            if (String(scans.data.workflow_runs[0]?.id) !== process.env.SCAN_RUN) return;
+            const latest = scans.data.workflow_runs[0];
+            if (String(latest?.id) !== process.env.SCAN_RUN) return;
+            const trigger = context.payload.workflow_run;
+            if (trigger && latest.run_attempt !== trigger.run_attempt) return;
+            const url = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
+            const status = async (state, label) => {
+              for (const sha of new Set([head, merge])) {
+                await github.rest.repos.createCommitStatus({owner, repo, sha, state, context:'Service impact',
+                  description:'병합 결과물의 서비스 영향 · ' + label, target_url:url});
+              }
+            };
+            if (trigger && context.payload.action !== 'completed') {
+              if (latest.status !== 'completed') await status('pending', '재검사 중');
+              return;
+            }
             const hold = {state:'hold', reason:'분석 자료 또는 검토 실행을 확인할 수 없어 병합을 보류합니다.', evidence:[]};
             let decision = process.env.ASSESS_JOB === 'success' && process.env.DECISION ? JSON.parse(process.env.DECISION) : hold;
             if (decision.state === 'approve' && !context.payload.workflow_run) {
@@ -174,22 +190,21 @@ jobs:
               hold: ['보류', 'pending', 'COMMENT']
             };
             const [label, state, event] = states[decision.state] ?? states.hold;
-            const url = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
             const snapshot = '<!-- service-impact ' + head + ' ' + merge + ' ' + decision.state + ' -->';
             const escape = value => String(value).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[x]);
+            const refs = decision.evidence.slice(0,12).map(ref => {
+              const m = /^(.*):(\d+)$/.exec(ref);
+              if (!m) return '- <code>' + escape(ref) + '</code>';
+              const path = m[1].split('/').map(encodeURIComponent).join('/');
+              return '- [<code>' + escape(ref) + '</code>](' + context.serverUrl + '/' + owner + '/' + repo + '/blob/' + merge + '/' + path + '#L' + m[2] + ')';
+            });
             const body = [snapshot, '## 서비스 영향 판정 · ' + label, '', decision.origin ?? '검토 실행 확인', '', '<pre>' + escape(decision.reason).slice(0,3500) + '</pre>',
-              ...decision.evidence.slice(0,12).map(ref => '- <code>' + escape(ref) + '</code>'), '', '[판정 근거 및 실행 기록](' + url + ')'].join('\n');
+              ...refs, '', '[판정 근거 및 실행 기록](' + url + ')'].join('\n');
             const reviews = await github.paginate(github.rest.pulls.listReviews, {...params, per_page:100});
             const last = reviews.filter(r => r.user?.login === 'github-actions[bot]' && r.body?.includes('<!-- service-impact ')).at(-1);
             // Fail closed even if posting the formal review fails.
-            const status = async (s) => {
-              for (const sha of new Set([head, merge])) {
-                await github.rest.repos.createCommitStatus({owner, repo, sha, state:s, context:'Service impact',
-                  description:'병합 결과물의 서비스 영향 · ' + label, target_url:url});
-              }
-            };
-            await status(state === 'success' ? 'pending' : state);
+            await status(state === 'success' ? 'pending' : state, label);
             if (!last?.body.includes(snapshot) || last.state === 'DISMISSED') {
               await github.rest.pulls.createReview({...params, commit_id:head, event, body});
             }
-            if (state === 'success') await status(state);
+            if (state === 'success') await status(state, label);

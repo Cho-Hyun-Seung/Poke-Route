@@ -9,10 +9,10 @@ from review import TARGETS, decide, inventory
 class ImpactGateTest(unittest.TestCase):
     def setUp(self):
         self.repo = Path(__file__).resolve().parents[3]
-        self.items = {"a": {"evidence": "grype-api/grype.sarif"},
+        self.items = {"a": {"category": "grype-api", "evidence": "grype-api/grype.sarif"},
                       "b": {"evidence": "codeql-javascript-typescript/javascript.sarif"}}
         self.note = {"ids": ["a", "b"], "impact": "not_affected", "reason": "테스트용 근거",
-                     "evidence": ["Dockerfile:1"]}
+                     "evidence": ["Dockerfile:1", "grype-api/grype.sarif"]}
 
     def test_service_impact_and_coverage(self):
         cases = [
@@ -20,7 +20,7 @@ class ImpactGateTest(unittest.TestCase):
             ([self.note], False, "hold"),
             ([dict(self.note, ids=["a"])], True, "hold"),
             ([dict(self.note, impact="unknown")], True, "hold"),
-            ([dict(self.note, ids=["b"], impact="affected")], True, "reject"),
+            ([dict(self.note, ids=["b"], impact="affected", evidence=["Dockerfile:1"])], True, "reject"),
         ]
         for assessments, trusted, expected in cases:
             with self.subTest(expected=expected):
@@ -28,7 +28,7 @@ class ImpactGateTest(unittest.TestCase):
 
     def test_invalid_evidence(self):
         for change in ({"ids": ["missing"]}, {"ids": ["a", "a"]}, {"evidence": ["Dockerfile:99999"]},
-                       {"evidence": ["grype-api/grype.sarif"]}, {"reason": ""}):
+                       {"evidence": ["grype-api/grype.sarif"]}, {"evidence": ["Dockerfile:1"]}, {"reason": ""}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 decide(self.items, [dict(self.note, **change)], self.repo, True)
 
