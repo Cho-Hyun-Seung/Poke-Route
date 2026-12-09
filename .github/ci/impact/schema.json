@@ -14,6 +14,15 @@
         "properties": {
           "ids": {"type": "array", "items": {"type": "string"}},
           "impact": {"type": "string", "enum": ["affected", "not_affected", "unknown"]},
+          "remediation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["change", "verification"],
+            "properties": {
+              "change": {"type": "string", "minLength": 1},
+              "verification": {"type": "string", "minLength": 1}
+            }
+          },
           "reason": {"type": "string"},
           "evidence": {"type": "array", "items": {"type": "string"}}
         }

@@ -130,6 +130,7 @@ jobs:
             require('node:fs').writeFileSync('native-review.json', JSON.stringify(review));
       - id: finish
         env:
+          PR_URL: ${{ github.server_url }}/${{ github.repository }}/pull/${{ needs.target.outputs.pr }}
           HEAD_SHA: ${{ needs.target.outputs.head }}
         run: |
           trust=unverified
@@ -155,6 +156,7 @@ jobs:
             assessment.json
             review-context.json
             review-index.txt
+            agent-request.txt
 
   publish:
     needs: [target, assess]
@@ -228,7 +230,7 @@ jobs:
               hold: ['보류', 'pending', 'COMMENT']
             };
             const [label, state, event] = states[decision.state] ?? states.hold;
-            const snapshot = '<!-- service-impact ' + head + ' ' + merge + ' ' + decision.state + ' ' + (process.env.DIGEST || '-') + ' ' + (decision.native_version || '-') + ' -->';
+            const snapshot = '<!-- service-impact ' + head + ' ' + merge + ' ' + decision.state + ' ' + (process.env.DIGEST || '-') + ' ' + (decision.native_version || '-') + ' ' + (decision.request_digest || '-') + ' -->';
             const escape = value => String(value).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[x]);
             const refs = decision.evidence.slice(0,12).map(ref => {
               const m = /^(.*):(\d+)$/.exec(ref);
@@ -237,12 +239,17 @@ jobs:
               return '- [<code>' + escape(ref) + '</code>](' + context.serverUrl + '/' + owner + '/' + repo + '/blob/' + merge + '/' + path + '#L' + m[2] + ')';
             });
             const notes = [];
+            if (decision.state === 'reject' && decision.agent_request) {
+              let request = decision.agent_request;
+              if (decision.request_truncated) request += '\n전체 요청문 다운로드  ' + (process.env.ARTIFACT || url);
+              notes.push('', '### 수정 에이전트에게 보낼 요청', '', '~~~text', request, '~~~', '');
+            }
             if (decision.review_id) notes.push('[Codex 원본 리뷰](' + pr.html_url + '#pullrequestreview-' + decision.review_id + ')');
             if (process.env.DIGEST && process.env.ARTIFACT) {
               notes.push('', '### ChatGPT 플랜으로 서비스 영향 검토', '',
                 '연결된 GitHub 계정으로 아래 문장을 PR에 댓글로 남기세요.', '',
                 '> `@codex review` 병합 커밋 `' + merge + '`과 보고서 `' + process.env.DIGEST +
-                '`의 탐지를 기존 문제까지 검토해 주세요. 검토 지침에 따라 서비스 경로와 근거를 적어 주세요.', '',
+                '`의 탐지를 기존 문제까지 검토해 주세요. 서비스 경로와 근거를 확인하고 정탐에는 수정 에이전트에게 보낼 요청문을 적어 주세요.', '',
                 '[전체 탐지 목록과 검토 자료](' + process.env.ARTIFACT + ') · [SARIF 및 SBOM](' +
                 context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + process.env.SCAN_RUN + ') · ' +
                 '[검토 지침](' + context.serverUrl + '/' + owner + '/' + repo + '/blob/' + merge + '/.github/ci/impact/prompt.md)', '',
