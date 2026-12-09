@@ -9,7 +9,7 @@ ENV VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
 COPY assets ./assets
 COPY public ./public
 COPY packs ./packs
-COPY tools/sync-assets.mjs ./tools/sync-assets.mjs
+COPY tools/sync-assets.mjs tools/encode-sheet.mjs ./tools/
 COPY src ./src
 COPY index.html tsconfig.json vite.config.ts ./
 RUN npm run assets && ./node_modules/.bin/vite build

@@ -5,6 +5,7 @@ import { canEvolve } from '../core/evolution';
 import { formRoot } from '../core/families';
 import { allyMaxHp, allyOffense, attackIntervalMs, researchStatMultiplier } from '../core/formulas';
 import type { SaveData, Species } from '../core/types';
+import { drawIdleFrame, sheetFrame, type SheetFrame } from '../render/sprites';
 import { $, fmt, h } from './dom';
 import { REASON } from './labels';
 import { showModal } from './modal';
@@ -147,6 +148,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 
 interface Sheet {
   img: HTMLImageElement | null;
+  frame: SheetFrame;
   cols: number;
   ms: number;
 }
@@ -155,7 +157,11 @@ async function sheetFor(sp: Species, shiny: boolean): Promise<Sheet> {
   const meta = getSpriteMeta();
   const s = meta?.sheets[String(sp.dexNo)];
   const file = s?.[shiny ? 'shiny' : 'files']?.idle;
-  return { img: file ? await loadImage(`/${file}`) : null, cols: meta?.clips.idle ?? 8, ms: s?.idleMs ?? 1250 };
+  return {
+    img: file ? await loadImage(`/${file}`) : null,
+    frame: meta ? sheetFrame(meta, sp.dexNo, 'idle') : { x: 0, y: 0, width: 144, height: 120 },
+    cols: meta?.clips.idle ?? 8, ms: s?.idleMs ?? 1250,
+  };
 }
 
 export async function playEvolution(
@@ -216,11 +222,12 @@ export async function playEvolution(
     }
     const fr = frameOf(s, t);
     if (mode === 'color') {
-      g.drawImage(s.img, fr * FW, 0, FW, FH, 0, 0, W, H);
+      g.scale(FRAME_SCALE, FRAME_SCALE);
+      drawIdleFrame(g, s.img, s.frame, fr);
     } else if (tg) {
       tg.clearRect(0, 0, FW, FH);
       tg.globalCompositeOperation = 'source-over';
-      tg.drawImage(s.img, fr * FW, 0, FW, FH, 0, 0, FW, FH);
+      drawIdleFrame(tg, s.img, s.frame, fr);
       tg.globalCompositeOperation = 'source-in';
       tg.fillStyle = '#fffbe8';
       tg.fillRect(0, 0, FW, FH);

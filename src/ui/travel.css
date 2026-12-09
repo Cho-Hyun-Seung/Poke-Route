@@ -25,7 +25,7 @@
 .map-anchor { position: absolute; pointer-events: auto; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; z-index: 2; }
 .map-pin { position: absolute; pointer-events: auto; margin: 0; touch-action: manipulation; }
 .map-open, .map-next, .map-locked {
-  max-width: min(160px, 34%); min-height: 30px; display: flex; align-items: center; gap: 5px;
+  width: max-content; max-width: min(160px, 34%); min-height: 30px; display: flex; align-items: center; gap: 5px;
   background: #fff9df; color: #26332b; border: 1px solid #303e31; border-radius: 4px;
   padding: 4px 7px; text-align: left; line-height: 1.45; font-size: 12px;
   word-break: keep-all; box-shadow: 0 2px 3px #18221e50; z-index: 3;

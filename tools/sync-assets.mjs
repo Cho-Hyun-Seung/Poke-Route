@@ -3,6 +3,8 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { createHash } from 'node:crypto';
+import { encodeSheet } from './encode-sheet.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = resolve(root, 'assets/pokemon/gen-1-animations');
@@ -48,28 +50,82 @@ const meta = {
   clips: { idle: manifest.idleAtlas.columns, move: manifest.moveAtlas.columns, attack: manifest.attackAtlas.columns },
   sheets: {},
 };
+
+// 같은 클립의 모든 방향·색상에 공통인 여백만 제거해 프레임 순서와 기준점을 보존한다.
+function frameBounds(images, atlas) {
+  const { frameWidth, frameHeight } = atlas;
+  let left = frameWidth, top = frameHeight, right = 0, bottom = 0;
+  for (const image of images) {
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < image.width; x++) {
+        if (!image.data[(y * image.width + x) * 4 + 3]) continue;
+        const fx = x % frameWidth, fy = y % frameHeight;
+        left = Math.min(left, fx); top = Math.min(top, fy);
+        right = Math.max(right, fx + 1); bottom = Math.max(bottom, fy + 1);
+      }
+    }
+  }
+  if (right <= left) return { x: 0, y: 0, width: 1, height: 1 };
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+function croppedSheet(image, atlas, crop) {
+  const sheet = new PNG({ width: atlas.columns * crop.width, height: atlas.rows * crop.height });
+  for (let row = 0; row < atlas.rows; row++) {
+    for (let col = 0; col < atlas.columns; col++) {
+      PNG.bitblt(image, sheet, col * atlas.frameWidth + crop.x, row * atlas.frameHeight + crop.y,
+        crop.width, crop.height, col * crop.width, row * crop.height);
+    }
+  }
+  return encodeSheet(sheet.data, sheet.width, sheet.height);
+}
+
+function digest(...parts) {
+  const hash = createHash('sha256');
+  for (const part of parts) hash.update(part);
+  return hash.digest('hex');
+}
+
+// Reuse verified outputs on repeated dev starts; a clean checkout builds from source.
+const cachePath = resolve(root, 'node_modules/.cache/poke-route/sprite-crops.json');
+const generator = digest(readFileSync(import.meta.filename), readFileSync(new URL('./encode-sheet.mjs', import.meta.url)));
+let cache;
+try { cache = JSON.parse(readFileSync(cachePath, 'utf8')); } catch { cache = {}; }
+
 let copied = 0;
 for (const sp of species) {
   const n = String(sp.dexNo);
   const p = manifest.pokemon[n];
   if (!p) continue;
   const files = { idle: p.idle?.image, move: p.move?.image, attack: p.attack?.image };
-  const entry = { idleMs: p.idle?.durationMs ?? 1250, moveMs: p.move?.durationMs ?? 600, files: {}, shiny: {} };
+  const entry = { idleMs: p.idle?.durationMs ?? 1250, moveMs: p.move?.durationMs ?? 600, files: {}, shiny: {}, frames: {} };
   for (const [clip, rel] of Object.entries(files)) {
     if (!rel) continue;
     const from = resolve(src, rel);
     if (!existsSync(from)) continue;
-    const to = resolve(out, clip, `${n}.png`);
-    mkdirSync(dirname(to), { recursive: true });
-    copyFileSync(from, to);
-    entry.files[clip] = `sprites/${clip}/${n}.png`;
     const shinyFile = p.shiny?.[clip];
     if (!shinyFile) throw new Error(`missing shiny sheet: ${n}/${clip}`);
-    const shinyPath = `sprites/shiny/${clip}/${n}.png`;
-    const shinyDest = resolve(root, 'public', shinyPath);
-    mkdirSync(dirname(shinyDest), { recursive: true });
-    copyFileSync(resolve(src, shinyFile), shinyDest);
-    entry.shiny[clip] = shinyPath;
+    const atlas = manifest[`${clip}Atlas`];
+    entry.files[clip] = `sprites/${clip}/${n}.png`;
+    entry.shiny[clip] = `sprites/shiny/${clip}/${n}.png`;
+    const destinations = [entry.files[clip], entry.shiny[clip]].map((file) => resolve(root, 'public', file));
+    const inputs = [readFileSync(from), readFileSync(resolve(src, shinyFile))];
+    const source = digest(generator, JSON.stringify(atlas), ...inputs);
+    const cached = cache[entry.files[clip]];
+    if (cached?.source === source && destinations.every((file) => existsSync(file))
+      && digest(...destinations.map((file) => readFileSync(file))) === cached.output) {
+      entry.frames[clip] = cached.frame;
+    } else {
+      const images = inputs.map((input) => PNG.sync.read(input));
+      const frame = frameBounds(images, atlas);
+      const outputs = images.map((image) => croppedSheet(image, atlas, frame));
+      for (const [i, path] of destinations.entries()) {
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, outputs[i]);
+      }
+      entry.frames[clip] = frame;
+      cache[entry.files[clip]] = { source, frame, output: digest(...outputs) };
+    }
     copied += 2;
   }
   // 이름은 넣지 않는다(placeholder 빌드에 kanto 이름이 들어가지 않게)
@@ -77,6 +133,8 @@ for (const sp of species) {
 }
 mkdirSync(out, { recursive: true });
 writeFileSync(resolve(out, 'meta.json'), JSON.stringify(meta));
+mkdirSync(dirname(cachePath), { recursive: true });
+writeFileSync(cachePath, JSON.stringify(cache));
 
 const fonts = resolve(root, 'node_modules/galmuri/dist');
 const fontOut = resolve(root, 'public/fonts');

@@ -12,6 +12,8 @@ export interface MapPin {
 }
 type Anchor = { x: number; y: number };
 type Box = Anchor & { width: number; height: number };
+// Reopening the map creates fresh buttons. Cache geometry only, never their handlers.
+const labelLayouts = new Map<string, Box[]>();
 const constrain = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
 const right = (box: Box) => box.x + box.width;
 const bottom = (box: Box) => box.y + box.height;
@@ -25,17 +27,26 @@ function overlap(a: Box, b: Box): number {
 function placeLabel(anchor: Anchor, width: number, height: number, direction: number, bounds: Box, obstacles: Box[]): Box {
   let best = { ...anchor, width, height };
   let bestScore = Infinity;
+  let bestOverlap = Infinity;
+  const cos = Math.cos(direction), sin = Math.sin(direction);
   const assess = (left: number, top: number) => {
     const x = constrain(left, 4, bounds.width - width - 4);
     const y = constrain(top, 4, bounds.height - height - 4);
     const box = { x, y, width, height };
     const padded = { x: x - 2, y: y - 2, width: width + 4, height: height + 4 };
-    const obstruction = obstacles.reduce((sum, obstacle) => sum + overlap(padded, obstacle), 0);
     const dx = x + width / 2 - anchor.x, dy = y + height / 2 - anchor.y;
     const length = Math.hypot(dx, dy);
-    const alignment = length ? (Math.cos(direction) * dx + Math.sin(direction) * dy) / length : 0;
-    const score = obstruction * 5000 + length + (1 - alignment) * 55;
-    if (score < bestScore) { best = box; bestScore = score; }
+    const alignment = length ? (cos * dx + sin * dy) / length : 0;
+    let score = length + (1 - alignment) * 55;
+    if (score >= bestScore) return;
+    let obstruction = 0;
+    for (const obstacle of obstacles) {
+      const area = overlap(padded, obstacle);
+      obstruction += area;
+      score += area * 5000;
+      if (score >= bestScore) return;
+    }
+    best = box; bestScore = score; bestOverlap = obstruction;
   };
   for (const distance of [8, 22, 43, 72, 105, 145]) {
     for (let i = 0; i < 16; i++) {
@@ -46,7 +57,7 @@ function placeLabel(anchor: Anchor, width: number, height: number, direction: nu
   }
   // At small widths a label can collide with an unrelated map dot even at the
   // ends of its leader. Search the whole paper before covering a selectable spot.
-  if (bestScore > 68) {
+  if (bestOverlap > 0) {
     for (let x = 4; x <= bounds.width - width; x += 6)
       for (let y = 4; y <= bounds.height - height; y += 6) assess(x, y);
   }
@@ -124,6 +135,13 @@ export class JourneyMap {
       const [x, y] = mapPoint(id);
       return { x: (x - frame.x) * width / frame.width, y: (y - frame.y) * height / frame.height };
     };
+    // Measure every label before changing any styles or resizing the canvas.
+    const labels = this.markers.filter(({ pin }) => !isDot(pin)).map(({ pin, el }) => ({
+      pin, el, anchor: project(pin.place.id), width: el.offsetWidth, height: el.offsetHeight,
+    }));
+    const cacheKey = JSON.stringify([width, height, this.mode, this.center,
+      this.markers.map(({ pin }) => [pin.place.id, pin.state]),
+      labels.map((label) => [label.width, label.height])]);
     Object.assign(this.art.style, {
       width: `${100 * mapWidth / frame.width}%`, height: `${100 * mapHeight / frame.height}%`,
       left: `${-100 * frame.x / frame.width}%`, top: `${-100 * frame.y / frame.height}%`,
@@ -135,15 +153,12 @@ export class JourneyMap {
     if (!ctx) return;
     ctx.scale(scale, scale);
     const current = project(this.center);
-    const local = this.markers.filter(({ pin }) => !isDot(pin));
     const dots = [...this.markers.filter(({ pin }) => isDot(pin)), ...this.anchors]
       .map(({ pin, el }) => ({ pin, el, ...project(pin.place.id) }));
-    const obstacles: Box[] = [current, ...local.map(({ pin }) => project(pin.place.id))].map(
+    const obstacles: Box[] = [current, ...labels.map(({ anchor }) => anchor)].map(
       ({ x, y }) => ({ x: x - 7, y: y - 7, width: 14, height: 14 }),
     );
-    const sharedCount = local.filter(({ pin }) => {
-      const pt = project(pin.place.id); return pt.x === current.x && pt.y === current.y;
-    }).length;
+    const sharedCount = labels.filter(({ anchor }) => anchor.x === current.x && anchor.y === current.y).length;
     for (const dot of dots) {
       let separation = 24;
       for (const other of dots) if (other !== dot) {
@@ -154,27 +169,31 @@ export class JourneyMap {
       // marker. Zooming around that stretch gives its targets more screen area.
       const target = Math.max(6, Math.min(24, separation * 1.5));
       Object.assign(dot.el.style, { width: `${target}px`, height: `${target}px`, left: `${dot.x}px`, top: `${dot.y}px` });
-      if (dot.pin.state !== 'current') obstacles.push({ x: dot.x - 2.5, y: dot.y - 2.5, width: 5, height: 5 });
+      dot.el.hidden = dot.x < 0 || dot.y < 0 || dot.x > width || dot.y > height;
+      if (!dot.el.hidden && dot.pin.state !== 'current') obstacles.push({ x: dot.x - 2.5, y: dot.y - 2.5, width: 5, height: 5 });
     }
-    let sharedAnchorIndex = 0;
-    for (const { pin, el } of this.markers) {
-      const anchor = project(pin.place.id);
-      if (isDot(pin)) {
-        el.hidden = anchor.x < 0 || anchor.y < 0 || anchor.x > width || anchor.y > height;
-        el.style.left = `${anchor.x}px`; el.style.top = `${anchor.y}px`;
-        continue;
-      }
-      const dx = anchor.x - current.x, dy = anchor.y - current.y;
-      const direction = dx || dy ? Math.atan2(dy, dx) : sharedAnchorIndex++ * Math.PI * 2 / Math.max(1, sharedCount);
-      const box = placeLabel(anchor, el.offsetWidth, el.offsetHeight, direction, { x: 0, y: 0, width, height }, obstacles);
-      obstacles.push(box);
+    let boxes = labelLayouts.get(cacheKey);
+    if (!boxes) {
+      let sharedAnchorIndex = 0;
+      boxes = labels.map((label) => {
+        const dx = label.anchor.x - current.x, dy = label.anchor.y - current.y;
+        const direction = dx || dy ? Math.atan2(dy, dx) : sharedAnchorIndex++ * Math.PI * 2 / sharedCount;
+        const box = placeLabel(label.anchor, label.width, label.height, direction, { x: 0, y: 0, width, height }, obstacles);
+        obstacles.push(box);
+        return box;
+      });
+      if (labelLayouts.size >= 32) labelLayouts.delete(labelLayouts.keys().next().value!);
+      labelLayouts.set(cacheKey, boxes);
+    }
+    for (const [index, { pin, el, anchor }] of labels.entries()) {
+      const box = boxes[index]!;
       el.style.left = `${box.x}px`; el.style.top = `${box.y}px`;
       const x = constrain(anchor.x, box.x + 2, right(box) - 2);
       const y = constrain(anchor.y, box.y + 2, bottom(box) - 2);
       ctx.beginPath(); ctx.moveTo(anchor.x, anchor.y); ctx.lineTo(x, y);
       ctx.lineWidth = 3.5; ctx.strokeStyle = '#26322d'; ctx.stroke();
       ctx.lineWidth = 1.5; ctx.strokeStyle = pin.state === 'next' ? '#ffdf77' : '#ede8d9'; ctx.stroke();
-      if (dx || dy) {
+      if (anchor.x !== current.x || anchor.y !== current.y) {
         ctx.fillStyle = '#273a31'; ctx.fillRect(anchor.x - 3, anchor.y - 3, 6, 6);
         ctx.fillStyle = pin.state === 'next' ? '#ffdc6e' : '#fff6d9'; ctx.fillRect(anchor.x - 1.5, anchor.y - 1.5, 3, 3);
       }

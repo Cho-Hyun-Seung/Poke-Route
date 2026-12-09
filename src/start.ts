@@ -14,6 +14,11 @@ const button = $('title-start') as HTMLButtonElement;
 const label = $('title-action');
 const message = $('boot-msg');
 const title = $('boot');
+const titleArt = title.querySelector<HTMLImageElement>('.title-art')!;
+// The installed offline bundle already contains the PNG.
+const useTitlePng = () => { titleArt.src = '/title/route-landscape.png'; };
+if (titleArt.complete && !titleArt.naturalWidth) useTitlePng();
+else titleArt.addEventListener('error', useTitlePng, { once: true });
 const light = title.querySelector<HTMLCanvasElement>('.title-light')!;
 const wildlife = title.querySelector<HTMLCanvasElement>('.title-wildlife')!;
 let stopWildlife: (() => void) | undefined;

@@ -135,12 +135,12 @@ export function showTravel(ctl: Controller, destinationId?: string): void {
         return shared(a) - shared(b) || Number(b.state === 'next') - Number(a.state === 'next');
       });
       const hereKey = coordinateKey(here.id);
+      const labeledKeys = new Set(pins.map(({ place }) => coordinateKey(place.id)));
       const currentPin: MapPin = { place: here, state: 'current', description: `${here.name} · 현재 위치`, activate: () => expand(here.id) };
       pins.push(currentPin);
       const focus = inspectAnchor ? groups.get(inspectAnchor)![0]!.id : here.id;
       for (const [key, members] of groups) {
-        const labeled = pins.filter(({ place, state }) => state !== 'current' && coordinateKey(place.id) === key);
-        if (key === inspectAnchor || key === hereKey || (members.length === 1 && labeled.length)) continue;
+        if (key === inspectAnchor || key === hereKey || (members.length === 1 && labeledKeys.has(key))) continue;
         const primary = members.find((place) => place.kind === 'town') ?? members[0]!;
         const reachable = members.some((place) => options.get(place.id)?.reachable);
         const direct = members.length === 1 && reachable;
