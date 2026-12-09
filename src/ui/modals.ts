@@ -309,6 +309,10 @@ export function settingsModal(ctl: Controller, ss: Session, hooks: SettingsHooks
           h('div', {}, '세이브 초기화', h('small', {}, '처음부터 다시 시작해요')),
           h('button', { class: 'btn danger', onclick: () => (close(), confirmReset(hooks.onReset)) }, '초기화'),
         ),
+        h('div', { class: 'settings-row' },
+          h('span', {}, '게임 정보'),
+          h('a', { class: 'credits-link', href: '/credits.html', target: '_blank', rel: 'noopener' }, '원작과 출처'),
+        ),
         h('button', { class: 'ghost', onclick: close }, '닫기'),
       );
     },

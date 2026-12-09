@@ -215,6 +215,8 @@ tests/        Vitest 테스트
 
 ## 문서와 출처
 
+Poke Route는 게임보이 어드밴스판 「포켓몬스터 파이어레드」의 관동 지방과 포켓몬을 바탕으로 만든 비공식 팬 게임입니다. 타이틀과 설정의 **원작과 출처**에서 원작 권리 표기, 그래픽 제작자와 자료별 이용 조건을 확인할 수 있습니다. [원작 공식 소개](https://www.pokemon.co.jp/game/gba/fl/) · [스프라이트 제작자 기록](./assets/pokemon/directional-source/CREDITS.md)
+
 **설계 문서**
 
 - [개발 명세서](./docs/개발%20명세서.md)
