@@ -1,3 +1,4 @@
+import { CENTER } from '../config/layout';
 // 8.4 플레이스홀더 텍스처. 시트를 못 불러온 종은 이 텍스처로 그린다.
 import type Phaser from 'phaser';
 import type { Pack, TypeName } from '../core/types';
@@ -84,8 +85,7 @@ export function makePlaceholderTextures(scene: Phaser.Scene, pack: Pack): void {
   g.destroy();
 }
 
-/** 회복 센터 64×60(렌더 px). 문 가운데 아래가 LAYOUT.TRAINER(지친 아군이 돌아오는 곳). */
-export const CENTER = { w: 64, h: 60, doorX: 32, doorY: 58 } as const;
+export { CENTER };
 const HEART = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
 
 function drawCenterTexture(g: Phaser.GameObjects.Graphics): void {

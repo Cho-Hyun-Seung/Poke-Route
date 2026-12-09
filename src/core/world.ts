@@ -2,6 +2,7 @@
 import { BALANCE as B } from '../config/balance';
 import { allyTick, separate, wildTick } from './ai';
 import { consolidateFamilies } from './families';
+import { keepOutsideCenter } from './fieldMovement';
 import { bossTick } from './boss';
 import { advanceGym, trainerTick } from './gym';
 import { removeUnit, resolveCapture } from './capture';
@@ -16,7 +17,7 @@ import { createRng, seedFromMs } from './rng';
 import { advanceResearch, refreshResearch } from './research';
 import { spawnTick } from './spawn';
 import { newAdventure, type AdventureStart } from './starters';
-import { newSave, refreshAllyStats, resetField, type World } from './state';
+import { isExhausted, newSave, refreshAllyStats, resetField, type World } from './state';
 import type { Command, CommandResult, GameEvent, OfflineReport, Pack, SaveData } from './types';
 
 export type { World } from './state';
@@ -64,6 +65,11 @@ export function createWorld(pack: Pack, initial: SaveData | AdventureStart | nul
     resetField(w);
   } else {
     for (const u of w.units) {
+      if (keepOutsideCenter(u, isExhausted(u))) {
+        u.prevX = u.x;
+        u.prevY = u.y;
+      }
+      if (u.wanderTo) keepOutsideCenter(u.wanderTo);
       const sp = px.species.get(u.speciesId);
       if (u.side === 'ally' && sp) {
         // 이전 저장에는 마지막으로 시전한 기술을 알 수 없어 남아 있던 공용 대기만 한 번 이어받는다.
