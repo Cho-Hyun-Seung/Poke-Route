@@ -43,6 +43,8 @@ class ImpactGateTest(unittest.TestCase):
         self.assertIsNone(native_assessment(dict(review, state="DISMISSED"), context))
 
     def test_invalid_evidence(self):
+        with self.assertRaises(ValueError):
+            decide({}, {}, self.repo, True)
         for change in ({"ids": ["missing"]}, {"ids": ["a", "a"]}, {"evidence": ["Dockerfile:99999"]},
                        {"evidence": ["grype-api/grype.sarif"]}, {"evidence": ["Dockerfile:1"]}, {"reason": ""}):
             with self.subTest(change=change), self.assertRaises(ValueError):

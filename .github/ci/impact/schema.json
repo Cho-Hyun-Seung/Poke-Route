@@ -1,8 +1,10 @@
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["assessments"],
+  "required": ["merge", "reports_sha256", "assessments"],
   "properties": {
+    "merge": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "reports_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
     "assessments": {
       "type": "array",
       "items": {

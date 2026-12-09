@@ -79,9 +79,12 @@ def valid_ref(ref, repo, records):
 def decide(items, assessments, repo, trusted):
     seen = set()
     unknown = False
+    if not isinstance(assessments, list):
+        raise ValueError("판정 목록 형식 오류")
     for group in assessments:
         keys = group["ids"]
-        if not keys or len(set(keys)) != len(keys) or not set(keys) <= items.keys() - seen:
+        if (not isinstance(keys, list) or not keys or not all(isinstance(key, str) for key in keys)
+                or len(set(keys)) != len(keys) or not set(keys) <= items.keys() - seen):
             raise ValueError("판정 ID 누락, 중복 또는 불일치")
         reason, evidence = group["reason"], group["evidence"]
         if not isinstance(reason, str) or not reason.strip() or not isinstance(evidence, list):
