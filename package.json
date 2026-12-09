@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
+    "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -21,6 +21,11 @@
     "mock-api": "tsx tools/mock-api.ts",
     "server": "node --import tsx server/index.ts",
     "test:backend": "node --import tsx --test server/qa.integration.test.ts"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^14.0.9"
+    }
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
