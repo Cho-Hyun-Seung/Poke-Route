@@ -62,7 +62,7 @@ export function showTravel(ctl: Controller, destinationId?: string): void {
         return;
       }
       const names = checklist.map((id) => id ? px.species.get(id)!.name : '???');
-      species.replaceChildren(h('span', {}, '출현 기록'), h('span', { class: 'map-species' }, names.join(' · ')));
+      species.replaceChildren(h('span', {}, '출현 기록'), h('span', { class: 'map-species' }, names.join(', ')));
     }
 
     async function moveTo(id: string): Promise<void> {
@@ -80,7 +80,7 @@ export function showTravel(ctl: Controller, destinationId?: string): void {
     function lockReason(option: TravelOption): string {
       const w = ctl.world;
       if (option.stageLocked) {
-        return `${option.location.unlockStage}단계에 열려요. 현재 ${w.save.stage}단계 · 추천 사냥터 ${stageHunt(w.px, w.save.stage).name}`;
+        return `${option.location.unlockStage}단계에 열려요. 현재 ${w.save.stage}단계, 추천 사냥터 ${stageHunt(w.px, w.save.stage).name}`;
       }
       if (option.requiresBoss) return `${bossLocation(ctl.world, 'b3').name}에서 보스를 포획하면 이동할 수 있어요.`;
       return REASON.routeLocked!;
@@ -119,7 +119,7 @@ export function showTravel(ctl: Controller, destinationId?: string): void {
         const suggested = location.id === next?.id;
         return {
           place: location, state: reachable ? (suggested ? 'next' : 'open') : 'locked',
-          description: reachable ? `${location.name} 바로 이동${suggested ? ' · 추천 길' : ''}` : `${location.name} · 잠긴 길 · ${lockReason(option)}`,
+          description: reachable ? `${location.name} 바로 이동${suggested ? ', 추천 길' : ''}` : `${location.name} 잠김. ${lockReason(option)}`,
           activate: () => reachable ? moveTo(location.id) : inspect(location.id),
         };
       };
@@ -136,7 +136,7 @@ export function showTravel(ctl: Controller, destinationId?: string): void {
       });
       const hereKey = coordinateKey(here.id);
       const labeledKeys = new Set(pins.map(({ place }) => coordinateKey(place.id)));
-      const currentPin: MapPin = { place: here, state: 'current', description: `${here.name} · 현재 위치`, activate: () => expand(here.id) };
+      const currentPin: MapPin = { place: here, state: 'current', description: `${here.name} (현재 위치)`, activate: () => expand(here.id) };
       pins.push(currentPin);
       const focus = inspectAnchor ? groups.get(inspectAnchor)![0]!.id : here.id;
       for (const [key, members] of groups) {
@@ -153,7 +153,7 @@ export function showTravel(ctl: Controller, destinationId?: string): void {
       for (const [i, button] of buttons.entries()) button.setAttribute('aria-pressed', String((i === 0) === (mode === 'region')));
       map.update(mode, pins, focus);
       guide.replaceChildren();
-      if (goal) guide.append(h('span', {}, `목적지 · ${goal.name}`),
+      if (goal) guide.append(h('span', {}, `목적지 ${goal.name}`),
         h('button', { type: 'button', onclick: () => { routeDestinations.delete(w); draw(); } }, '안내 해제'));
       else if (next) guide.append(h('span', {}, '다음 길'), h('strong', {}, next.name),
         h('button', { type: 'button', onclick: () => moveTo(next.id) }, '바로 이동'));

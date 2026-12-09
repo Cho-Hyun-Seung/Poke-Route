@@ -73,8 +73,6 @@
 .slot .cooldown-face::after { height: 4px; }
 .clock-name { color: var(--text); }
 .slot .clock-name { overflow: hidden; text-overflow: ellipsis; }
-.pokemon-row > .party-move-clocks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 12px; padding-top: 5px; border-top: 1px solid var(--line); }
-.pokemon-row .party-move-clocks .move-clock { gap: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .cooldown-face { background: none; }
   .cooldown-face::after { transform: none; }
@@ -136,7 +134,34 @@
 .detail-item .btn { max-width: none; }
 
 .detail-xp { display: grid; gap: 4px; margin-top: 8px; font-size: 13px; }
+.xp-rules { margin-top: 6px; font-size: 13px; color: var(--text-2); }
+.xp-rules summary { cursor: pointer; padding-block: 4px; }
 .detail-xp progress { width: 100%; height: 6px; accent-color: var(--accent); }
+
+/* On phones the dialog scrolls as one surface, including the full move list. */
+.layout-mobile .pokemon-detail { display: block; flex: none; }
+.layout-mobile .move-list {
+  max-height: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+  background: none;
+}
+.layout-mobile .move-row {
+  position: relative;
+  padding-block: 12px;
+  row-gap: 4px;
+}
+.layout-mobile .move-choice {
+  min-width: 88px;
+  min-height: max(52px, calc(48px / var(--zoom, 1)));
+  font-size: 16px;
+}
+/* The native switch handles taps anywhere on its row and keyboard activation. */
+.layout-mobile .move-choice::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
 
 @media (max-height: 700px) {
   .pokemon-heading { padding-block: 10px; }

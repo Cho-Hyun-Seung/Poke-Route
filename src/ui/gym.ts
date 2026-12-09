@@ -62,7 +62,7 @@ export function confirmGym(ctl: Controller, editParty: () => void, started: () =
     return h('div', {}, h('h2', {}, `${place.name}에 도전할까요?`),
       h('p', { class: 'sub' }, '관장의 마지막 포켓몬까지 같은 파티로 싸워요. 도전 중에는 출전 포켓몬을 바꿀 수 없어요.'),
       h('h3', {}, '내 출전 파티'), empty ? h('p', {}, '출전할 포켓몬을 한 마리 이상 편성해 주세요.') : lineup,
-      h('p', { class: 'callout' }, '상대 출전 순서 · ', gym.opponents.map((op) => `${px.species.get(op.speciesId)!.name} Lv.${op.level}`).join(' → ')),
+      h('p', { class: 'callout' }, '상대 출전 순서 ', gym.opponents.map((op) => `${px.species.get(op.speciesId)!.name} Lv.${op.level}`).join(' → ')),
       error, confirm, h('div', { class: 'detail-actions' },
         h('button', { class: 'btn', onclick: () => { close(); editParty(); } }, '파티 편성'),
         h('button', { class: 'btn', onclick: close }, '취소')));

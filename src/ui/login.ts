@@ -37,7 +37,7 @@ export function loginModal(onUser: (user: User) => void, root?: HTMLElement): vo
       h('h2', {}, h('img', { src: '/oak/ball.png', width: 32, height: 32, alt: '' }), '계정으로 로그인'),
       h('p', { class: 'login-intro' }, '다른 기기에서도 저장한 모험을 이어가세요.'),
       actions, status,
-      googleLoginAvailable ? h('p', { class: 'login-privacy' }, 'Google에서 이름·이메일·프로필 사진만 받아요.') : null,
+      googleLoginAvailable ? h('p', { class: 'login-privacy' }, 'Google에서 이름, 이메일, 프로필 사진만 받아요.') : null,
     );
   }, { root, label: '로그인', get dismissable() { return !pending; } });
 }

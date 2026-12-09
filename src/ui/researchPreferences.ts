@@ -20,7 +20,7 @@ export function createResearchPreferences(ctl: Controller) {
     if (draft?.specialType === applied.specialType && draft.allowStampExchange === applied.allowStampExchange) draft = null;
     const selected = draft ?? applied;
     const scope = applied.specialType ? `${typeNames([applied.specialType])} 관찰 우선` : '일반 의뢰만';
-    const exchangeStatus = applied.allowStampExchange ? ` · 도장 ${B.RESEARCH_EXCHANGE_COST}개 자동 사용` : '';
+    const exchangeStatus = applied.allowStampExchange ? `, 도장 ${B.RESEARCH_EXCHANGE_COST}개 자동 사용` : '';
     const summary = h('summary', { tabindex: 0, 'data-research-key': 'preferences-summary' },
       h('b', {}, '자동 파견 설정'), h('small', {}, state.auto ? `${scope}${exchangeStatus}` : '특별 관찰 선택'));
     const select = h('select', { class: 'btn', disabled: ctl.catchingUp, 'data-research-key': 'preferences-type' },
@@ -52,7 +52,7 @@ export function createResearchPreferences(ctl: Controller) {
       const name = typeNames([type]);
       const invitations = state.invitations[type] ?? 0;
       const held = stampCount(save.items, type);
-      inventory.textContent = `보유 · ${name} 관찰권 ${fmt(invitations)}장 · ${stampName(type)} ${fmt(held)}개 · 공용 연구 도장 ${fmt(stampCount(save.items, 'common'))}개`;
+      inventory.textContent = `보유 중인 ${name} 관찰권 ${fmt(invitations)}장, ${stampName(type)} ${fmt(held)}개, 공용 연구 도장 ${fmt(stampCount(save.items, 'common'))}개`;
       consent.textContent = `관찰권이 없으면 ${stampName(type)} ${B.RESEARCH_EXCHANGE_COST}개씩 자동 사용`;
       const payment = observationPayment(save.items, type, invitations, allowStampExchange);
       if (payment) {

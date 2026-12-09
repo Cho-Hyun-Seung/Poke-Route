@@ -15,7 +15,6 @@ import { evolvable, startEvolution } from './evolution';
 import { gymBadgeCase } from './gym';
 import { isModalOpen } from './modal';
 import { portrait } from './portraits';
-import { partyMoveClocks } from './moveCooldown';
 import { showPokemonDetail } from './pokemonDetail';
 import { partySortControl, sortedPartySpecies } from './partySort';
 import { researchEntry, showResearch } from './research';
@@ -113,7 +112,6 @@ export class Panel {
     const isMobile = document.body.classList.contains('layout-mobile');
     if (isMobile && expand) this.setExpanded(this.tab === t ? !this.expanded : true);
     this.tab = t;
-    this.partySort.element.hidden = t !== 'party';
     for (const [id, b] of this.tabBtns) b.setAttribute('aria-selected', String(id === t));
     this.sig = '';
     this.body.scrollTop = 0;
@@ -140,6 +138,7 @@ export class Panel {
     }
     this.sig = sig;
     this.liveUpdates = [];
+    this.partySort.element.hidden = this.tab !== 'party' || Object.keys(this.ctl.world.save.owned).length < 2;
     const top = this.body.scrollTop;
     const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset : undefined;
     const focusedSpecies = focused?.dexSpecies ?? focused?.partySpecies;
@@ -195,8 +194,6 @@ export class Panel {
       const level = s.owned[id]!.level;
       const deployed = s.party.includes(id);
       const evolutionLabel = readyToEvolve.includes(id) ? '진화 가능' : '';
-      const clock = deployed ? partyMoveClocks() : null;
-      if (clock) clock.el.id = `party-clock-${id}`;
       const hp = partyMeter('체력');
       const xp = partyMeter('경험치');
       const stats = h('span', { class: 'pokemon-row-stats', id: `party-stats-${id}` }, hp.row, xp.row);
@@ -204,7 +201,6 @@ export class Panel {
       const update = () => {
         const { units, save } = this.ctl.world;
         const unit = units.find((u) => u.side === 'ally' && u.speciesId === id);
-        if (clock && unit) clock.update(this.ctl.world, unit, sp);
         const maxHp = unit?.maxHp ?? allyMaxHp(level, sp, researchStatMultiplier(save, sp));
         hp.update(unit?.hp ?? maxHp, maxHp);
         xp.update(save.owned[id]!.xp, nextLevelXp);
@@ -213,15 +209,15 @@ export class Panel {
       this.liveUpdates.push(update);
       list.append(h('button', {
         class: 'pokemon-row', 'data-party-species': id, 'data-deployed': deployed,
-        'aria-label': `${sp.name} · ${typeNames(sp.types)} · Lv${level}${deployed ? ' · 출전 중' : ''}${evolutionLabel ? ` · ${evolutionLabel}` : ''} 상세 보기`,
-        'aria-describedby': clock ? `${stats.id} ${clock.el.id}` : stats.id,
+        'aria-label': `${sp.name}, ${typeNames(sp.types)}, Lv${level}${deployed ? ', 출전 중' : ''}${evolutionLabel ? `, ${evolutionLabel}` : ''} 상세 보기`,
+        'aria-describedby': stats.id,
         onclick: () => showPokemonDetail(this.ctl, id),
       }, portrait(sp, s.owned[id]?.shiny), h('span', { class: 'pokemon-row-heading' },
         h('b', {}, sp.name), evolutionLabel ? h('span', { class: 'evo-badge' }, evolutionLabel) : null, typeIcons(sp.types),
         deployed ? h('span', { class: 'pokemon-deployed' }, '출전 중') : null,
         s.research?.active?.members.includes(id) ? h('span', { class: 'research-away' }, '조사 중') : null,
         h('span', { class: 'pokemon-row-level' }, `Lv${level}`),
-        h('span', { class: 'pokemon-chevron', 'aria-hidden': 'true' }, '›')), stats, clock?.el));
+        h('span', { class: 'pokemon-chevron', 'aria-hidden': 'true' }, '›')), stats));
     }
     return list;
   }
@@ -237,22 +233,30 @@ export class Panel {
     const grid = h('div', { class: 'dex-grid' });
     for (const sp of species) {
       if (!known.has(sp.id)) {
-        grid.append(h('div', { class: 'dex-cell unk', 'aria-label': '미발견 포켓몬' },
-          h('i', { class: 'dex-unknown-mark', 'aria-hidden': 'true' }), h('span', {}, '???')));
+        grid.append(h('div', { class: 'dex-cell unk', role: 'img', 'aria-label': '미발견 포켓몬' },
+          h('i', { class: 'dex-unknown-mark', 'aria-hidden': 'true' })));
         continue;
       }
 
       const owned = s.owned[sp.id];
-      const level = owned ? ` · Lv${owned.level}` : '';
+      const level = owned ? `, Lv${owned.level}` : '';
       grid.append(h('button', {
-        class: 'dex-cell', 'data-dex-species': sp.id, 'aria-label': `${sp.name} · ${typeNames(sp.types)}${level} 상세 보기`,
+        class: 'dex-cell', 'data-dex-species': sp.id, 'aria-label': `${sp.name}, ${typeNames(sp.types)}${level} 상세 보기`,
         onclick: () => showPokemonDetail(this.ctl, sp.id, 'dex'),
       }, portrait(sp, owned?.shiny ?? s.shinyDex?.includes(sp.id)), h('span', {}, sp.name), typeIcons(sp.types),
       s.shinyDex?.includes(sp.id) ? h('span', { class: 'dex-level' }, '이로치 포획') : null,
       owned ? h('span', { class: 'dex-level' }, `Lv${owned.level}`) : null));
     }
     const checklist = encounterChecklist(s, here);
-    const localNames = checklist.map((id) => id ? this.sp(id)!.name : '???');
+    const localNames = checklist.flatMap((id) => id ? [this.sp(id)!.name] : []);
+    const localCount = checklist.length
+      ? `${here.name} ${localNames.length}/${checklist.length}종 발견`
+      : `${here.name}에 야생 포켓몬 없음`;
+    const previous = this.body.querySelector<HTMLDetailsElement>('details.dex-local');
+    const localRecord = localNames.length
+      ? h('details', { class: 'dex-local', 'data-location': here.id, open: previous?.open && previous.dataset.location === here.id },
+        h('summary', {}, localCount), h('p', {}, localNames.join(', ')))
+      : h('p', { class: 'dex-local' }, localCount);
     const bonuses = h('details', { class: 'dex-bonuses' }, h('summary', {}, '구간 수집 보너스'));
     for (const z of w.px.zones) {
       const ids = [...new Set(z.areas.flatMap((a) => a.slots.map((slot) => slot.speciesId)))];
@@ -260,11 +264,11 @@ export class Panel {
       const got = ids.filter((id) => s.dex.includes(id)).length;
       bonuses.append(h('h4', {},
         h('span', {}, `${z.stages[0]}~${z.stages[1]}단계`),
-        h('span', { class: complete ? 'done' : '' }, `등록 ${got}/${ids.length}${complete ? ' · 피해 +10%' : ''}`)));
+        h('span', { class: complete ? 'done' : '' }, `등록 ${got}/${ids.length}${complete ? ', 피해 +10%' : ''}`)));
     }
     wrap.append(h('h4', {}, h('b', {}, '포켓몬 도감'),
-      h('span', {}, `발견 ${known.size}/${species.length} · 보유 ${Object.keys(s.owned).length}`)),
-      h('p', { class: 'dex-local' }, localNames.length ? `${here.name} 발견 기록 · ${localNames.join(', ')}` : `${here.name} · 야생 포켓몬 없음`),
+      h('span', {}, `발견 ${known.size}/${species.length}, 보유 ${Object.keys(s.owned).length}`)),
+      localRecord,
       grid, bonuses);
     return wrap;
   }
@@ -320,7 +324,7 @@ export class Panel {
           const target = w.px.species.get(rule.to)!;
           const source = (formRoot(w.px, sp.id) && ownedFamilyMember(w.px, s, sp.id)) || sp.id;
           const check = canEvolve(w.px, s, source, this.ctl.isBoss, it.id, !!w.gym);
-          const state = !s.owned[source] ? ' · 미보유' : !check.ok && check.reason === 'formUnlocked' ? ' · 해금 완료' : '';
+          const state = !s.owned[source] ? ' (미보유)' : !check.ok && check.reason === 'formUnlocked' ? ' (해금 완료)' : '';
           info.append(h('button', { class: 'btn', disabled: !check.ok, title: check.ok ? undefined : REASON[check.reason],
             onclick: () => startEvolution(this.ctl, source, it.id) },
             `${w.px.species.get(source)!.name} → ${target.name}${state}`));
@@ -336,7 +340,7 @@ export class Panel {
           'div',
           { class: 'row' },
           h('div', { class: 'item-ico' }, ITEM_ICON[it.id] ?? '❔'),
-          h('div', { class: 't' }, h('b', {}, `${it.name} ×${n}`), h('span', {}, `${it.desc} · 장착: ${who.length ? who.join(', ') : '없음'}`)),
+          h('div', { class: 't' }, h('b', {}, `${it.name} ×${n}`), h('span', {}, `${it.desc} (장착: ${who.length ? who.join(', ') : '없음'})`)),
           h('button', { class: 'btn', onclick: () => this.select('party', false) }, '장착'),
         ),
       );
@@ -347,7 +351,7 @@ export class Panel {
   // ---------- 상점 ----------
   private upTab(): HTMLElement {
     const s = this.ctl.world.save;
-    const wrap = this.supplies.shop(() => this.select('bag', false));
+    const wrap = this.supplies.shop((update) => this.liveUpdates.push(update), () => this.select('bag', false));
     const sw = (on: boolean, disabled: boolean, label: string, onclick: () => void) =>
       h('button', { class: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': label, disabled, onclick });
     wrap.append(

@@ -22,7 +22,7 @@ function indexSaveReferences(id: SaveData['pack']) {
 const references = { kanto: indexSaveReferences('kanto'), placeholder: indexSaveReferences('placeholder') };
 
 function invalid(path: string): never {
-  throw new BusinessException(ErrorCode.INVALID_SAVE, { message: `저장 데이터 오류 · ${path}` });
+  throw new BusinessException(ErrorCode.INVALID_SAVE, { message: `저장 데이터 오류 (${path})` });
 }
 
 function checkNumberRange(value: unknown): void {

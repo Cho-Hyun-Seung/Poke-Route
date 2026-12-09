@@ -2,17 +2,14 @@
 import { BALANCE as B } from '../config/balance';
 import type { Controller } from '../app/controller';
 import type { Session } from '../app/session';
-import { currentLocation } from '../core/journey';
 import { environmentAt } from '../core/environment';
 import type { GameEvent, TimeOfDay, Weather } from '../core/types';
-import { $, ago, h, hm, mmss } from './dom';
+import { $, ago, h, hm } from './dom';
 import { TIME_COLOR, TIME_LABEL, WEATHER_LABEL } from './labels';
 import { researchReward } from './researchReward';
 
 export class Side {
   private account = h('div', { class: 'account' });
-  private away = h('div');
-  private envNow = h('div', { style: 'margin-bottom:8px' });
   private strip = h('div', { class: 'envstrip', 'aria-label': '3시간 환경 순환' });
   private log = h('div', { class: 'log scroller', 'aria-live': 'off' });
   private lastN = -1;
@@ -26,27 +23,15 @@ export class Side {
     ctl.onWorldReplaced(() => this.log.replaceChildren());
     $('side').append(
       h('div', { class: 'card' }, h('h3', {}, '계정'), this.account),
-      h(
-        'div',
-        { class: 'card' },
-        h('h3', {}, '환경 시계'),
-        this.envNow,
-        this.strip,
-        h('div', { class: 'note', style: 'margin-top:6px' }, '15분마다 시간대·날씨가 함께 바뀌어요. 3시간에 12조합이 한 바퀴.'),
-      ),
-      h(
-        'div',
-        { class: 'card' },
-        h('h3', {}, '자리 비움 보상'),
-        this.away,
-        h('div', { class: 'capbar', style: 'margin:8px 0 4px' }, h('i', { style: 'width:100%' })),
-        h('div', { class: 'caplbl' }, h('span', {}, '0시간'), h('span', {}, `최대 ${hm(B.OFFLINE_CAP_MS)}`)),
-        h('div', { class: 'note' }, '저장한 사냥터에서 최대 24시간 동안 같은 속도로 사냥해요.'),
-      ),
+      h('details', { class: 'card weather-cycle' },
+        h('summary', {}, '날씨 순환표'), this.strip,
+        h('p', {}, '시간대와 날씨는 15분마다 바뀌고 3시간마다 반복돼요.')),
+      h('div', { class: 'card' }, h('h3', {}, '자리 비움 보상'),
+        h('span', {}, `저장한 사냥터에서 최대 ${hm(B.OFFLINE_CAP_MS)} 사냥`)),
       h('div', { class: 'card log-card' }, h('h3', {}, '활동 기록'), this.log),
     );
     $('foot').append(
-      h('span', {}, 'Ctrl+S 저장 · M 지도 열기 · B 보스 도전 · Esc 닫기'),
+      h('span', {}, 'Ctrl+S 저장, M 지도 열기, B 보스 도전, Esc 닫기'),
     );
   }
 
@@ -55,9 +40,6 @@ export class Side {
     const now = Date.now();
     const worldNow = Math.max(now, w.now);
     const env = environmentAt(w.save.worldStartedAt, worldNow);
-    const location = currentLocation(w);
-    this.away.textContent = location.slots.length ? `${location.name} · 야생 포켓몬 출현` : `${location.name} · 휴식 중`;
-    this.envNow.textContent = `${TIME_LABEL[env.time]} · ${WEATHER_LABEL[env.weather]} · ${mmss(env.nextChangeAt - worldNow)} 후 변화`;
     if (env.n !== this.lastN) {
       this.lastN = env.n;
       this.strip.replaceChildren(
@@ -66,7 +48,7 @@ export class Side {
           const wt = B.WEATHER_CYCLE[i % 3] as Weather;
           return h('i', {
             class: `${i === env.n % 12 ? 'now' : ''} ${wt === 'rain' ? 'rain-pat' : ''}`,
-            title: `${TIME_LABEL[t]} · ${WEATHER_LABEL[wt]}`,
+            title: `${TIME_LABEL[t]}, ${WEATHER_LABEL[wt]}`,
             style: `background:${TIME_COLOR[t]};${wt === 'cloudy' ? 'opacity:.7' : ''}`,
           });
         }),
@@ -80,13 +62,13 @@ export class Side {
       if (ss.user) {
         this.account.replaceChildren(
           ss.user.avatarUrl ? h('img', { src: ss.user.avatarUrl, alt: '', referrerpolicy: 'no-referrer' }) : h('span', {}, '👤'),
-          h('div', { class: 'who' }, h('b', {}, ss.user.displayName), h('span', { class: 'note' }, `☁️ 계정 저장 · ${saved}`)),
+          h('div', { class: 'who' }, h('b', {}, ss.user.displayName), h('span', { class: 'note' }, `☁️ 계정 저장, ${saved}`)),
           h('button', { class: 'btn', onclick: () => this.hooks.onLogout() }, '로그아웃'),
         );
       } else {
         this.account.replaceChildren(
           h('span', {}, '💾'),
-          h('div', { class: 'who' }, h('b', {}, '게스트'), h('span', { class: 'note' }, `이 기기에 저장 · ${saved}`)),
+          h('div', { class: 'who' }, h('b', {}, '게스트'), h('span', { class: 'note' }, `이 기기에 저장, ${saved}`)),
           h('button', { class: 'btn primary', onclick: () => this.hooks.onLogin() }, '로그인'),
         );
       }
@@ -103,8 +85,8 @@ export class Side {
     const name = (id: string) => px.species.get(id)?.name ?? id;
     for (const e of events) {
       if (e.t === 'discovery') this.push(`${px.locations.get(e.locationId)!.name}에서 ${name(e.speciesId)} 발견`);
-      else if (e.t === 'captureEnd') this.push(e.success ? h('span', {}, h('b', {}, `${e.shiny ? '이로치 ' : ''}${name(e.speciesId)}`), ` 포획 · ${e.coins} 코인${e.xp ? ` · 재포획 경험치 +${e.xp}` : ''}`) : `${name(e.speciesId)}가 볼에서 빠져나갔어요`);
-      else if (e.t === 'habitatChange') this.push(`도착 · ${px.locations.get(e.habitatId)!.name}`);
+      else if (e.t === 'captureEnd') this.push(e.success ? h('span', {}, h('b', {}, `${e.shiny ? '이로치 ' : ''}${name(e.speciesId)}`), ` 포획, ${e.coins} 코인${e.xp ? `, 재포획 경험치 +${e.xp}` : ''}`) : `${name(e.speciesId)}가 볼에서 빠져나갔어요`);
+      else if (e.t === 'habitatChange') this.push(`${px.locations.get(e.habitatId)!.name} 도착`);
       else if (e.t === 'stageUp') this.push(h('b', {}, `단계 ${e.stage} 도달`));
       else if (e.t === 'levelUp') this.push(`${name(e.speciesId)} Lv.${e.level} 달성`);
       else if (e.t === 'researchComplete') this.push(researchReward(e.result));

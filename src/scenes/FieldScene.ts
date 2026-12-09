@@ -161,7 +161,7 @@ export class FieldScene extends Phaser.Scene {
     g.strokeCircle(left + 32, top + 27, 8);
     const soon = Math.min(...resting.map((u) => u.restMs ?? 0));
     this.centerLabel
-      .setText(`♥ 회복 중 ${resting.length}마리 · ${Math.ceil(soon / 1000)}초`)
+      .setText(`♥ 회복 중 ${resting.length}마리 (${Math.ceil(soon / 1000)}초)`)
       .setVisible(true);
     if (now >= this.nextHeartAt) {
       this.nextHeartAt = now + 650;

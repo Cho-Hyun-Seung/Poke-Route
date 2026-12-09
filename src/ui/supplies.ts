@@ -4,7 +4,7 @@ import { lureTypesAt } from '../core/environment';
 import { currentLocation } from '../core/journey';
 import { ENCOUNTER_ITEMS, INCENSE_IDS, INCENSE_USE_QUANTITIES, type BallKind, type Command, type CommandResult, type EncounterItem, type IncenseId, type TypeName } from '../core/types';
 import { fmt, h, hm, mmss } from './dom';
-import { BALL_LABEL, REASON, typeNames } from './labels';
+import { BALL_LABEL, typeNames } from './labels';
 import { typeIcons } from './typeIcons';
 
 const balls = ['great', 'ultra'] as const;
@@ -46,36 +46,42 @@ export class Supplies {
   private buy(id: string, label: string, cost: number, command: Command, locked = false): HTMLButtonElement {
     return h('button', {
       class: 'btn primary', disabled: locked || this.ctl.world.save.coins < cost,
-      'aria-label': `${label} 구매 · ${fmt(cost)}코인`, 'data-supply-control': `buy-${id}`,
-      onclick: async () => this.act(await this.ctl.execute(command), `${label} 구매 · −${fmt(cost)}코인`),
-    }, `${fmt(cost)}코인 · ${locked ? '잠김' : '구매'}`);
+      'aria-label': `${label} 구매, ${fmt(cost)}코인`, 'data-supply-control': `buy-${id}`,
+      onclick: async () => this.act(await this.ctl.execute(command), `${label} 구매 (-${fmt(cost)}코인)`),
+    }, `${fmt(cost)}코인`);
   }
 
-  shop(openBag: () => void): HTMLElement {
+  shop(registerUpdate: (update: () => void) => void, openBag: () => void): HTMLElement {
     const s = this.ctl.world.save;
     const wrap = h('div', { class: 'supply-list' });
+    const balance = h('div', { class: 'shop-balance' });
+    const updateBalance = () => {
+      const label = `보유 ${fmt(this.ctl.world.save.coins)}코인`;
+      if (balance.textContent !== label) balance.textContent = label;
+    };
+    updateBalance();
+    registerUpdate(updateBalance);
     const quantity = h('select', { class: 'btn', 'aria-label': '볼 구매 수량', 'data-supply-control': 'quantity',
       onchange: () => { this.ballQuantity = quantity.value === '10' ? 10 : 1; this.render(); } },
     ...([1, 10] as const).map((n) => h('option', { value: n, selected: n === this.ballQuantity }, `${n}개씩`)));
     const ballShop = h('section', { class: 'supply-section' },
       h('div', { class: 'supply-heading' }, h('h4', {}, '몬스터볼'), quantity),
-      h('p', {}, '기본 볼은 무제한이에요. 구매한 볼은 가방에서 선택하세요.'));
+      h('p', {}, '구매한 볼은 가방에서 선택하세요.'));
     for (const ball of balls) {
       const cost = B.BALL_COST[ball] * this.ballQuantity;
       const stock = `보유 ${fmt(s.ballStock[ball])}개`;
-      ballShop.append(row(ball, BALL_LABEL[ball], `포획률 ×${B.BALL_MULT[ball]} · ${stock}`,
-        this.buy(ball, `${BALL_LABEL[ball]} ${this.ballQuantity}개`, cost, { type: 'buyBall', ball, quantity: this.ballQuantity }),
-        s.coins < cost ? REASON.coins : undefined));
+      ballShop.append(row(ball, BALL_LABEL[ball], `포획률 ×${B.BALL_MULT[ball]}, ${stock}`,
+        this.buy(ball, `${BALL_LABEL[ball]} ${this.ballQuantity}개`, cost, { type: 'buyBall', ball, quantity: this.ballQuantity })));
     }
     const encounterShop = h('section', { class: 'supply-section' }, h('h4', {}, '조우 도구'));
     for (const item of ENCOUNTER_ITEMS) {
       const cost = B.ENCOUNTER_COST[item];
       const locked = item === 'type_lure' && !s.bosses.b2.caught;
-      const status = locked ? '두 번째 보스를 포획하면 열려요' : s.coins < cost ? REASON.coins : undefined;
-      encounterShop.append(row(item, `${names[item]} · 보유 ${fmt(s.items[item] ?? 0)}개`, effects[item],
+      const status = locked ? '두 번째 보스를 포획하면 열려요' : undefined;
+      encounterShop.append(row(item, `${names[item]} (${fmt(s.items[item] ?? 0)}개)`, effects[item],
         this.buy(item, names[item], cost, { type: 'buyEncounterItem', item }, locked), status));
     }
-    wrap.append(ballShop, encounterShop, h('button', { class: 'btn supply-link', onclick: openBag }, '가방 열기'));
+    wrap.append(balance, ballShop, encounterShop, h('button', { class: 'btn supply-link', onclick: openBag }, '가방 열기'));
     return wrap;
   }
 
@@ -88,7 +94,7 @@ export class Supplies {
         this.act(await this.ctl.execute({ type: 'selectBall', ball }), `다음 포획부터 ${BALL_LABEL[ball]}을 사용해요`);
       } }, ...(['poke', ...balls] as const).map((ball) => h('option', {
         value: ball, selected: s.ball === ball, disabled: ball !== 'poke' && !s.ballStock[ball],
-      }, `${BALL_LABEL[ball]} · ${ball === 'poke' ? '무제한' : `${fmt(s.ballStock[ball])}개`}`)));
+      }, `${BALL_LABEL[ball]} (${ball === 'poke' ? '무제한' : `${fmt(s.ballStock[ball])}개`})`)));
     const wrap = h('div', { class: 'supply-list' }, h('section', { class: 'supply-section' },
       h('div', { class: 'supply-heading' }, h('h4', {}, '자동 포획 볼'), h('button', { class: 'btn', onclick: openShop }, '상점 열기')),
       h('label', { class: 'supply-ball-select' }, icon(s.ball), select),
@@ -106,10 +112,10 @@ export class Supplies {
         const effect = active ? `${duration} 연장` : duration;
         actions.append(h('button', {
           class: 'btn', disabled: count < quantity,
-          'aria-label': `${names[item]} ${quantity}개 사용 · ${effect}`,
+          'aria-label': `${names[item]} ${quantity}개 사용, ${effect}`,
           'data-supply-control': quantity === 1 ? `use-${item}` : `use-${item}-${quantity}`,
           onclick: async () => this.act(await this.ctl.execute({ type: 'useEncounterItem', item, quantity }),
-            `${names[item]} ${quantity}개 사용 · ${duration} ${active ? '연장' : '시작'}`),
+            `${names[item]} ${quantity}개 사용, ${duration} ${active ? '연장' : '시작'}`),
         }, `${quantity}개 사용`, h('small', {}, effect)));
       }
       section.append(row(item, `${names[item]} ×${fmt(count)}`, effects[item], actions, clock));
@@ -125,7 +131,7 @@ export class Supplies {
       const w = this.ctl.world;
       const remaining = (w.save.encounterBoosts?.[item] ?? 0) - w.now;
       const time = remaining >= 3_600_000 ? hm(Math.ceil(remaining / 60_000) * 60_000) : mmss(remaining);
-      const text = `사용 중 · ${time} 남음`;
+      const text = `사용 중 (${time} 남음)`;
       if (clock.textContent !== text) clock.textContent = text;
     };
     update();

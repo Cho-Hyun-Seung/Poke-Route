@@ -467,7 +467,7 @@
                         canvas.height - inset - scale * (bottom - origin.y)) - positionY);
                 }
                 if (timing.event && offset >= timing.event.frameOffset && status.textContent === timing.nameKo) {
-                    status.textContent = timing.nameKo + (timing.event.type === "hit" ? " · 타격" : " · 발동");
+                    status.textContent = timing.nameKo + (timing.event.type === "hit" ? " 타격" : " 발동");
                 }
 
                 if (!actor.trail) {
