@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE as B } from '../src/config/balance';
 import { LAYOUT } from '../src/config/layout';
 import { chooseMove } from '../src/core/ai';
+import { startCapture } from '../src/core/capture';
 import { exhaust } from '../src/core/combat';
 import { applyCommand } from '../src/core/commands';
 import { makeAlly } from '../src/core/state';
@@ -21,6 +22,26 @@ describe('ai', () => {
     run(w, 5000);
     expect(wild.aggroUid).toBeNull();
     expect(w.events.some((e) => e.t === 'hit')).toBe(false);
+  });
+  it('마지막 목표가 포획 중이면 그 자리에서 기다렸다가 새 야생을 추격한다', () => {
+    const w = world();
+    const ally = w.units[0]!;
+    w.units = [ally];
+    w.spawnTimers = Array(B.WILD_TARGET_COUNT).fill(60_000);
+    Object.assign(ally, { x: 95, y: 140 });
+    const first = addWild(w, 'k016', 3, 150, 60);
+    run(w, B.TICK_MS);
+    expect(ally).toMatchObject({ state: 'chase', targetUid: first.uid });
+    const { x, y, faceX, faceY } = ally;
+
+    startCapture(w, first, ally.uid);
+    run(w, 1000);
+    expect(ally).toMatchObject({ x, y, faceX, faceY, state: 'idle', targetUid: null });
+
+    const next = addWild(w, 'k019', 3, 165, 140);
+    run(w, B.TICK_MS);
+    expect(ally).toMatchObject({ state: 'chase', targetUid: next.uid });
+    expect(ally.x).toBeGreaterThan(x);
   });
   it('지시 목표 우선', () => {
     const w = world();

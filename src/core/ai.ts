@@ -187,29 +187,22 @@ export function allyTick(w: World, u: Unit, dt: number): void {
 
   const choice = chooseMove(w, u, target);
   if (!choice) {
-    idleMove(u, dt);
+    u.state = 'idle';
     return;
   }
   const { move, skill } = choice;
   const canAct = !u.moveCooldowns?.[move.id] && !hasStatus(u, 'confuse');
   if (move.kind === 'heal' || move.kind === 'buff') {
     if (canAct) castMove(w, u, move, null, true);
-    if (!target) idleMove(u, dt);
-    else u.state = 'attack';
+    u.state = target ? 'attack' : 'idle';
     return;
   }
   if (!target) {
-    idleMove(u, dt);
+    u.state = 'idle';
     return;
   }
   const inRange = approach(w, u, target, move, dt);
   if (inRange && canAct) castMove(w, u, move, target, skill);
-}
-
-function idleMove(u: Unit, dt: number): void {
-  const p = LAYOUT.ALLY_IDLE[u.slot ?? 0];
-  u.state = 'idle';
-  moveToward(u, p.x, p.y, u.moveSpeed * speedFactor(u), dt);
 }
 
 /** 사거리까지 접근. 사거리 안이면 true. */
