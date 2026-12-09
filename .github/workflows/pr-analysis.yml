@@ -100,3 +100,15 @@ jobs:
         if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
         with:
           category: grype-${{ matrix.target }}
+
+  comment:
+    name: PR 코멘트
+    needs: [lint, sast, dependencies]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/pr-analysis-comment.yml
