@@ -7,13 +7,13 @@ import { currentLocation } from '../core/journey';
 import type { GameEvent, Species } from '../core/types';
 import { burst, drawBackground, drawEnvOverlay, popText, ringPulse } from '../render/effects';
 import { CENTER } from '../render/placeholderArt';
-import { animKey, createAnims, texKey, type Clip, type SpriteMeta } from '../render/sprites';
+import { animKey, SpriteSheets, type SpriteMeta } from '../render/sprites';
 import { toRX, toRY, UnitView } from '../render/unitView';
 
 export class FieldScene extends Phaser.Scene {
   private ctl!: Controller;
   private meta: SpriteMeta | null = null;
-  private shinyLoads = new Set<number>();
+  private sheets!: SpriteSheets;
   private views = new Map<number, UnitView>();
   private bg!: Phaser.GameObjects.Graphics;
   private overlay!: Phaser.GameObjects.Graphics;
@@ -31,6 +31,7 @@ export class FieldScene extends Phaser.Scene {
   create(): void {
     this.ctl = this.registry.get('controller') as Controller;
     this.meta = this.registry.get('spriteMeta') as SpriteMeta | null;
+    this.sheets = new SpriteSheets(this, this.meta);
     this.species = new Map(this.ctl.pack.species.map((s) => [s.id, s]));
     this.bg = this.add.graphics().setDepth(-10);
     // 회복 센터: 문 아래가 지친 아군이 돌아오는 지점(LAYOUT.TRAINER)
@@ -87,18 +88,6 @@ export class FieldScene extends Phaser.Scene {
     this.game.events.emit('fieldReady');
   }
 
-  private prepareShiny(dex: number): void {
-    const meta = this.meta;
-    const files = meta?.sheets[dex]?.shiny;
-    if (!meta || !files || this.shinyLoads.has(dex)) return;
-    this.shinyLoads.add(dex);
-    for (const [clip, file] of Object.entries(files)) {
-      this.load.spritesheet(texKey(clip as Clip, dex, true), file, { frameWidth: meta.frameWidth, frameHeight: meta.frameHeight });
-    }
-    this.load.once('complete', () => createAnims(this, meta, dex));
-    this.load.start();
-  }
-
   private resetViews(): void {
     for (const v of this.views.values()) v.destroy();
     this.views.clear();
@@ -111,9 +100,13 @@ export class FieldScene extends Phaser.Scene {
     const now = this.time.now;
     const h = currentLocation(w);
     const key = `${h.id}`;
+    let queued = false;
     if (key !== this.bgKey) {
       this.bgKey = key;
       drawBackground(this.bg, h);
+      for (const slot of h.slots) {
+        if (this.sheets.queue(this.species.get(slot.speciesId)!.dexNo)) queued = true;
+      }
     }
     drawEnvOverlay(this.overlay, environmentAt(w.save.worldStartedAt, w.now), h, now);
 
@@ -125,20 +118,23 @@ export class FieldScene extends Phaser.Scene {
       let v = this.views.get(u.uid);
       const sp = this.species.get(u.speciesId)!;
       const shiny = !!(u.side === 'ally' ? w.save.owned[u.speciesId]?.shiny : u.shiny);
-      if (shiny) this.prepareShiny(sp.dexNo);
-      const shinySheet = shiny && this.anims.exists(animKey('idle', sp.dexNo, 0, true));
-      if (v && (v.speciesId !== u.speciesId || v.shiny !== shiny || v.shinySheet !== shinySheet)) {
-        // 진화: 새 종의 시트로 다시 만든다
+      const wantsShiny = shiny && !!this.meta?.sheets[sp.dexNo]?.shiny?.idle;
+      if (wantsShiny && this.sheets.queue(sp.dexNo, true)) queued = true;
+      const shinyReady = wantsShiny && this.anims.exists(animKey('idle', sp.dexNo, 0, true));
+      if (!shinyReady && this.sheets.queue(sp.dexNo)) queued = true;
+      const sheet = shinyReady ? 'shiny' : this.anims.exists(animKey('idle', sp.dexNo, 0)) ? 'normal' : null;
+      if (v && (v.speciesId !== u.speciesId || v.shiny !== shiny || v.sheet !== sheet)) {
         v.destroy();
         this.views.delete(u.uid);
         v = undefined;
       }
       if (!v) {
-        v = new UnitView(this, u.uid, u.side, sp, this.meta, shiny, shinySheet);
+        v = new UnitView(this, u.uid, u.side, sp, this.meta, shiny, sheet);
         this.views.set(u.uid, v);
       }
       v.update(u, this.alpha, now, w.focus?.wildId === u.uid);
     }
+    if (queued && !this.load.isLoading()) this.load.start();
     for (const [uid, v] of this.views) {
       if (!seen.has(uid)) {
         v.destroy();

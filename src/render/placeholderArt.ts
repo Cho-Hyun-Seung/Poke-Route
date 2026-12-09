@@ -1,6 +1,6 @@
 // 8.4 플레이스홀더 텍스처. 시트를 못 불러온 종은 이 텍스처로 그린다.
 import type Phaser from 'phaser';
-import type { Pack, TypeName } from '../core/types';
+import type { Species, TypeName } from '../core/types';
 
 export const TYPE_COLOR: Record<TypeName, number> = {
   normal: 0xa8a77a,
@@ -23,35 +23,33 @@ function darker(c: number): number {
   return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
 }
 
-export function makePlaceholderTextures(scene: Phaser.Scene, pack: Pack): void {
+export function speciesPlaceholder(scene: Phaser.Scene, sp: Species, boss: boolean): string {
+  const key = `${boss ? 'boss' : 'sp'}_${sp.id}`;
+  if (scene.textures.exists(key)) return key;
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
-  for (const sp of pack.species) {
-    for (const [prefix, s] of [
-      ['sp', 1],
-      ['boss', 2],
-    ] as const) {
-      const key = `${prefix}_${sp.id}`;
-      if (scene.textures.exists(key)) continue;
-      g.clear();
-      const c = TYPE_COLOR[sp.types[0]];
-      // 2배 렌더 기준으로 그린다
-      const k = s * 2;
-      if (sp.rarity === 'rare') {
-        g.fillStyle(0xffe089);
-        g.fillCircle(8 * k, 8 * k, 7.5 * k);
-      }
-      g.fillStyle(darker(c));
-      g.fillCircle(8 * k, 8 * k, 7 * k);
-      g.fillStyle(c);
-      g.fillCircle(8 * k, 8 * k, 6 * k);
-      const t2 = sp.types[1];
-      if (t2) {
-        g.fillStyle(TYPE_COLOR[t2]);
-        g.fillRect(11 * k, 11 * k, 4 * k, 4 * k);
-      }
-      g.generateTexture(key, 16 * k, 16 * k);
-    }
+  const c = TYPE_COLOR[sp.types[0]];
+  // 2배 렌더 기준으로 그린다
+  const k = boss ? 4 : 2;
+  if (sp.rarity === 'rare') {
+    g.fillStyle(0xffe089);
+    g.fillCircle(8 * k, 8 * k, 7.5 * k);
   }
+  g.fillStyle(darker(c));
+  g.fillCircle(8 * k, 8 * k, 7 * k);
+  g.fillStyle(c);
+  g.fillCircle(8 * k, 8 * k, 6 * k);
+  const t2 = sp.types[1];
+  if (t2) {
+    g.fillStyle(TYPE_COLOR[t2]);
+    g.fillRect(11 * k, 11 * k, 4 * k, 4 * k);
+  }
+  g.generateTexture(key, 16 * k, 16 * k);
+  g.destroy();
+  return key;
+}
+
+export function makePlaceholderTextures(scene: Phaser.Scene): void {
+  const g = scene.make.graphics({ x: 0, y: 0 }, false);
   // 트레이너 10×16 + 머리
   g.clear();
   g.fillStyle(0x2a2a33);

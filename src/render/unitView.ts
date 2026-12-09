@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BALANCE as B } from '../config/balance';
 import { LAYOUT, RENDER_SCALE as S } from '../config/layout';
 import type { Species, Unit } from '../core/types';
+import { speciesPlaceholder } from './placeholderArt';
 import { animKey, ATTACK_MS, dirRow, texKey, type Clip, type SpriteMeta } from './sprites';
 
 export const toRX = (x: number) => x * S;
@@ -22,7 +23,6 @@ export class UnitView {
   private ring: Phaser.GameObjects.Arc;
   private bars: Phaser.GameObjects.Graphics;
   private statusTxt: Phaser.GameObjects.Text;
-  private useSheet: boolean;
   private clip: Clip = 'idle';
   private row = 0;
   private lastAct = 0;
@@ -38,18 +38,17 @@ export class UnitView {
     private sp: Species,
     meta: SpriteMeta | null,
     readonly shiny: boolean,
-    readonly shinySheet: boolean,
+    readonly sheet: 'normal' | 'shiny' | null,
   ) {
     this.scale = side === 'boss' ? 2 : 1;
-    this.useSheet = !!meta?.sheets[String(sp.dexNo)] && scene.textures.exists(texKey('idle', sp.dexNo, shinySheet));
     const ox = meta ? meta.origin.x / meta.frameWidth : 0.5;
     const oy = meta ? meta.origin.y / meta.frameHeight : 0.65;
     this.shadow = scene.add.ellipse(0, 0, 20 * this.scale, 6 * this.scale, 0x000000, 0.28);
-    this.sprite = this.useSheet
-      ? scene.add.sprite(0, 0, texKey('idle', sp.dexNo, shinySheet)).setOrigin(ox, oy)
-      : scene.add.sprite(0, 0, `${side === 'boss' ? 'boss' : 'sp'}_${sp.id}`).setOrigin(0.5, 0.9);
+    this.sprite = sheet
+      ? scene.add.sprite(0, 0, texKey('idle', sp.dexNo, sheet === 'shiny'), 0).setOrigin(ox, oy)
+      : scene.add.sprite(0, 0, speciesPlaceholder(scene, sp, side === 'boss')).setOrigin(0.5, 0.9);
     this.sprite.setScale(this.scale);
-    this.height = this.useSheet ? 34 * this.scale : 28 * this.scale;
+    this.height = sheet ? 34 * this.scale : 28 * this.scale;
     this.ball = scene.add.image(0, -6, 'ball_poke').setVisible(false);
     this.ring = scene.add.circle(0, -6, 10).setStrokeStyle(2, 0xffe089).setVisible(false);
     this.bars = scene.add.graphics();
@@ -57,16 +56,17 @@ export class UnitView {
       .text(0, -this.height - 12, '', { fontFamily: 'Galmuri9, system-ui', fontSize: '10px', resolution: 2 })
       .setOrigin(0.5, 1);
     this.c = scene.add.container(0, 0, [this.shadow, this.sprite, this.ball, this.ring, this.bars, this.statusTxt]);
-    if (this.useSheet) this.play('idle', 0);
+    if (sheet) this.play('idle', 0);
   }
 
   private play(clip: Clip, row: number): void {
-    if (!this.useSheet) return;
+    if (!this.sheet) return;
     if (clip === this.clip && row === this.row && this.sprite.anims.isPlaying) return;
+    const k = animKey(clip, this.sp.dexNo, row, this.sheet === 'shiny');
+    if (!this.scene.anims.exists(k)) return;
     this.clip = clip;
     this.row = row;
-    const k = animKey(clip, this.sp.dexNo, row, this.shinySheet);
-    if (this.scene.anims.exists(k)) this.sprite.play(k, true);
+    this.sprite.play(k, true);
   }
 
   flash(now: number): void {
@@ -119,7 +119,7 @@ export class UnitView {
     } else if (now >= this.attackUntil) {
       this.play(moving ? 'move' : 'idle', row);
     }
-    if (!this.useSheet) {
+    if (!this.sheet) {
       if (moving && u.x - u.prevX !== 0) this.sprite.setFlipX(u.x - u.prevX > 0);
       this.sprite.setScale(this.scale, this.scale * (moving && Math.floor(now / 200) % 2 ? 0.9 : 1));
     }
@@ -131,7 +131,7 @@ export class UnitView {
     this.sprite.setAlpha(a);
     this.shadow.setAlpha(a);
     if (now < this.flashUntil) this.sprite.setTintFill(0xffffff);
-    else if (this.shiny && !this.shinySheet) this.sprite.setTint(0xffc6ed);
+    else if (this.shiny && this.sheet !== 'shiny') this.sprite.setTint(0xffc6ed);
     else this.sprite.clearTint();
 
     // 막대·표식

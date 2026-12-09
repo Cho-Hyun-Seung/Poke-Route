@@ -1,7 +1,7 @@
 // idle 시트 아래 방향 첫 프레임을 잘라 초상화 dataURL을 만든다(UI/UX 설계서 2.1).
 import type { Species } from '../core/types';
 import { TYPE_COLOR } from '../render/placeholderArt';
-import type { SpriteMeta } from '../render/sprites';
+import { drawIdleFrame, sheetFrame, type SpriteMeta } from '../render/sprites';
 
 const cache = new Map<string, string>();
 const waiting = new Map<string, Array<(url: string) => void>>();
@@ -43,7 +43,8 @@ function build(sp: Species, shiny: boolean, done: (url: string) => void): void {
     g.imageSmoothingEnabled = false;
     const ox = meta.origin.x - W / 2;
     const oy = meta.origin.y - H + 2;
-    g.drawImage(img, ox, oy, W, H, 0, 0, W, H);
+    g.translate(-ox, -oy);
+    drawIdleFrame(g, img, sheetFrame(meta, sp.dexNo, 'idle'), 0);
     done(c.toDataURL());
   };
   img.onerror = () => done(fallback(sp, shiny));

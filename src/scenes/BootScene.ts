@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import type { Pack } from '../core/types';
+import type { Controller } from '../app/controller';
 import { makePlaceholderTextures } from '../render/placeholderArt';
-import { createAnims, texKey, type SpriteMeta } from '../render/sprites';
+import { SpriteSheets, type SpriteMeta } from '../render/sprites';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -9,21 +9,13 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload(): void {
-    const pack = this.registry.get('pack') as Pack;
+    const { world } = this.registry.get('controller') as Controller;
     const meta = this.registry.get('spriteMeta') as SpriteMeta | null;
-    // 시트를 못 불러와도 플레이스홀더로 진행
-    this.load.on('loaderror', () => undefined);
-    if (meta) {
-      for (const sp of pack.species) {
-        const s = meta.sheets[String(sp.dexNo)];
-        if (!s) continue;
-        for (const [clip, file] of Object.entries(s.files)) {
-          this.load.spritesheet(texKey(clip as 'idle', sp.dexNo), file, {
-            frameWidth: meta.frameWidth,
-            frameHeight: meta.frameHeight,
-          });
-        }
-      }
+    const sheets = new SpriteSheets(this, meta);
+    for (const unit of world.units) {
+      const dex = world.px.species.get(unit.speciesId)!.dexNo;
+      const shiny = unit.side === 'ally' ? world.save.owned[unit.speciesId]?.shiny : unit.shiny;
+      sheets.queue(dex, !!shiny && !!meta?.sheets[dex]?.shiny?.idle);
     }
     const bar = document.querySelector<HTMLElement>('#boot-progress i');
     this.load.on('progress', (v: number) => {
@@ -32,10 +24,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    const pack = this.registry.get('pack') as Pack;
-    const meta = this.registry.get('spriteMeta') as SpriteMeta | null;
-    makePlaceholderTextures(this, pack);
-    if (meta) createAnims(this, meta);
+    makePlaceholderTextures(this);
     this.scene.start('field');
   }
 }
