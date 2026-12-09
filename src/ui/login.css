@@ -1,0 +1,70 @@
+.scrim:has(.login-panel) {
+  background: rgb(14 34 29 / 72%);
+}
+.modal:has(.login-panel) {
+  max-width: 360px;
+  padding: 0;
+  border: 2px solid #263b34;
+  border-radius: 20px;
+  background: #fff7dd;
+  color: #263b34;
+  box-shadow: 0 4px 0 #263b34, 0 12px 32px rgb(12 31 27 / 35%);
+}
+.login-panel {
+  padding: 24px 20px 16px;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.login-panel h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.login-panel h2 img { image-rendering: pixelated; }
+.login-intro {
+  margin: 8px 0 20px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.login-actions {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.gbtn {
+  /* Match the Google iframe's light color scheme so its pill has a transparent surround. */
+  color-scheme: light;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.login-actions button:is(.login-later, .login-dev) {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #395744;
+  font-size: 14px;
+}
+.login-actions .login-later { text-decoration: underline; text-underline-offset: 4px; }
+.login-actions button:is(.login-later, .login-dev):hover { background: #e8eacf; }
+.login-actions button:focus-visible { outline: 2px solid #1a6674; outline-offset: 1px; }
+.login-actions[inert] { opacity: .6; }
+.login-status, .login-privacy { margin: 0; line-height: 1.6; }
+.login-status:not(:empty) { margin: 8px 0; font-size: 14px; }
+.login-privacy {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #d4d3b7;
+  color: #52614e;
+  font-size: 12px;
+}

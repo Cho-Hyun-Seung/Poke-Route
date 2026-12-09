@@ -7,11 +7,12 @@ import { bossMaxHp, habitatOf, zoneOf } from '../core/formulas';
 import { currentLocation, leagueId } from '../core/journey';
 import { typeMult } from '../core/typechart';
 import type { OfflineReport, SaveData, TimeOfDay, Weather } from '../core/types';
-import { devLogin, devLoginAvailable, googleLoginAvailable, renderGoogleButton, type User } from '../net/auth';
+import { devLoginAvailable, googleLoginAvailable, type User } from '../net/auth';
 import type { SaveStore, StoredSave } from '../net/saveStore';
 import { ago, fmt, h, hm } from './dom';
 import { ITEM_ICON, TIME_COLOR, TIME_WORD } from './labels';
 import { showModal } from './modal';
+import { loginModal } from './login';
 import { portrait } from './portraits';
 import { toast } from './toast';
 import { showTravel } from './travel';
@@ -220,44 +221,6 @@ export interface SettingsHooks {
   onLogin(user: User): void;
   onLogout(): void;
   onReset(): void;
-}
-
-export function loginModal(onUser: (u: User) => void): void {
-  showModal(
-    (close) => {
-      const slot = h('div', { class: 'gbtn' }, '불러오는 중…');
-      void renderGoogleButton(
-        slot,
-        (u) => {
-          close();
-          onUser(u);
-        },
-        (msg) => toast(msg, 'err'),
-      );
-      return h(
-        'div',
-        {},
-        h('h2', {}, '계정으로 저장하기'),
-        h('p', { class: 'sub' }, '구글로 로그인하면 저장한 진행을 다른 기기에서도 이어서 할 수 있어요. 이름·이메일·프로필 사진만 받아요.'),
-        slot,
-        devLoginAvailable
-          ? h(
-              'button',
-              {
-                class: 'ghost',
-                onclick: () =>
-                  void devLogin('테스터')
-                    .then((u) => (close(), onUser(u)))
-                    .catch(() => toast('목 서버가 꺼져 있어요(npm run mock-api)', 'err')),
-              },
-              '개발용 로그인(목 서버)',
-            )
-          : null,
-        h('button', { class: 'ghost', onclick: close }, '나중에'),
-      );
-    },
-    { label: '로그인' },
-  );
 }
 
 export function settingsModal(ctl: Controller, ss: Session, hooks: SettingsHooks): void {

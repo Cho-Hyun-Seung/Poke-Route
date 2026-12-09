@@ -7,6 +7,7 @@ import { moveUnlock } from './core/moveset';
 import { getMove, getSpecies } from './core/pack';
 import { bossLocation, currentLocation } from './core/journey';
 import type { GameEvent, OfflineReport, Pack } from './core/types';
+import { ApiError } from './net/api';
 import type { User } from './net/auth';
 import type { StoredSave } from './net/saveStore';
 import type { SpriteMeta } from './render/sprites';
@@ -16,6 +17,7 @@ import { $ } from './ui/dom';
 import { Hud } from './ui/hud';
 import { REASON } from './ui/labels';
 import { closeModal, isModalOpen } from './ui/modal';
+import { loginModal } from './ui/login';
 import {
   bossResultModal,
   chooseAccountStart,
@@ -23,7 +25,6 @@ import {
   completeModal,
   confirmDiscard,
   conflictModal,
-  loginModal,
   offlineModal,
   settingsModal,
 } from './ui/modals';
@@ -38,6 +39,7 @@ import { confirmGym, gymResult } from './ui/gym';
 import { showTravel } from './ui/travel';
 
 const SEEN_KEY = 'wildroute_seen';
+const LOGOUT_UNCONFIRMED = '서버에서 로그아웃을 확인하지 못했어요. 다시 시도해 주세요.';
 function seen(flag: string): boolean {
   try {
     const s = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}') as Record<string, boolean>;
@@ -109,12 +111,23 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     try { return await choose(); }
     finally { title.style.visibility = previous; $('stage').inert = inert; }
   }
+  async function keepGuest(): Promise<boolean> {
+    try {
+      await session.keepGuest(ctl);
+      return true;
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      toast(LOGOUT_UNCONFIRMED, 'err');
+      return false;
+    }
+  }
   async function chooseExisting(cloud: StoredSave, guest?: ReturnType<Controller['snapshot']>) {
-    const useCloud = await duringTitle(() => new Promise<boolean>((resolve) => {
-      chooseSaveModal(ctl, cloud, () => resolve(true), () => resolve(false), guest);
-    }));
-    if (useCloud) return session.useStored(ctl, cloud);
-    await session.keepGuest(ctl);
+    do {
+      const useCloud = await duringTitle(() => new Promise<boolean>((resolve) => {
+        chooseSaveModal(ctl, cloud, () => resolve(true), () => resolve(false), guest);
+      }));
+      if (useCloud) return session.useStored(ctl, cloud);
+    } while (!await keepGuest());
     return null;
   }
   async function startWithGuest(guestSave: () => ReturnType<Controller['snapshot']>): Promise<OfflineReport | null> {
@@ -122,8 +135,8 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
     for (;;) {
       const choice = await duringTitle(() => chooseAccountStart(blockImport));
       if (choice === 'guest') {
-        await session.keepGuest(ctl);
-        return null;
+        if (await keepGuest()) return null;
+        continue;
       }
       const result = await session.startAccount(ctl, choice === 'import' ? guestSave() : await chooseStarter());
       if (result.ok) return result.state.report ?? null;
@@ -262,7 +275,7 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
       lastAutoError = null;
       toast(session.user ? `${u.displayName}님, 이제 계정에 저장해요.` : '이 기기에서 게스트로 계속해요.');
     } catch {
-      if (session.user) await session.keepGuest(ctl).catch(() => undefined);
+      if (session.user && !await keepGuest()) return;
       toast('계정 저장을 불러오지 못했어요', 'err');
     } finally {
       choosingAccountSave = false;
@@ -271,7 +284,14 @@ export async function startGame(pack: Pack, session: Session, boot: Awaited<Retu
 
   const onLogout = (): void => {
     const go = () => void changeAdventure(async () => {
-      const rep = await session.logout(ctl, chooseStarter);
+      let rep: OfflineReport | null;
+      try {
+        rep = await session.logout(ctl, chooseStarter);
+      } catch (error) {
+        if (!(error instanceof ApiError)) throw error;
+        toast(LOGOUT_UNCONFIRMED, 'err');
+        return;
+      }
       toast('로그아웃했어요. 이제 이 기기에 저장해요');
       afterWorldReplaced(rep, 0);
     });

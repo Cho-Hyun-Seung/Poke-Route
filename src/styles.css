@@ -268,7 +268,6 @@ body:not(.layout-mobile) .toasts { left: auto; right: 16px; transform: none; top
 .settings-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .settings-row:last-child { border-bottom: 0; }
 .settings-row small { display: block; color: var(--text-3); font-family: var(--font-s); font-size: 10px; margin-top: 2px; }
-.gbtn { min-height: 40px; display: flex; justify-content: center; }
 
 .rotate { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: var(--bg); text-align: center; padding: 24px; }
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) { .rotate { display: grid; } }
