@@ -71,6 +71,9 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
     });
     const moveHeader = h('div', { class: 'detail-section move-section' }, moveTitle, moveHint);
     const detail = h('div', { class: 'pokemon-detail' }, heading, moveHeader, moveList, content);
+    const xpRules = h('details', { class: 'xp-rules' },
+      h('summary', { 'data-focus-key': 'xp-rules' }, '경험치 획득 규칙'),
+      h('p', {}, `야생전이 끝나거나 보스를 잡으면 출전 경험치 최대 ${B.BATTLE_XP}를 받아요. 같은 계열을 다시 잡으면 최대 ${B.CAPTURE_XP}를 더 받아요. 상대보다 ${B.XP_FULL_REWARD_GAP + 1}레벨 이상 높으면 두 보상 모두 레벨 차이에 따라 1까지 줄어요.`));
     let signature = '';
     let live: Array<() => void> = [];
     const command = async (input: Command) => {
@@ -110,13 +113,14 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
       if (s.shinyDex?.includes(id)) status.textContent += ' · 이로치 포획';
       const learned = learnedMoves(sp, owned?.level ?? 0);
       const selected = configured.filter((moveId) => learned.includes(moveId));
-      let hint = '허용한 기술은 전투에서 자동으로 사용해요.';
+      let hint = '';
       if (slot < 0) hint = '출전하면 허용한 기술을 쓸 수 있어요.';
       if (selected.length === MAX_ALLOWED_MOVES) hint = '다른 기술을 쓰려면 선택한 기술을 하나 금지하세요.';
       if (!selected.length) hint = '전투에서 자동으로 사용할 기술을 선택하세요.';
       moveHeader.hidden = moveList.hidden = !owned;
       moveTitle.textContent = '자동으로 사용할 기술';
       if (owned) moveTitle.append(h('span', { class: 'move-count', 'aria-live': 'polite', 'aria-label': '허용한 기술 수' }, `${selected.length} / ${MAX_ALLOWED_MOVES}`));
+      moveHint.hidden = !hint;
       moveHint.textContent = hint;
       const rows: HTMLElement[] = [];
       for (const moveId of learned) {
@@ -185,8 +189,7 @@ export function showPokemonDetail(ctl: Controller, id: string, origin: 'party' |
               progress.value = xp;
             }
           });
-          manage.append(h('label', { class: 'detail-xp' }, reading, progress),
-            h('p', { class: 'move-hint' }, `야생전이 끝나거나 보스를 잡으면 출전 경험치 최대 ${B.BATTLE_XP}, 같은 계열을 다시 잡으면 추가 경험치 최대 ${B.CAPTURE_XP}를 받아요. 상대보다 ${B.XP_FULL_REWARD_GAP + 1}레벨 이상 높으면 두 보상 모두 레벨 차이에 따라 1까지 줄어요.`));
+          manage.append(h('label', { class: 'detail-xp' }, reading, progress), xpRules);
         }
         const freeSlot = s.party.indexOf(null);
         const actions = h('div', { class: 'detail-actions' },

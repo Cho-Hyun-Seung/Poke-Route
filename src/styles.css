@@ -108,7 +108,7 @@ body:not(.layout-mobile) .foot { display: block; }
 .dex-info p { margin: 6px 0; }
 .dex-local { margin: 4px 0 8px; }
 .dex-bonuses { margin-top: 12px; }
-.dex-bonuses summary { cursor: pointer; padding: 5px 0; }
+.dex-local summary, .dex-bonuses summary { cursor: pointer; padding: 5px 0; }
 .dex-bonuses p { margin: 0 0 10px; }
 /* 파티 바 */
 .party { grid-area: party; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: #1a1a1f; border-top: 1px solid #000; }
@@ -168,6 +168,7 @@ select.btn { padding: 0 4px; max-width: 92px; }
 .toggle { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border-radius: 6px; background: var(--surface); margin-bottom: 4px; }
 .toggle small { display: block; color: var(--text-3); font-family: var(--font-s); font-size: 10px; margin-top: 2px; }
 .supply-list { display: grid; gap: 6px; }
+.shop-balance { padding: 4px 8px; text-align: right; font-variant-numeric: tabular-nums; }
 .supply-section { padding: 8px; background: var(--surface); border-radius: 6px; }
 .supply-heading, .supply-ball-select { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .supply-section h4 { margin: 0; font-size: 13px; }
@@ -208,6 +209,9 @@ select.btn { padding: 0 4px; max-width: 92px; }
 .side { grid-area: side; flex-direction: column; gap: 10px; padding: 10px; background: #17171b; border-right: 1px solid #000; min-height: 0; overflow: hidden; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
 .card h3 { margin: 0 0 8px; font-size: 11px; color: var(--text-2); font-weight: 400; }
+.weather-cycle summary { cursor: pointer; }
+.weather-cycle .envstrip { margin-top: 12px; }
+.weather-cycle p { margin: 8px 0 0; color: var(--text-2); }
 .envstrip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
 .envstrip i { height: 14px; border-radius: 2px; }
 .envstrip i.now { outline: 2px solid #fff; outline-offset: 1px; }
