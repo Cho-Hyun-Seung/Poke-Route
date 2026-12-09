@@ -107,17 +107,49 @@ def decide(items, assessments, repo, trusted):
     return "approve", f"{len(items)}개 SAST/SCA 탐지의 서비스 영향 검토를 완료했습니다.", []
 
 
+def native_assessment(review, context):
+    if review.get("state") not in ("APPROVED", "COMMENTED", "CHANGES_REQUESTED"):
+        return None
+    # Accept a single designated block from this review or its own inline notes.
+    blocks = [block for body in review["bodies"] for block in
+              re.findall(r"^```service-impact[ \t]*\r?\n(.*?)^```[ \t]*\r?$", body, re.MULTILINE | re.DOTALL)]
+    if len(blocks) != 1:
+        return None
+    data = json.loads(blocks[0])
+    if not isinstance(data, dict) or any(data.get(k) != v for k, v in context.items()):
+        return None
+    return data["assessments"]
+
+
+def review_index(items):
+    lines, size = [], 0
+    for item in items.values():
+        # Keep the PR review within GitHub's body limit, including HTML escaping.
+        label = str(item["rule"])
+        if item["category"] == "codeql-javascript-typescript":
+            label += f'  {item["file"]}:{item["line"]}'
+        label = re.sub(r"[^a-zA-Z0-9_./:+@ -]", "?", label)[:250]
+        line = f'{item["id"]}  {item["category"]}  {label}'
+        size += len(line) + 1
+        if size > 33000:
+            lines.append("이후 항목은 전체 탐지 목록에서 확인하세요.")
+            break
+        lines.append(line)
+    return "\n".join(lines) or "탐지 0건"
+
+
 def main():
-    mode, directory, candidate, merge, trust = sys.argv[1:]
+    directory, candidate, merge, trust = sys.argv[1:]
     root, repo = Path(directory), Path(candidate)
+    review = {}
     try:
         if git(repo, "rev-parse", "HEAD") != merge:
             raise ValueError("현재 병합 커밋과 검사 대상 불일치")
         items = inventory(root / "reports", merge)
         inventory_text = json.dumps(list(items.values()), ensure_ascii=False)
         (root / "inventory.json").write_text(inventory_text)
-        # Bind an optional administrator-supplied external assessment to the exact
-        # merged source and SARIF / SBOM bytes, including the scanner database result.
+        (root / "review-index.txt").write_text(review_index(items))
+        # The same source revision can have different scanner databases or image bytes.
         digest = hashlib.sha256()
         for target in TARGETS:
             for file in sorted((root / "reports" / target).iterdir()):
@@ -125,35 +157,37 @@ def main():
                 digest.update(hashlib.sha256(file.read_bytes()).digest())
         context = {"merge": merge, "reports_sha256": digest.hexdigest()}
         (root / "review-context.json").write_text(json.dumps(context))
-        supplied = json.loads(os.environ.get("EXTERNAL_ASSESSMENT") or "{}")
-        external = bool(supplied) and all(supplied.get(k) == v for k, v in context.items())
         match = confirmed(repo, items)
-        if mode == "prepare":
-            print("true" if items and not match and not external and trust == "trusted" else "false")
-            return
+        review = json.loads((root / "native-review.json").read_text())
+        external = False
+        native = None
         if match:
             assessments = [match]
-            (root / "assessment.json").write_text(json.dumps({"assessments": assessments}, ensure_ascii=False))
             origin = "기검토 근거와 현재 서비스 코드 대조"
-        elif external:
-            assessments = supplied["assessments"]
-            (root / "assessment.json").write_text(json.dumps(supplied, ensure_ascii=False))
-            origin = "병합 커밋과 보고서에 귀속된 외부 검토"
-        elif (root / "assessment.json").is_file() and trust == "trusted":
-            assessments = json.loads((root / "assessment.json").read_text())["assessments"]
-            origin = "Codex 검토"
         else:
-            assessments = []
-            origin = "분석 자료 확인"
+            supplied = json.loads(os.environ.get("EXTERNAL_ASSESSMENT") or "{}")
+            external = bool(supplied) and all(supplied.get(k) == v for k, v in context.items())
+            native = native_assessment(review, context)
+            # An independently confirmed runtime impact takes precedence over a clearance.
+            native_reject = external and native and decide(items, native, repo, False)[0] == "reject"
+            if external and not native_reject:
+                assessments = supplied["assessments"]
+                origin = "병합 커밋과 보고서에 귀속된 외부 검토"
+            else:
+                assessments = native if native is not None else []
+                origin = "GitHub Codex 리뷰" if native is not None else "분석 자료 확인"
+        (root / "assessment.json").write_text(json.dumps({**context, "origin": origin, "assessments": assessments},
+                                                          ensure_ascii=False))
         state, reason, evidence = decide(items, assessments, repo, trust == "trusted" or external)
-        if items and not assessments:
-            reason = "서비스 영향 판정 자료가 없습니다. Codex 인증 및 검토 결과를 확인하세요."
+        if state == "approve" and review.get("state") == "CHANGES_REQUESTED":
+            state, reason = "hold", "현재 Codex 리뷰에서 변경을 요청했습니다. 검토 결과를 대조하세요."
+        elif not match and not external and native is None:
+            state = "hold"
+            reason = "현재 병합 커밋과 보고서에 대응하는 전체 판정이 없습니다. GitHub Codex 리뷰의 근거를 확인하세요."
     except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as error:
-        if mode == "prepare":
-            print("false")
-            return
         state, reason, evidence, origin = "hold", f"분석 자료 확인 필요 ({str(error)[:200]})", [], "분석 자료 확인"
-    print(json.dumps(dict(state=state, reason=reason, evidence=evidence, origin=origin), ensure_ascii=False))
+    print(json.dumps(dict(state=state, reason=reason[:3000], evidence=evidence[:12], origin=origin,
+                          review_id=review.get("id"), native_version=review.get("version")), ensure_ascii=False))
 
 
 if __name__ == "__main__":

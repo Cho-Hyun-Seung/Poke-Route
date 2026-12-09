@@ -8,6 +8,8 @@ PR의 정식 리뷰에는 판정 사유와 코드 위치가 있다. 리뷰가 �
 
 ## 새 경고 분석
 
-저장소 Actions secret `OPENAI_API_KEY`를 연결하면 기본 브랜치에서 실행되는 Codex가 읽기 전용으로 병합 소스, SARIF와 SBOM을 검토한다. GitHub 연동에서 요청하는 일반 코드 리뷰와 별도로, 이 실행에는 OpenAI API 사용량이 발생한다. 분석 스크립트가 증거 참조와 탐지 목록의 처리 여부를 검증하고, 별도 게시 작업이 정식 GitHub 리뷰를 작성한다.
+[Codex 코드 리뷰 설정](https://chatgpt.com/settings/code-review)에서 GitHub 계정과 저장소를 연결한다. Plus, Pro 등 GitHub 코드 리뷰를 지원하는 ChatGPT 플랜의 리뷰 사용량이 적용된다. 자동 리뷰를 켤 수 있고, 검사 완료 후에는 연결된 계정으로 서비스 영향 리뷰의 `@codex review` 요청 문장을 PR 코멘트에 게시할 수 있다.
 
-API 연결 전에 독립적으로 검토한 근거를 제공하거나 분석 정책 자체의 변경을 검토할 때는 저장소 관리자가 Actions **variable** `SERVICE_IMPACT_ASSESSMENT`에 외부 검토 JSON을 등록할 수 있다. 해당 실행의 `review-context.json`에서 `merge`와 `reports_sha256`을 복사하고 `assessments`에 [형식](schema.json)에 맞는 판정 그룹을 넣는다. `ids`는 같은 실행의 `inventory.json`에서 가져온다. 패키지 판정에는 해당 스캐너 근거와 배포 소스 위치가 모두 필요하다. 현재 검토 작업을 다시 실행하면 자료 식별자와 근거를 검증한다. 커밋 또는 스캔 내용이 바뀌면 이전 입력은 적용되지 않는다.
+서비스 영향 리뷰에는 병합 커밋, 보고서 해시, 탐지 ID와 규칙, SARIF 및 SBOM 링크가 있다. Codex는 [검토 지침](prompt.md)에 따라 실제 배포 경로를 확인한다. 접근할 수 없는 아티팩트는 근거 부족으로 처리한다. 기본 브랜치에 설치된 검사는 현재 커밋에 제출된 공식 Codex 봇의 최신 정식 리뷰와 그 인라인 코멘트에서 지정 형식의 판정을 읽는다. 리뷰가 스캔보다 먼저 도착하면 스캔 완료 시 읽고, 늦게 도착하면 같은 스캔으로 다시 판정한다.
+
+GitHub 기본 리뷰는 변경분의 높은 우선순위 문제에 집중한다. 반응 이모지, 일반 텍스트 의견, 일부 비영향 판정만으로는 승인을 발행하지 않는다. 정형 판정이 없으면 관리자가 원문 리뷰를 참고해 항목별 근거를 검증한 뒤 저장소 Actions **variable** `SERVICE_IMPACT_ASSESSMENT`에 독립 검토를 등록할 수 있다. 현재 실행의 `review-context.json`에 있는 `merge`, `reports_sha256`과 [형식](schema.json)에 맞는 `assessments`를 한 객체에 넣는다. ID는 같은 실행의 `inventory.json`에서 가져온다. 기존 **서비스 영향 판정** 실행을 다시 실행하면 같은 스캔의 근거를 검증한다. 기본 브랜치에 처음 도입하는 PR에서는 기검토 영향의 거절과 보류가 가능하며 승인은 별도로 검증한 관리자 판정이 필요하다.

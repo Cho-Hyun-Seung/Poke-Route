@@ -1,9 +1,12 @@
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from review import TARGETS, decide, inventory
+from review import TARGETS, decide, inventory, native_assessment
 
 
 class ImpactGateTest(unittest.TestCase):
@@ -26,11 +29,61 @@ class ImpactGateTest(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertEqual(decide(self.items, assessments, self.repo, trusted)[0], expected)
 
+    def test_native_review_requires_one_block_for_the_same_merge_and_reports(self):
+        context = {"merge": "merge", "reports_sha256": "digest"}
+        def block(**changes):
+            data = {**context, "assessments": [self.note], **changes}
+            return "```service-impact\n" + json.dumps(data) + "\n```"
+
+        review = {"state": "COMMENTED", "bodies": ["검토 의견", block()]}
+        self.assertEqual(native_assessment(review, context), [self.note])
+        for bodies in (["👍"], ["문제 없음"], [block(merge="old")],
+                       [block(reports_sha256="other")], [block(), block()]):
+            self.assertIsNone(native_assessment(dict(review, bodies=bodies), context))
+        self.assertIsNone(native_assessment(dict(review, state="DISMISSED"), context))
+
     def test_invalid_evidence(self):
         for change in ({"ids": ["missing"]}, {"ids": ["a", "a"]}, {"evidence": ["Dockerfile:99999"]},
                        {"evidence": ["grype-api/grype.sarif"]}, {"evidence": ["Dockerfile:1"]}, {"reason": ""}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 decide(self.items, [dict(self.note, **change)], self.repo, True)
+
+    def test_plan_review_drives_service_gate_with_real_report_digest(self):
+        policy = Path(__file__).with_name("review.py")
+        merge = subprocess.check_output(["git", "-C", self.repo, "rev-parse", "HEAD"], text=True).strip()
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for category in TARGETS:
+                folder = root / "reports" / category
+                folder.mkdir(parents=True)
+                (folder / "revision.json").write_text(json.dumps({"merge": merge, "exit": "0"}))
+                (folder / "sbom.syft.json").write_text('{"artifacts":[{"name":"fixture"}]}')
+                sast = category == TARGETS[0]
+                run = {"tool": {"driver": {"name": "CodeQL" if sast else "Grype"}},
+                       "results": [{"ruleId": "fixture", "message": {"text": "fixture"}}] if sast else []}
+                (folder / "scan.sarif").write_text(json.dumps({"version": "2.1.0", "runs": [run]}))
+
+            def gate(review, trust="trusted"):
+                (root / "native-review.json").write_text(json.dumps(review))
+                output = subprocess.check_output([sys.executable, policy, root, self.repo, merge, trust],
+                                                 env={**os.environ, "EXTERNAL_ASSESSMENT": ""})
+                return json.loads(output)["state"]
+
+            self.assertEqual(gate({}), "hold")
+            context = json.loads((root / "review-context.json").read_text())
+            key = json.loads((root / "inventory.json").read_text())[0]["id"]
+            group = dict(self.note, ids=[key], evidence=["Dockerfile:1"])
+
+            def result(impact, **changes):
+                data = {**context, "assessments": [dict(group, impact=impact)], **changes}
+                return {"state": "COMMENTED", "bodies": ["```service-impact\n" + json.dumps(data) + "\n```"]}
+
+            self.assertEqual(gate(result("not_affected")), "approve")
+            self.assertEqual(gate(result("affected")), "reject")
+            self.assertEqual(gate(result("unknown")), "hold")
+            self.assertEqual(gate(result("not_affected", reports_sha256="old")), "hold")
+            self.assertEqual(gate(result("not_affected"), "unverified"), "hold")
+            self.assertEqual(gate(dict(result("not_affected"), state="CHANGES_REQUESTED")), "hold")
 
     def test_empty_reports_require_success_and_exact_revision(self):
         with tempfile.TemporaryDirectory() as work:
