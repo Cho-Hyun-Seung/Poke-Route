@@ -33,17 +33,17 @@ declare global {
 
 let gisPromise: Promise<GoogleId> | null = null;
 function loadGis(): Promise<GoogleId> {
-  gisPromise ??= new Promise((resolve, reject) => {
+  gisPromise ??= new Promise<GoogleId>((resolve, reject) => {
     if (window.google) return resolve(window.google);
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = () => (window.google ? resolve(window.google) : reject(new Error('gis')));
-    s.onerror = () => {
-      gisPromise = null;
-      reject(new Error('gis'));
-    };
+    s.onerror = () => reject(new Error('gis'));
     document.head.append(s);
+  }).catch((error: unknown) => {
+    gisPromise = null;
+    throw error;
   });
   return gisPromise;
 }
@@ -63,6 +63,7 @@ export async function renderGoogleButton(
   el: HTMLElement,
   onUser: (u: User) => void,
   onError: (msg: string) => void,
+  beginSignIn: () => boolean,
 ): Promise<void> {
   if (!googleLoginAvailable) {
     el.textContent = '구글 로그인이 설정되지 않았어요(VITE_GOOGLE_CLIENT_ID).';
@@ -70,11 +71,13 @@ export async function renderGoogleButton(
   }
   try {
     const g = await loadGis();
+    if (!el.isConnected) return;
     g.accounts.id.initialize({
       client_id: CLIENT_ID,
       ux_mode: 'popup',
       use_fedcm_for_prompt: true,
       callback: (r) => {
+        if (!el.isConnected || !beginSignIn()) return;
         api<{ user: User }>('/auth/google', { method: 'POST', json: { credential: r.credential } })
           .then((res) => onUser(res.user))
           .catch((e: unknown) =>
@@ -85,7 +88,7 @@ export async function renderGoogleButton(
     el.textContent = '';
     g.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko' });
   } catch {
-    onError('구글 로그인을 불러오지 못했어요. 네트워크를 확인해 주세요');
+    el.textContent = '구글 로그인을 불러오지 못했어요. 연결을 확인한 뒤 로그인 창을 다시 열어 주세요.';
   }
 }
 
@@ -97,9 +100,10 @@ export async function devLogin(name: string): Promise<User> {
 }
 
 export async function logout(): Promise<void> {
+  await api('/auth/logout', { method: 'POST' });
   try {
-    await api('/auth/logout', { method: 'POST' });
-  } finally {
     window.google?.accounts.id.disableAutoSelect();
+  } catch {
+    // Google 자동 로그인 설정은 이미 완료한 서버 로그아웃에 영향을 주지 않는다.
   }
 }

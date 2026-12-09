@@ -3,14 +3,19 @@ import { registerSW } from 'virtual:pwa-register';
 import './styles.css';
 import './ui/title.css';
 import { Session } from './app/session';
+import { ApiError } from './net/api';
+import { devLoginAvailable, googleLoginAvailable } from './net/auth';
 import { LOCAL_KEY, type LoadResult } from './net/saveStore';
 import { loadActivePack } from './packData';
 import { $ } from './ui/dom';
+import { loginModal } from './ui/login';
+import { isModalOpen } from './ui/modal';
 import { animateTitleWildlife } from './ui/titleWildlife';
 import { paintTitleLight } from './ui/titleLight';
 import { watchTitlePeriod } from './ui/titleTime';
 
 const button = $('title-start') as HTMLButtonElement;
+const login = $('title-login') as HTMLButtonElement;
 const label = $('title-action');
 const message = $('boot-msg');
 const title = $('boot');
@@ -62,33 +67,56 @@ async function openTitle(): Promise<void> {
     }
   };
   const onEnter = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && event.target === document.body && !event.repeat) {
+    if (event.key === 'Enter' && event.target === document.body && !event.repeat && !isModalOpen()) {
       event.preventDefault();
       button.click();
     }
   };
 
-  showRecord(preview);
-  button.disabled = false;
-  window.addEventListener('storage', onStorage);
-  window.addEventListener('keydown', onEnter);
-  button.addEventListener('click', async () => {
+  async function enterGame(load: () => Promise<LoadResult>, cloudFailed: boolean): Promise<void> {
+    if (button.disabled || isModalOpen()) return;
     button.disabled = true;
+    login.hidden = true;
+    window.removeEventListener('storage', onStorage);
+    label.textContent = '준비 중…';
+    message.textContent = '저장 기록을 불러오고 있어요.';
+    $('boot-progress').hidden = false;
+    let latest: LoadResult;
+    try {
+      latest = await load();
+    } catch (error) {
+      $('boot-progress').hidden = true;
+      const expired = error instanceof ApiError && error.status === 401;
+      label.textContent = expired ? '다시 로그인' : '다시 불러오기';
+      message.textContent = expired ? '로그인이 만료됐어요.' : '계정 저장을 불러오지 못했어요. 다시 시도해 주세요.';
+      button.disabled = false;
+      button.onclick = expired ? openLogin : () => void enterGame(load, cloudFailed);
+      return;
+    }
     stopClock();
     stopWildlife?.();
-    window.removeEventListener('storage', onStorage);
     window.removeEventListener('keydown', onEnter);
-    label.textContent = '준비 중…';
     message.textContent = '필드를 준비하고 있어요.';
-    $('boot-progress').hidden = false;
     try {
-      // 타이틀에 머문 사이 다른 기기나 탭에서 저장한 진행도 반영한다.
-      const [{ startGame }, latest] = await Promise.all([import('./main'), readLatest()]);
-      await startGame(pack, session, { ...latest, cloudFailed: preview.cloudFailed });
+      const { startGame } = await import('./main');
+      await startGame(pack, session, { ...latest, cloudFailed });
     } catch (error) {
       showError(error);
     }
-  }, { once: true });
+  }
+
+  function openLogin(): void {
+    if (isModalOpen()) return;
+    loginModal((user) => void enterGame(() => session.loadAccountProgress(user), false), title);
+  }
+
+  showRecord(preview);
+  button.disabled = false;
+  button.onclick = () => void enterGame(readLatest, preview.cloudFailed);
+  login.hidden = !!session.user || !(googleLoginAvailable || devLoginAvailable);
+  login.onclick = openLogin;
+  window.addEventListener('storage', onStorage);
+  window.addEventListener('keydown', onEnter);
 }
 
 registerSW({ immediate: true });

@@ -106,6 +106,17 @@
 .title-start:focus-visible { outline: 3px solid #fff5ce; outline-offset: 5px; }
 .title-start:enabled:active { transform: translateY(3px); box-shadow: inset 0 2px 0 #fff5c8, 0 1px 0 #263c34; }
 .title-start:disabled { cursor: wait; }
+.title-login {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 2px solid #b1c4a9;
+  border-radius: 999px;
+  background: #263c34;
+  color: #fff5ce;
+  font-size: 15px;
+}
+.title-login:hover { background: #365345; }
+.title-login:focus-visible { outline: 3px solid #fff5ce; outline-offset: 3px; }
 .title-menu p {
   margin: 0;
   min-height: 1.5em;

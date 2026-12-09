@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { Controller } from '../src/app/controller';
 import { Session } from '../src/app/session';
-import { cloudStore } from '../src/net/saveStore';
+import { cloudStore, localStore } from '../src/net/saveStore';
 import { kanto } from './helpers';
 import { AccountPlay } from '../src/app/accountPlay';
 import { newSave } from '../src/core/state';
@@ -18,6 +18,58 @@ const receipt = (revision: number, result = { ok: true }) =>
     data: { save, gameId, revision, savedAt: new Date(now).toISOString(), result },
   });
 afterEach(() => vi.unstubAllGlobals());
+
+it('타이틀 로그인 후 계정 조회에 실패하면 재시도하고 기기 기록 대신 계정 모험을 연다', async () => {
+  const session = new Session();
+  const local = vi.spyOn(localStore, 'load').mockResolvedValue({
+    stored: { save: { ...save, trainerName: '게스트' }, revision: 1, savedAt: now }, corrupt: false,
+  });
+  try {
+    await session.loadProgress();
+    const fetch = vi.fn()
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValueOnce(receipt(7));
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(session.loadAccountProgress(user)).rejects.toMatchObject({ code: 'network' });
+    const { stored } = await session.loadAccountProgress(user);
+    expect(stored).toMatchObject({ gameId, revision: 7 });
+    expect(stored?.save.trainerName).toBe(save.trainerName);
+    expect(session.user).toBe(user);
+    expect(session.store).toBe(cloudStore);
+    expect(local).toHaveBeenCalledTimes(1);
+  } finally {
+    local.mockRestore();
+  }
+});
+
+it.each(['logout', 'keepGuest'] as const)('%s는 로그아웃 실패 후 계정 상태를 유지하고 재시도 성공 시 게스트로 전환한다', async (action) => {
+  const ctl = new Controller(kanto, null, 1);
+  const session = new Session();
+  session.user = user;
+  session.store = cloudStore;
+  session.revision = 7;
+  const fetch = vi.fn()
+    .mockRejectedValueOnce(new TypeError('offline'))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', fetch);
+  const disableAutoSelect = vi.fn();
+  vi.stubGlobal('window', { google: { accounts: { id: { disableAutoSelect } } } });
+  const chooseStarter = vi.fn(async () => 'k001' as const);
+  const leave = () => action === 'logout' ? session.logout(ctl, chooseStarter) : session.keepGuest(ctl);
+
+  await expect(leave()).rejects.toMatchObject({ code: 'network' });
+  expect(session.user).toBe(user);
+  expect(session.store).toBe(cloudStore);
+  expect(session.revision).toBe(7);
+  expect(chooseStarter).not.toHaveBeenCalled();
+  expect(disableAutoSelect).not.toHaveBeenCalled();
+
+  await leave();
+  expect(session.user).toBeNull();
+  expect(session.store).toBe(localStore);
+  expect(disableAutoSelect).toHaveBeenCalledTimes(1);
+});
 
 it('빠른 클릭과 정산을 직렬화하고 앞 요청에서 서버가 확인한 revision을 사용한다', async () => {
   const bodies: GameOperation['body'][] = [];

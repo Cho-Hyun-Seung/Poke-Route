@@ -1,9 +1,10 @@
 import { $, h } from './dom';
 
-let open: { el: HTMLElement; close: () => void; dismissable: boolean } | null = null;
+let open: { el: HTMLElement; close: () => void; opts: ModalOpts } | null = null;
 const queue: Array<() => void> = [];
 
 export interface ModalOpts {
+  root?: HTMLElement;
   dismissable?: boolean;
   onClose?: () => void;
   label?: string;
@@ -12,7 +13,7 @@ export interface ModalOpts {
 /** 모달 하나만 띄운다. 이미 열려 있으면 큐에 쌓는다. */
 export function showModal(build: (close: () => void) => HTMLElement, opts: ModalOpts = {}): void {
   const run = () => {
-    const root = $('modalRoot');
+    const root = opts.root ?? $('modalRoot');
     const prevFocus = document.activeElement as HTMLElement | null;
     const close = () => {
       if (!open || open.el !== scrim) return;
@@ -32,7 +33,7 @@ export function showModal(build: (close: () => void) => HTMLElement, opts: Modal
     scrim.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && opts.dismissable !== false) close();
       if (e.key === 'Tab') {
-        const f = [...box.querySelectorAll<HTMLElement>('button:not(:disabled), [href], select:not(:disabled), input:not(:disabled), [tabindex]:not(:disabled)')]
+        const f = [...box.querySelectorAll<HTMLElement>('button:not(:disabled), [href], iframe, select:not(:disabled), input:not(:disabled), [tabindex]:not(:disabled)')]
           .filter((node) => node.tabIndex >= 0 && node.getClientRects().length > 0);
         const first = f[0];
         const last = f[f.length - 1];
@@ -47,7 +48,7 @@ export function showModal(build: (close: () => void) => HTMLElement, opts: Modal
       }
     });
     root.append(scrim);
-    open = { el: scrim, close, dismissable: opts.dismissable !== false };
+    open = { el: scrim, close, opts };
     (box.querySelector<HTMLElement>('.cta:not(:disabled)') ?? box.querySelector<HTMLElement>('button:not(:disabled)'))?.focus();
   };
   if (open) queue.push(run);
@@ -58,5 +59,5 @@ export function isModalOpen(): boolean {
   return open !== null;
 }
 export function closeModal(): void {
-  if (open?.dismissable) open.close();
+  if (open && open.opts.dismissable !== false) open.close();
 }

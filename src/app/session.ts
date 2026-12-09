@@ -73,16 +73,23 @@ export class Session {
 
   /** 부팅: 로그인 상태 확인 → 해당 저장소에서 불러오기 */
   async boot(): Promise<LoadResult & { cloudFailed: boolean }> {
-    this.user = await fetchMe();
-    this.store = this.user ? cloudStore : localStore;
-    try {
-      return { ...await this.loadProgress(), cloudFailed: false };
-    } catch (error) {
-      if (this.store.kind === 'local') throw error;
-      this.user = null;
-      this.store = localStore;
-      return { ...await this.loadProgress(), cloudFailed: true };
+    const user = await fetchMe();
+    if (user) {
+      try {
+        return { ...await this.loadAccountProgress(user), cloudFailed: false };
+      } catch {
+        // 타이틀 미리보기는 계정 서버에 연결할 수 없어도 기기 기록을 보여 준다.
+      }
     }
+    this.user = null;
+    this.store = localStore;
+    return { ...await this.loadProgress(), cloudFailed: !!user };
+  }
+
+  async loadAccountProgress(user: User): Promise<LoadResult> {
+    this.user = user;
+    this.store = cloudStore;
+    return this.loadProgress();
   }
 
   /** 빈 계정은 빈 슬롯의 세대와 가져올 수 있는 기기 기록을 각각 보관한다. */
@@ -280,16 +287,13 @@ export class Session {
   /** 계정의 기존 슬롯은 그대로 두고 현재 게스트 모험과 이 기기의 revision으로 돌아간다. */
   async keepGuest(ctl: Controller): Promise<void> {
     await this.waitForSave();
-    try {
-      await apiLogout();
-    } finally {
-      this.disconnect(ctl);
-      this.user = null;
-      this.store = localStore;
-      this.adopt(this.guestBeforeLogin === undefined ? (await localStore.load()).stored : this.guestBeforeLogin);
-      this.guestBeforeLogin = undefined;
-      this.emit();
-    }
+    await apiLogout();
+    this.disconnect(ctl);
+    this.user = null;
+    this.store = localStore;
+    this.adopt(this.guestBeforeLogin === undefined ? (await localStore.load()).stored : this.guestBeforeLogin);
+    this.guestBeforeLogin = undefined;
+    this.emit();
   }
 
   /** 로그인 직후: 서버 저장을 확인해 선택지를 돌려준다. */
@@ -333,11 +337,7 @@ export class Session {
   }
 
   async logout(ctl: Controller, chooseStarter: () => Promise<AdventureStart>): Promise<OfflineReport | null> {
-    try {
-      await apiLogout();
-    } catch {
-      /* 서버 실패여도 이 기기는 게스트로 돌아간다 */
-    }
+    await apiLogout();
     this.user = null;
     this.store = localStore;
     this.disconnect(ctl);
