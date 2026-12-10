@@ -37,6 +37,8 @@ class ImpactGateTest(unittest.TestCase):
 
         review = {"state": "COMMENTED", "bodies": ["검토 의견", block()]}
         self.assertEqual(native_assessment(review, context), [self.note])
+        folded = "<details><summary>자동 판정 근거</summary>\n\n" + block() + "\n\n</details>"
+        self.assertEqual(native_assessment(dict(review, bodies=[folded]), context), [self.note])
         for bodies in (["👍"], ["문제 없음"], [block(merge="old")],
                        [block(reports_sha256="other")], [block(), block()]):
             self.assertIsNone(native_assessment(dict(review, bodies=bodies), context))

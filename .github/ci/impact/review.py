@@ -81,7 +81,7 @@ def valid_ref(ref, repo, records):
 
 def decide(items, assessments, repo, trusted):
     seen = set()
-    unknown = False
+    unknown = 0
     if not isinstance(assessments, list):
         raise ValueError("판정 목록 형식 오류")
     for group in assessments:
@@ -106,11 +106,17 @@ def decide(items, assessments, repo, trusted):
                 raise ValueError("패키지 영향 판정의 스캔 근거 누락")
         if impact == "affected":
             return "reject", reason, evidence
-        unknown |= impact == "unknown"
+        if impact == "unknown":
+            unknown += len(keys)
         seen.update(keys)
-    if not trusted or seen != items.keys() or unknown:
-        return "hold", "일부 서비스 경로의 영향 또는 분석 정책의 무결성을 확인해야 합니다.", []
-    return "approve", f"{len(items)}개 SAST/SCA 탐지의 서비스 영향 검토를 완료했습니다.", []
+    remaining = len(items) - len(seen) + unknown
+    if remaining:
+        return "hold", f"보안 탐지 {len(items)}건 중 {remaining}건은 실제 서비스에 영향을 주는지 추가 확인이 필요합니다.", []
+    if not trusted:
+        return "hold", "모든 탐지의 검토를 마쳤습니다. 이 PR의 검사 정책은 관리자의 독립 검증이 필요합니다.", []
+    reason = (f"보안 탐지 {len(items)}건을 모두 검토했고 서비스에 영향이 없음을 확인했습니다."
+              if items else "코드와 의존성 검사에서 보안 경고가 발견되지 않았습니다.")
+    return "approve", reason, []
 
 
 def bound_report(data, context):
@@ -237,12 +243,21 @@ def main():
                 origin = "GitHub Codex 리뷰" if native is not None else "분석 자료 확인"
         (root / "assessment.json").write_text(json.dumps({**context, "origin": origin, "assessments": assessments},
                                                           ensure_ascii=False))
-        state, reason, evidence = decide(items, assessments, repo, trust == "trusted" or external)
+        trusted = trust == "trusted" or external
+        state, reason, evidence = decide(items, assessments, repo, trusted)
+        next_step = "남은 경고가 가리키는 코드나 패키지가 실제 배포 경로에 있는지 확인해 주세요."
+        if not trusted:
+            next_step = "저장소 관리자가 검토 근거를 확인하고 독립 판정을 등록해 주세요."
         if state == "approve" and review.get("state") == "CHANGES_REQUESTED":
-            state, reason = "hold", "현재 Codex 리뷰에서 변경을 요청했습니다. 검토 결과를 대조하세요."
+            state, reason = "hold", "현재 버전의 Codex 리뷰에 해결해야 할 변경 요청이 있습니다."
+            next_step = "원본 리뷰의 변경 요청을 확인해 주세요."
         elif not matches and not external and native is None:
             state = "hold"
-            reason = "현재 병합 커밋과 보고서에 대응하는 전체 판정이 없습니다. GitHub Codex 리뷰의 근거를 확인하세요."
+            reason = (f"이번 검사에서 발견한 보안 경고 {len(items)}건의 서비스 영향을 검토한 결과가 아직 없습니다."
+                      if items else "보안 경고는 발견되지 않았고, 이번 검사에 대한 서비스 영향 판정을 기다리고 있습니다.")
+            next_step = "아래 검토 요청문을 복사해 이 PR에 댓글로 남겨 주세요."
+            if not trusted:
+                next_step += " 승인하려면 저장소 관리자의 독립 검증도 필요합니다."
         if state == "reject":
             groups = list(assessments)
             if matches:
@@ -264,9 +279,11 @@ def main():
             request = dict(agent_request=preview, request_digest=hashlib.sha256(full.encode()).hexdigest(),
                            request_truncated=full != preview)
     except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as error:
-        state, reason, evidence, origin = "hold", f"분석 자료 확인 필요 ({str(error)[:200]})", [], "분석 자료 확인"
+        state, reason, evidence, origin = "hold", f"판정에 필요한 자료를 확인하지 못했습니다 ({str(error)[:200]}).", [], "분석 자료 확인"
+        next_step = "실행 기록에서 누락되거나 일치하지 않는 자료를 확인하고 검사를 다시 실행해 주세요."
     print(json.dumps(dict(state=state, reason=reason[:3000], evidence=evidence[:12], origin=origin,
-                          review_id=review.get("id"), native_version=review.get("version"), **request), ensure_ascii=False))
+                          next_step=next_step if state == "hold" else None, review_id=review.get("id"),
+                          native_version=review.get("version"), **request), ensure_ascii=False))
 
 
 if __name__ == "__main__":

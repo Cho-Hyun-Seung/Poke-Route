@@ -92,23 +92,19 @@ def packages(findings, budget):
              f"{header[0]} 공고 설명 |", f"{header[1]} --- |", *bounded_rows(preview, budget)]
     budget = max(0, budget - len("\n".join(lines).encode()))
     if detail:
-        lines.extend(["", f"<details><summary>추가 취약점 {len(detail)}개 항목 보기</summary>", "", *header,
-                      *bounded_rows(detail, budget), "", "</details>"])
+        lines.extend(["", "그 밖의 취약점", "", *header, *bounded_rows(detail, budget)])
     return lines
 
 
-sections = [f"분석 커밋 {code(revision[:7])} · [전체 SARIF와 SBOM]({run_url})",
-            "", "이미지와 소스 전체를 검사한 결과입니다. 같은 취약점과 버전이 여러 패키지에서 발견되면 한 행에 묶습니다."]
-targets = [("eslint", "ESLint", 6000), ("codeql-javascript-typescript", "CodeQL", 7500),
+targets = [("eslint", "코드 린트", 6000), ("codeql-javascript-typescript", "코드 보안", 7500),
            ("grype-npm", "npm 의존성", 7500), ("grype-web", "웹 이미지", 11000), ("grype-api", "API 이미지", 23000)]
+detected, clean, missing, details = [], [], [], []
 unused = 0
 for category, title, budget in targets:
     budget += unused
-    start = len(sections)
     files = sorted((Path(directory) / category).glob("*.sarif"))
-    sections.extend(["", f"### {title}", ""])
     if not files:
-        sections.append("보고서가 생성되지 않았습니다. 검사 실행 기록을 확인하세요.")
+        missing.append(title)
         unused = budget
         continue
     findings = []
@@ -118,14 +114,27 @@ for category, title, budget in targets:
             rules = {rule["id"]: rule for c in components for rule in c.get("rules", [])}
             findings.extend((r, rules.get(r.get("ruleId"), {})) for r in run.get("results", []))
     if not findings:
-        sections.append("린트 위반 0건" if category == "eslint" else "탐지 0건")
-    elif category.startswith("grype-"):
-        sections.extend(packages(findings, budget))
+        clean.append(title)
+        unused = budget
+        continue
+
+    detected.append(f"{title} {len(findings)}건")
+    if category.startswith("grype-"):
+        rows = packages(findings, budget)
+        caption = f"{title} · 취약점과 수정 버전"
     else:
-        sections.extend([f"탐지 {len(findings)}건", "", "| 규칙 | 소스 위치 | 검사 메시지 |", "| --- | --- | --- |",
-                         *bounded_rows([source_row(r) for r, _ in findings], budget)])
+        rows = ["| 규칙 | 소스 위치 | 검사 메시지 |", "| --- | --- | --- |",
+                *bounded_rows([source_row(r) for r, _ in findings], budget)]
+        caption = f"{title} · 규칙과 코드 위치"
+    details.extend(["", f"<details><summary>{caption} ({len(findings)}건)</summary>", "", *rows, "", "</details>"])
+    unused = max(0, budget - len("\n".join(rows).encode()))
 
-    unused = max(0, budget - len("\n".join(sections[start:]).encode()))
-
-print("## 린트 및 보안 검사 결과\n")
-print("\n".join(sections))
+overview = ["## 린트 및 보안 검사 결과", ""]
+if missing:
+    overview.extend([f"**검사 미완료** — {', '.join(missing)} 보고서가 없습니다. [실행 기록]({run_url})에서 해당 검사를 확인해 주세요.", ""])
+if detected:
+    overview.extend([f"**검토할 항목** — {', '.join(detected)}", ""])
+if clean:
+    overview.extend([f"**탐지 없음** — {', '.join(clean)}", ""])
+overview.append("병합 여부와 그 이유는 이 PR의 **서비스 영향 판정** 리뷰에서 확인하세요.")
+print("\n".join([*overview, *details, "", f"[전체 검사 보고서와 SBOM]({run_url}) · 검사한 PR 버전 {code(revision[:7])}"]))

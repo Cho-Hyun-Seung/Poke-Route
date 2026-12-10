@@ -231,38 +231,21 @@ jobs:
             };
             const [label, state, event] = states[decision.state] ?? states.hold;
             const snapshot = '<!-- service-impact ' + head + ' ' + merge + ' ' + decision.state + ' ' + (process.env.DIGEST || '-') + ' ' + (decision.native_version || '-') + ' ' + (decision.request_digest || '-') + ' -->';
-            const escape = value => String(value).replace(/[&<>]/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[x]);
-            const refs = decision.evidence.slice(0,12).map(ref => {
-              const m = /^(.*):(\d+)$/.exec(ref);
-              if (!m) return '- <code>' + escape(ref) + '</code>';
-              const path = m[1].split('/').map(encodeURIComponent).join('/');
-              return '- [<code>' + escape(ref) + '</code>](' + context.serverUrl + '/' + owner + '/' + repo + '/blob/' + merge + '/' + path + '#L' + m[2] + ')';
+            const {renderReview} = require('./.github/ci/impact/review-summary.mjs');
+            const repoUrl = context.serverUrl + '/' + owner + '/' + repo;
+            const summary = renderReview(decision, {
+              repoUrl, prUrl: pr.html_url, merge, runUrl: url, scanUrl: repoUrl + '/actions/runs/' + process.env.SCAN_RUN,
+              artifact: process.env.ARTIFACT, digest: process.env.DIGEST, packet: process.env.PACKET
             });
-            const notes = [];
-            if (decision.state === 'reject' && decision.agent_request) {
-              let request = decision.agent_request;
-              if (decision.request_truncated) request += '\n전체 요청문 다운로드  ' + (process.env.ARTIFACT || url);
-              notes.push('', '### 수정 에이전트에게 보낼 요청', '', '~~~text', request, '~~~', '');
-            }
-            if (decision.review_id) notes.push('[Codex 원본 리뷰](' + pr.html_url + '#pullrequestreview-' + decision.review_id + ')');
-            if (process.env.DIGEST && process.env.ARTIFACT) {
-              notes.push('', '### ChatGPT 플랜으로 서비스 영향 검토', '',
-                '연결된 GitHub 계정으로 아래 문장을 PR에 댓글로 남기세요.', '',
-                '> `@codex review` 병합 커밋 `' + merge + '`과 보고서 `' + process.env.DIGEST +
-                '`의 탐지를 기존 문제까지 검토해 주세요. 서비스 경로와 근거를 확인하고 정탐에는 수정 에이전트에게 보낼 요청문을 적어 주세요.', '',
-                '[전체 탐지 목록과 검토 자료](' + process.env.ARTIFACT + ') · [SARIF 및 SBOM](' +
-                context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + process.env.SCAN_RUN + ') · ' +
-                '[검토 지침](' + context.serverUrl + '/' + owner + '/' + repo + '/blob/' + merge + '/.github/ci/impact/prompt.md)', '',
-                '<details><summary>탐지 ID와 규칙 보기</summary>', '',
-                '<pre>' + escape(Buffer.from(process.env.PACKET || '', 'base64').toString('utf8')) + '</pre>', '', '</details>');
-            }
-            const body = [snapshot, '## 서비스 영향 판정 · ' + label, '', decision.origin ?? '검토 실행 확인', '', '<pre>' + escape(decision.reason).slice(0,3500) + '</pre>',
-              ...refs, '', '[판정 근거 및 실행 기록](' + url + ')', ...notes].join('\n');
+            const body = snapshot + '\n' + summary;
             const reviews = await github.paginate(github.rest.pulls.listReviews, {...params, per_page:100});
             const last = reviews.filter(r => r.user?.login === 'github-actions[bot]' && r.body?.includes('<!-- service-impact ')).at(-1);
             // Fail closed even if posting the formal review fails.
             await status(state === 'success' ? 'pending' : state, label);
+            let reviewUrl = last?.html_url;
             if (!last?.body.includes(snapshot) || last.state === 'DISMISSED') {
-              await github.rest.pulls.createReview({...params, commit_id:head, event, body});
+              const {data} = await github.rest.pulls.createReview({...params, commit_id:head, event, body});
+              reviewUrl = data.html_url;
             }
             if (state === 'success') await status(state, label);
+            await core.summary.addRaw(summary + '\n\n[PR에서 리뷰 열기](' + reviewUrl + ')').write();

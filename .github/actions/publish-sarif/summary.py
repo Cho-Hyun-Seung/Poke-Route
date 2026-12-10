@@ -1,6 +1,5 @@
 import json
 import os
-from collections import Counter
 from html import escape
 from pathlib import Path
 
@@ -25,25 +24,31 @@ for path in files:
 report_name = os.environ["REPORT_NAME"]
 artifact_url = os.environ["ARTIFACT_URL"]
 levels = ("error", "warning", "note", "none")
-counts = Counter(level for level, _ in findings)
-breakdown = " / ".join(f"{level} {counts[level]}건" for level in levels if counts[level])
-total = f"SARIF 전체 탐지 {len(findings)}건"
-if breakdown:
-    total += f" ({breakdown})"
-# A check annotation also appears on the PR when results have no changed source line.
+titles = {
+    "eslint": ("코드 린트", "린트 위반"),
+    "codeql-javascript-typescript": ("코드 보안", "보안 경고"),
+    "grype-npm": ("npm 의존성", "취약점 탐지"),
+    "grype-web": ("웹 이미지", "취약점 탐지"),
+    "grype-api": ("API 이미지", "취약점 탐지"),
+}
+title, kind = titles.get(report_name, (report_name, "탐지"))
+total = f"{kind} {len(findings)}건"
 print(f"::notice title={report_name}::{total}")
 
-summary = [f"## {report_name} 검사 결과", "", total, "", f"[전체 보고서 다운로드]({artifact_url})"]
+summary = [f"## {title}", "", f"**{total}**" if findings else "검사에서 발견된 항목이 없습니다."]
 if findings:
-    summary.extend(["", "상위 20건까지 표시합니다.", "", "<pre>"])
+    summary.extend(["", f"<details><summary>탐지 내용 {min(20, len(findings))}건 보기</summary>", "",
+                    "<table><tr><th>규칙</th><th>위치</th><th>검사 메시지</th></tr>"])
     for _, result in sorted(findings, key=lambda item: levels.index(item[0]))[:20]:
         locations = result.get("locations") or [{}]
         location = locations[0].get("physicalLocation", {})
         uri = location.get("artifactLocation", {}).get("uri", "")
         line = location.get("region", {}).get("startLine")
-        position = f"{uri}:{line}" if line else uri
+        position = f"{uri}:{line}" if uri and line else uri or "위치 미제공"
         message = " ".join(result["message"].get("text", "").split())[:400]
-        summary.append(escape(f"{result.get('ruleId', '')}  {position}  {message}"))
-    summary.append("</pre>")
+        fields = (result.get("ruleId") or "규칙 미제공", position, message)
+        summary.append("<tr>" + "".join(f"<td>{escape(value)}</td>" for value in fields) + "</tr>")
+    summary.extend(["</table>", "", "</details>"])
+summary.extend(["", f"[전체 검사 보고서 다운로드]({artifact_url})"])
 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
     print("\n".join(summary), file=output)
