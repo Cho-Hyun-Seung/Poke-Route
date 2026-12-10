@@ -8,7 +8,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
 import type { FastifyInstance, HTTPMethods } from 'fastify';
-import { Long, MongoClient, ObjectId, type Db } from 'mongodb';
+import { Long, MongoClient, ObjectId, type Db, type Document } from 'mongodb';
 import { createServer as createViteServer } from 'vite';
 import { BALANCE } from '../src/config/balance';
 import { startCapture } from '../src/core/capture';
@@ -21,6 +21,9 @@ import { buildApp } from './app';
 import { BusinessException } from './common/exception/BusinessException';
 import { ErrorCode } from './common/exception/ErrorCode';
 import { loadConfig } from './config';
+import { AuthService } from './domain/auth/service/AuthService';
+import { hash } from './common/database/mongo';
+import type { LimitBucket } from './common/repository/RateLimitRepository';
 import { MongoStore } from './store';
 
 const exec = promisify(execFile);
@@ -1072,6 +1075,89 @@ describe('Fastify and a dedicated real MongoDB', { concurrency: false }, () => {
     for (let i = 0; i < 120; ++i)
       expectStatus(await call(i % 2 ? a : b, 'GET', '/api/auth/me', other.cookie), 200);
     expectStatus(await call(b, 'GET', '/api/auth/me', other.cookie), 429, 'rate_limited');
+  });
+
+  it('rejects a full quota before session authentication and renews an admitted session', async (t) => {
+    let now = Date.now();
+    t.mock.method(Date, 'now', () => now);
+    const user = await login(a, 'hook-admission');
+    const token = user.cookie.slice('wr_session='.length);
+    const ip = '127.15.0.4';
+    now += day;
+    const expiresAt = new Date(now + minute);
+    const full = Array<number>(120).fill(now);
+    const limits = db.collection<LimitBucket>('requestLimits');
+    for (const key of ['ip:' + hash(ip), 'session:' + hash(token), 'game:' + hash(user.id)]) {
+      await limits.insertOne({ _id: hash(key), attempts: full, expiresAt });
+    }
+    await db.collection('accounts').updateOne({ _id: new ObjectId(user.id) }, {
+      $set: { saveAttempts: Array<number>(6).fill(now) },
+    });
+    const authenticate = t.mock.method(AuthService.prototype, 'authenticate');
+    for (const [method, url, cookie] of [
+      ['GET', '/api/auth/me', user.cookie], ['POST', '/api/game/actions', user.cookie],
+      ['PUT', main, user.cookie], ['GET', '/api/auth/me', 'wr_session=' + 'x'.repeat(43)],
+    ] as const) {
+      const denied = await call(b, method, url, cookie, undefined, {}, ip);
+      expectStatus(denied, 429, 'rate_limited');
+      assert.equal(denied.headers['retry-after'], '60');
+      assert.equal(denied.headers['set-cookie'], undefined);
+    }
+    assert.equal(authenticate.mock.callCount(), 0);
+    now += minute;
+    const admitted = await call(b, 'GET', '/api/auth/me', user.cookie, undefined, {}, ip);
+    expectStatus(admitted, 200);
+    assert.equal(admitted.json().data.user.id, user.id);
+    assert.match(String(admitted.headers['set-cookie']), /Max-Age=2592000/);
+    assert.equal(authenticate.mock.callCount(), 1);
+    assert.equal((await account(user.id)).sessions[0].lastUsedAt.getTime(), now);
+  });
+
+  it('uses the IP quota for an expired session while another session on that account remains active', async (t) => {
+    let now = Date.now();
+    t.mock.method(Date, 'now', () => now);
+    const old = await login(a, 'quota-expiry');
+    now += day;
+    const active = await login(b, 'quota-expiry');
+    now += 29 * day;
+    const ip = '127.15.0.5';
+    await db.collection<LimitBucket>('requestLimits').insertOne({
+      _id: hash('ip:' + hash(ip)), attempts: Array<number>(120).fill(now), expiresAt: new Date(now + minute),
+    });
+    const authenticate = t.mock.method(AuthService.prototype, 'authenticate');
+    expectStatus(await call(b, 'GET', '/api/auth/me', old.cookie, undefined, {}, ip), 429, 'rate_limited');
+    assert.equal(authenticate.mock.callCount(), 0);
+    const admitted = await call(a, 'GET', '/api/auth/me', active.cookie, undefined, {}, ip);
+    expectStatus(admitted, 200);
+    assert.equal(admitted.json().data.user.id, active.id);
+    assert.equal(authenticate.mock.callCount(), 1);
+  });
+
+  it('selects the quota key from the index without reading account documents', async () => {
+    const user = await login(a, 'quota-index');
+    const client = new MongoClient(uri, { monitorCommands: true });
+    try {
+      const database = client.db(dbName);
+      const { rateLimits } = new MongoStore(database);
+      let query: Document | undefined;
+      client.on('commandStarted', ({ commandName, command }) => {
+        if (commandName === 'find' && command.find === 'accounts') {
+          const { find, filter, hint, min, max, projection, limit } = command;
+          query = { find, filter, hint, min, max, projection, limit };
+        }
+      });
+      const cases = [[user.cookie.slice('wr_session='.length), user.id], ['x'.repeat(43), undefined]] as const;
+      for (const [token, expected] of cases) {
+        query = undefined;
+        assert.equal(await rateLimits.sessionQuotaOwner(token), expected);
+        assert.ok(query);
+        const { executionStats } = await database.command({ explain: query, verbosity: 'executionStats' });
+        assert.equal(executionStats.totalDocsExamined, 0);
+        assert.ok(executionStats.totalKeysExamined <= 1);
+      }
+    } finally {
+      await client.close();
+    }
   });
 
   it('applies the shared per-IP limit to unauthenticated saves before reading the body', async () => {
