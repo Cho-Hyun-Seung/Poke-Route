@@ -1,4 +1,4 @@
-import type { Collection, Document } from 'mongodb';
+import { MaxKey, MinKey, type Collection, type Document } from 'mongodb';
 import { hash, sessionFilter, upsertAtUniqueKey, type Account } from '../database/mongo';
 import { BusinessException } from '../exception/BusinessException';
 import { ErrorCode } from '../exception/ErrorCode';
@@ -9,6 +9,7 @@ export interface LimitBucket {
   expiresAt: Date;
 }
 
+const sessionQuotaIndex = { 'sessions.tokenHash': 1, 'sessions.expiresAt': 1, _id: 1 } as const;
 const WINDOW_MS = 60_000;
 const MAX_SAVES = 6;
 
@@ -55,7 +56,23 @@ export class RateLimitRepository {
   ) {}
 
   async ensureIndexes(): Promise<void> {
-    await this.limits.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+    await Promise.all([
+      this.limits.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      this.accounts.createIndex(sessionQuotaIndex),
+    ]);
+  }
+
+  async sessionQuotaOwner(token: string): Promise<string | undefined> {
+    const tokenHash = hash(token);
+    // 한 복합 인덱스 항목은 같은 세션의 해시와 만료 시각, 계정 ID를 담는다.
+    // min은 포함 경계이므로 만료 시각이 현재보다 1 ms 이상 뒤인 첫 항목만 읽는다.
+    const owner = await this.accounts.findOne({}, {
+      hint: sessionQuotaIndex,
+      min: { 'sessions.tokenHash': tokenHash, 'sessions.expiresAt': new Date(Date.now() + 1), _id: new MinKey() },
+      max: { 'sessions.tokenHash': tokenHash, 'sessions.expiresAt': new MaxKey(), _id: new MaxKey() },
+      projection: { _id: 1 },
+    });
+    return owner?._id.toHexString();
   }
 
   async reserveSave(token: string): Promise<void> {
