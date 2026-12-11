@@ -54,6 +54,10 @@ export function registerRequestHooks(
   limits: RateLimitService,
   ensureReady?: () => Promise<void>,
 ) {
+  let checkIngress: ReturnType<FastifyInstance['createRateLimit']>;
+  app.addHook('onReady', async () => {
+    checkIngress = app.createRateLimit();
+  });
   app.decorateRequest('sessionToken', '');
   app.decorateRequest('sessionUser', null);
   app.addHook('onRequest', async (request, reply) => {
@@ -61,6 +65,10 @@ export function registerRequestHooks(
     const access = request.routeOptions.config?.access;
     if (!access) return;
     checkOrigin(request, config);
+    const ingress = await checkIngress(request);
+    if (!ingress.isAllowed && ingress.isExceeded) {
+      throw new BusinessException(ErrorCode.RATE_LIMITED, { retryAfter: ingress.ttlInSeconds });
+    }
     if (access === 'login') auth.requireGoogleVerifier();
     if (ensureReady) {
       try {

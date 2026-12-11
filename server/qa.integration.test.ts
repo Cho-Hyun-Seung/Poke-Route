@@ -7,7 +7,9 @@ import { after, before, describe, it } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
-import type { FastifyInstance, HTTPMethods } from 'fastify';
+import { fastifyCookie } from '@fastify/cookie';
+import fastifyRateLimit from '@fastify/rate-limit';
+import Fastify, { type FastifyInstance, type HTTPMethods } from 'fastify';
 import { Long, MongoClient, ObjectId, type Db, type Document } from 'mongodb';
 import { createServer as createViteServer } from 'vite';
 import { BALANCE } from '../src/config/balance';
@@ -18,6 +20,9 @@ import type { Command, CommandResult, SaveData } from '../src/core/types';
 import { apply, applyOffline, createWorld, tick, toSave } from '../src/core/world';
 import { loadPack } from '../tools/load-packs';
 import { buildApp } from './app';
+import { registerExceptionHandler } from './common/exception/globalExceptionHandler';
+import { registerRequestHooks } from './common/http/requestHooks';
+import { RateLimitService } from './common/service/RateLimitService';
 import { BusinessException } from './common/exception/BusinessException';
 import { ErrorCode } from './common/exception/ErrorCode';
 import { loadConfig } from './config';
@@ -1075,6 +1080,31 @@ describe('Fastify and a dedicated real MongoDB', { concurrency: false }, () => {
     for (let i = 0; i < 120; ++i)
       expectStatus(await call(i % 2 ? a : b, 'GET', '/api/auth/me', other.cookie), 200);
     expectStatus(await call(b, 'GET', '/api/auth/me', other.cookie), 429, 'rate_limited');
+  });
+
+  it('rejects a burst at ingress before checking readiness, quotas or sessions in MongoDB', async (t) => {
+    const app = Fastify();
+    t.after(() => app.close());
+    app.register(fastifyCookie, { hook: false });
+    app.register(fastifyRateLimit, { global: false, max: 1, timeWindow: minute });
+    registerExceptionHandler(app);
+    const store = new MongoStore(db);
+    const auth = new AuthService(store.sessions, verifyGoogle);
+    const authenticate = t.mock.method(auth, 'authenticate');
+    const owner = t.mock.method(store.rateLimits, 'sessionQuotaOwner');
+    const limit = t.mock.method(store.rateLimits, 'limit');
+    const ready = t.mock.fn(async () => {});
+    registerRequestHooks(app, config, auth, new RateLimitService(store.rateLimits), ready);
+    app.get('/api/me', { config: { access: 'session' } }, async request => request.sessionUser);
+    const user = await login(a, 'burst-admission');
+    const request = { url: '/api/me', headers: { cookie: user.cookie }, remoteAddress: '127.15.0.6' };
+    assert.equal((await app.inject(request)).statusCode, 200);
+    const denied = await app.inject(request);
+    expectStatus(denied, 429, 'rate_limited');
+    assert.ok(Number(denied.headers['retry-after']) > 0);
+    assert.equal(denied.headers['set-cookie'], undefined);
+    for (const probe of [ready, owner, limit, authenticate]) assert.equal(probe.mock.callCount(), 1);
+    assert.equal((await app.inject({ ...request, remoteAddress: '127.15.0.7' })).statusCode, 200);
   });
 
   it('rejects a full quota before session authentication and renews an admitted session', async (t) => {
