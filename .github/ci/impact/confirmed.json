@@ -1,0 +1,15 @@
+[
+  {
+    "category": "codeql-javascript-typescript",
+    "rule": "js/missing-rate-limiting",
+    "file": "server/common/http/requestHooks.ts",
+    "reviewed_commit": "0f1ea64ec9f1e437db842092fb3d2f90bce756b3",
+    "runtime_paths": ["server", "src", "deploy", "Dockerfile", "compose.yaml", "package.json", "package-lock.json"],
+    "evidence": ["server/common/http/requestHooks.ts:77", "server/domain/auth/repository/SessionRepository.ts:107", "server/common/http/requestHooks.ts:86"],
+    "remediation": {
+      "change": "API 진입 시 세션 인증용 DB 작업 전에 요청 한도를 적용해 주세요. 정상 세션 갱신과 기존 로그인, 게임, 저장 경로의 한도 정책을 보존해 주세요.",
+      "verification": "로컬 훅 테스트에서 한도에 걸린 요청은 429를 반환하고 세션 인증 함수를 호출하지 않는지 확인해 주세요. 한도 이내의 정상 요청에서는 세션 인증과 갱신이 동작하는지 회귀 테스트로 확인해 주세요."
+    },
+    "reason": "배포 API는 일반 요청 한도를 판정하기 전에 세션 인증용 MongoDB 작업을 수행합니다. 따라서 최종 응답이 429인 요청도 인증 DB 작업을 소비합니다. 로그인 핸들러의 별도 IP 한도와 구분한 가용성 영향입니다."
+  }
+]

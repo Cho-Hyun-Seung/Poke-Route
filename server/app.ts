@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { fastifyCookie } from '@fastify/cookie';
+import fastifyRateLimit from '@fastify/rate-limit';
 import Fastify, { LogController } from 'fastify';
 import { BusinessException } from './common/exception/BusinessException';
 import { ErrorCode } from './common/exception/ErrorCode';
@@ -51,6 +52,8 @@ export function buildApp({ store, config, verifyGoogle, ensureReady, logger = fa
     },
   });
   app.register(fastifyCookie, { hook: false });
+  // The per-instance burst ceiling runs before the shared database-backed quotas.
+  app.register(fastifyRateLimit, { global: false, max: 240, timeWindow: 1000, keyGenerator: (request) => request.ip });
   app.removeContentTypeParser('text/plain');
   registerExceptionHandler(app);
 

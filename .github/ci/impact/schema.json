@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["merge", "reports_sha256", "assessments"],
+  "properties": {
+    "merge": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "reports_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ids", "impact", "reason", "evidence"],
+        "properties": {
+          "ids": {"type": "array", "items": {"type": "string"}},
+          "impact": {"type": "string", "enum": ["affected", "not_affected", "unknown"]},
+          "remediation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["change", "verification"],
+            "properties": {
+              "change": {"type": "string", "minLength": 1},
+              "verification": {"type": "string", "minLength": 1}
+            }
+          },
+          "reason": {"type": "string"},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

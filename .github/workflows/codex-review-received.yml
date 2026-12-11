@@ -1,0 +1,16 @@
+name: Codex 리뷰 수신
+
+on:
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  pull_request_review_comment:
+    types: [edited, deleted]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event.review.user.id == 199175422 || github.event.comment.user.id == 199175422
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo '기본 브랜치의 서비스 영향 검사가 현재 리뷰를 다시 확인합니다.'

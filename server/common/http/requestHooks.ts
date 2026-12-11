@@ -4,12 +4,12 @@ import type { User } from '../../domain/auth/repository/SessionRepository';
 import type { AuthService } from '../../domain/auth/service/AuthService';
 import { BusinessException } from '../exception/BusinessException';
 import { ErrorCode } from '../exception/ErrorCode';
-import type { RateLimitService } from '../service/RateLimitService';
+import type { RateLimitService, RequestAccess } from '../service/RateLimitService';
 import { setSessionCookie } from './sessionCookie';
 
 declare module 'fastify' {
   interface FastifyContextConfig {
-    access?: 'public' | 'login' | 'logout' | 'session' | 'save' | 'game';
+    access?: RequestAccess;
   }
   interface FastifyRequest {
     sessionToken: string;
@@ -54,6 +54,10 @@ export function registerRequestHooks(
   limits: RateLimitService,
   ensureReady?: () => Promise<void>,
 ) {
+  let checkIngress: ReturnType<FastifyInstance['createRateLimit']>;
+  app.addHook('onReady', async () => {
+    checkIngress = app.createRateLimit();
+  });
   app.decorateRequest('sessionToken', '');
   app.decorateRequest('sessionUser', null);
   app.addHook('onRequest', async (request, reply) => {
@@ -61,6 +65,10 @@ export function registerRequestHooks(
     const access = request.routeOptions.config?.access;
     if (!access) return;
     checkOrigin(request, config);
+    const ingress = await checkIngress(request);
+    if (!ingress.isAllowed && ingress.isExceeded) {
+      throw new BusinessException(ErrorCode.RATE_LIMITED, { retryAfter: ingress.ttlInSeconds });
+    }
     if (access === 'login') auth.requireGoogleVerifier();
     if (ensureReady) {
       try {
@@ -71,25 +79,20 @@ export function registerRequestHooks(
     }
     if (access === 'login') return limits.googleLogin(request.ip);
 
-    const token = app.parseCookie(request.headers.cookie ?? '').wr_session;
-    if (token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
-      request.sessionToken = token;
+    const cookie = app.parseCookie(request.headers.cookie ?? '').wr_session;
+    const candidate = cookie && /^[A-Za-z0-9_-]{43}$/.test(cookie) ? cookie : '';
+    const token = await limits.reserveRequest(request.ip, candidate, access);
+    if (token) {
       const session = await auth.authenticate(token);
       if (session) {
+        request.sessionToken = token;
         request.sessionUser = session.user;
         if (session.renewed) setSessionCookie(reply, config, token);
       }
     }
-    if (access === 'game' && request.sessionUser) {
-      await limits.gameAction(request.sessionUser.id);
-    } else if (access !== 'save' || !request.sessionUser) {
-      await limits.generalRequest(request.ip, request.sessionUser ? token : undefined);
-    }
     if ((access === 'session' || access === 'save' || access === 'game') && !request.sessionUser) {
       throw new BusinessException(ErrorCode.UNAUTHENTICATED);
     }
-    // Fastify가 본문 크기나 JSON을 검사하기 전에 계정 전체의 저장 한도를 예약한다.
-    if (access === 'save') await limits.accountSave(request.sessionToken);
   });
 
   app.addHook('onResponse', async (request, reply) => {
